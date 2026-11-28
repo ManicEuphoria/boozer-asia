@@ -2,15 +2,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+<link rel="icon" type="image/png" href="{{ "favicon.png" | relURL }}">
+<link rel="apple-touch-icon" href="{{ "favicon.png" | relURL }}">
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ if .IsPage }}{{ .Summary | plainify | truncate 140 }}{{ else }}{{ site.Params.bio }}{{ end }}{{ end }}">
 <script>
   // 先于渲染确定主题，避免闪烁
   document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<!-- 中文正文字体体积大，仍走 Google；连不上时退回系统字体 -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
-{{- $css := resources.Get "css/abex.css" | minify | fingerprint }}
+{{- /* cjk.css 由 scripts/cjk-fonts.py 生成：中文字体子集自托管 */}}
+{{- $css := slice (resources.Get "css/cjk.css") (resources.Get "css/abex.css") | resources.Concat "css/site.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{- range .AlternativeOutputFormats }}
 <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ site.Title }}">
