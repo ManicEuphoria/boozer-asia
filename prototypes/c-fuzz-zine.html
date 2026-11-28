@@ -16,47 +16,47 @@
     --card: #f6f3ec;
     --ink: #111010;
     --gray: #6b675f;
-    --fuzz: #ff2e88;
-    --cyan: #19c3d6;
-    --grain-blend: multiply;
+    /* 封面虹彩色 */
+    --ember: #f0582e;
+    --crimson: #e0305a;
+    --violet: #7b4bd8;
+    --teal: #2fbf8a;
+    --canvas-ink: #f3eee4;
     --grain-invert: 0;
-    --split: multiply;
   }
   [data-theme="dark"] {
-    --paper: #131211;
-    --card: #1c1a18;
-    --ink: #ece7dc;
-    --gray: #9a9488;
-    --fuzz: #ff3d93;
-    --cyan: #22d3e6;
-    --grain-blend: screen;
+    --paper: #0d0a10;
+    --card: #17131b;
+    --ink: #ece6dc;
+    --gray: #9b93a0;
     --grain-invert: 1;
-    --split: screen;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--paper); color: var(--ink); font-family: "Noto Sans SC", sans-serif; min-height: 100vh; overflow-x: hidden; transition: background .4s, color .4s; }
   /* 复印机颗粒 */
   body::before {
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .35; mix-blend-mode: var(--grain-blend); filter: invert(var(--grain-invert));
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .35; filter: invert(var(--grain-invert));
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
   [data-theme="dark"] body::before { opacity: .12; }
-  .halftone { position: absolute; inset: 0; pointer-events: none; opacity: .22;
-    background-image: radial-gradient(var(--ink) 1px, transparent 1.6px); background-size: 7px 7px;
-    -webkit-mask-image: linear-gradient(125deg, transparent 58%, #000 92%); mask-image: linear-gradient(125deg, transparent 58%, #000 92%); }
   .wrap { position: relative; max-width: 1080px; margin: 0 auto; padding: 0 28px; }
-
-  /* 失真语言：悬停时 RGB 错位，FUZZ 关闭后整页变干净 */
-  .split { transition: text-shadow .12s; }
-  body:not(.clean) .split:hover { text-shadow: -3px 0 var(--cyan), 3px 0 var(--fuzz); animation: buzz .18s steps(2) infinite; }
-  @keyframes buzz { 50% { transform: translate(1px, -1px) skewX(-2deg); } }
 
   nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; border-bottom: 3px solid var(--ink); font-family: "Anton", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
   nav .mark { font-size: 22px; display: flex; gap: 8px; align-items: center; }
   nav .mark span { background: var(--ink); color: var(--paper); padding: 0 6px; }
   nav .right { display: flex; align-items: center; gap: 30px; }
   nav ul { display: flex; gap: 24px; list-style: none; font-size: 17px; }
-  nav a { color: var(--ink); text-decoration: none; display: inline-block; }
+  nav a { position: relative; color: var(--ink); text-decoration: none; transition: text-shadow .4s; }
+
+  /* 悬停：油画棒手绘下划线一笔笔画出 + 混响柔光 */
+  .scrawl::after {
+    content: ""; position: absolute; left: -5px; right: -5px; bottom: -8px; height: 10px; background: var(--ember);
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'><path d='M2 6 C 20 2, 35 9, 52 5 S 85 2, 98 6' stroke='black' stroke-width='3.2' fill='none' stroke-linecap='round'/><path d='M8 8.5 C 30 5.5, 62 9, 93 4.5' stroke='black' stroke-width='1.5' fill='none' stroke-linecap='round' opacity='.75'/></svg>") center / 100% 100% no-repeat;
+            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'><path d='M2 6 C 20 2, 35 9, 52 5 S 85 2, 98 6' stroke='black' stroke-width='3.2' fill='none' stroke-linecap='round'/><path d='M8 8.5 C 30 5.5, 62 9, 93 4.5' stroke='black' stroke-width='1.5' fill='none' stroke-linecap='round' opacity='.75'/></svg>") center / 100% 100% no-repeat;
+    clip-path: inset(0 100% 0 0); transition: clip-path .3s steps(5);
+  }
+  .scrawl:hover::after { clip-path: inset(0 0 0 0); }
+  body:not(.clean) .scrawl:hover { text-shadow: 0 0 14px rgba(240,88,46,.55), 0 0 30px rgba(123,75,216,.35); }
 
   /* 拨动开关：白天 / 黑夜 */
   .toggle { display: flex; align-items: center; gap: 8px; background: none; border: 0; cursor: pointer; color: var(--ink); font-family: "Special Elite", monospace; font-size: 11px; letter-spacing: .08em; }
@@ -68,61 +68,67 @@
   .toggle .labels b { font-weight: 400; opacity: .35; transition: opacity .2s; }
   [data-theme="light"] .toggle .day, [data-theme="dark"] .toggle .night { opacity: 1; }
 
-  .hero { position: relative; height: 78vh; min-height: 540px; overflow: hidden; border-bottom: 3px solid var(--ink); }
-  canvas#fuzz { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .issue { position: absolute; left: 0; top: 26px; font-family: "Special Elite", monospace; font-size: 14px; line-height: 1.6; }
-  .issue b { background: var(--fuzz); color: #fff; padding: 0 6px; font-weight: 400; }
-  .bio { position: absolute; left: 0; bottom: 26px; font-family: "Special Elite", monospace; font-size: 15px; background: var(--ink); color: var(--paper); padding: 6px 12px; transform: rotate(-1.5deg); }
+  /* 首屏：贴在 zine 上的一幅油画 */
+  .hero { position: relative; height: 78vh; min-height: 560px; margin-top: 26px; border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink);
+          overflow: hidden; background: #0b0810; color: var(--canvas-ink); }
+  .hero > canvas, .iris-clip { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #iris { position: absolute; left: 0; top: 0; will-change: transform; }
+  #glow { mix-blend-mode: screen; opacity: calc(.25 + var(--verb) * .75); }
+  .issue { position: absolute; left: 22px; top: 20px; font-family: "Special Elite", monospace; font-size: 14px; line-height: 1.6; text-shadow: 0 1px 6px #000; }
+  .issue b { background: var(--crimson); color: #fff; padding: 0 6px; font-weight: 400; text-shadow: none; }
+  .bio { position: absolute; left: 22px; bottom: 24px; font-family: "Special Elite", monospace; font-size: 15px; background: var(--canvas-ink); color: #111; padding: 6px 12px; transform: rotate(-1.5deg); }
 
   /* 踩钉开关：FUZZ ON / OFF */
-  .stomp { position: absolute; right: 30px; top: 40px; width: 124px; height: 124px; border: 0; border-radius: 50%; cursor: pointer;
-           background: var(--fuzz); color: #fff; font-family: "Anton", sans-serif; font-size: 18px; line-height: 1.05; letter-spacing: .04em;
-           box-shadow: 4px 4px 0 var(--ink); transform: rotate(12deg); transition: background .2s, box-shadow .1s, transform .1s; }
-  .stomp::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 2px solid var(--fuzz); opacity: 0; }
-  .stomp::after { content: ""; position: absolute; left: 50%; top: 14px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #ffe3f0; box-shadow: 0 0 10px 3px #ff9cc8; }
+  .stomp { position: absolute; right: 30px; top: 34px; width: 120px; height: 120px; border: 0; border-radius: 50%; cursor: pointer;
+           background: var(--crimson); color: #fff; font-family: "Anton", sans-serif; font-size: 18px; line-height: 1.05; letter-spacing: .04em;
+           box-shadow: 4px 4px 0 #050307; transform: rotate(12deg); transition: background .2s, box-shadow .1s, transform .1s; }
+  .stomp::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 2px solid var(--ember); opacity: 0; }
+  .stomp::after { content: ""; position: absolute; left: 50%; top: 14px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #ffe2c9; box-shadow: 0 0 10px 3px #ff8a5a; }
   body:not(.clean) .stomp { animation: hum calc(.5s - var(--gain) * .4s) steps(3) infinite; }
   body:not(.clean) .stomp::before { animation: pulse 1.6s ease-out infinite; }
-  .stomp:hover { box-shadow: 6px 6px 0 var(--ink); }
-  .stomp:active { transform: rotate(12deg) translate(3px, 3px) scale(.95) !important; box-shadow: 1px 1px 0 var(--ink); animation: none !important; }
-  body.clean .stomp { background: var(--gray); }
-  body.clean .stomp::after { background: #4a4743; box-shadow: none; }
+  .stomp:active { transform: rotate(12deg) translate(3px, 3px) scale(.95) !important; box-shadow: 1px 1px 0 #050307; animation: none !important; }
+  body.clean .stomp { background: #5d5660; }
+  body.clean .stomp::after { background: #2e2a30; box-shadow: none; }
   @keyframes hum { 33% { transform: rotate(calc(12deg + var(--gain) * 2deg)) translate(calc(var(--gain) * 1.5px), 0); } 66% { transform: rotate(calc(12deg - var(--gain) * 2deg)) translate(0, calc(var(--gain) * -1.5px)); } }
   @keyframes pulse { 0% { opacity: .7; transform: scale(.92); } 100% { opacity: 0; transform: scale(1.18); } }
 
-  /* GAIN 旋钮 */
-  .knob-wrap { position: absolute; right: 26px; bottom: 22px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: "Anton", sans-serif; font-size: 13px; letter-spacing: .12em; }
-  .knob-ring { position: relative; width: 74px; height: 74px; border-radius: 50%;
-               background: repeating-conic-gradient(from -135deg, var(--ink) 0 2deg, transparent 2deg 27deg); -webkit-mask: radial-gradient(circle, transparent 31px, #000 32px); mask: radial-gradient(circle, transparent 31px, #000 32px); }
-  .knob-ring::after { content: ""; position: absolute; inset: 0; background: conic-gradient(from 135deg, var(--paper) 0 90deg, transparent 90deg); }
-  .knob { position: absolute; left: 50%; top: 0; width: 52px; height: 52px; margin: 11px 0 0 -26px; border-radius: 50%; cursor: ns-resize; touch-action: none; outline: none;
-          background: radial-gradient(circle at 35% 30%, #4a4643, #151312 70%); box-shadow: 0 0 0 2px var(--ink), 3px 3px 0 var(--ink), inset 0 0 0 5px #23201e; }
-  .knob::after { content: ""; position: absolute; left: 50%; top: 5px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px; background: var(--fuzz); }
-  .knob:focus-visible { box-shadow: 0 0 0 2px var(--fuzz), 3px 3px 0 var(--ink), inset 0 0 0 5px #23201e; }
+  /* 旋钮：GAIN（失真）/ VERB（混响） */
+  .knobs { position: absolute; right: 22px; bottom: 18px; display: flex; gap: 14px; }
+  .knob-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: "Anton", sans-serif; font-size: 13px; letter-spacing: .12em; text-shadow: 0 1px 6px #000; }
   .knob-box { position: relative; width: 74px; height: 74px; }
-  body.clean .knob-wrap { opacity: .4; }
+  .ticks i { position: absolute; left: 50%; top: 50%; width: 2px; height: 7px; margin: -3.5px 0 0 -1px; background: var(--canvas-ink); opacity: .8; }
+  .knob { position: absolute; left: 11px; top: 11px; width: 52px; height: 52px; border-radius: 50%; cursor: ns-resize; touch-action: none; outline: none;
+          background: radial-gradient(circle at 35% 30%, #4a4643, #151312 70%); box-shadow: 0 0 0 2px #050307, 3px 3px 0 #050307, inset 0 0 0 5px #23201e; }
+  .knob::after { content: ""; position: absolute; left: 50%; top: 5px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px; background: var(--ember); }
+  .knob[data-fx="verb"]::after { background: var(--violet); }
+  .knob:focus-visible { box-shadow: 0 0 0 2px var(--ember), 3px 3px 0 #050307, inset 0 0 0 5px #23201e; }
+  body.clean .knob-wrap.gain { opacity: .4; }
 
   /* 剪报卡片 */
-  .section-title { font-family: "Anton", sans-serif; font-size: clamp(48px, 9vw, 110px); line-height: .9; text-transform: uppercase; margin: 60px 0 30px; letter-spacing: -.01em; }
-  .section-title span { -webkit-text-stroke: 2px var(--ink); color: transparent; }
+  .section-title { font-family: "Anton", sans-serif; font-size: clamp(48px, 9vw, 110px); line-height: .9; text-transform: uppercase; margin: 64px 0 30px; letter-spacing: -.01em; }
+  .section-title span { -webkit-text-stroke: 2px var(--ink); color: transparent; text-shadow: 0 0 22px rgba(123,75,216,.45), 0 0 46px rgba(224,48,90,.3); }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; margin-bottom: 110px; }
   .card { position: relative; background: var(--card); border: 2px solid var(--ink); padding: 26px 22px 22px; color: inherit; text-decoration: none;
           box-shadow: 6px 6px 0 var(--ink); transition: transform .15s, box-shadow .15s, background .4s; }
   .card:nth-child(1) { transform: rotate(-1.2deg); } .card:nth-child(2) { transform: rotate(.8deg); } .card:nth-child(3) { transform: rotate(-.4deg); }
-  .card:hover { transform: rotate(0) translate(-3px, -3px); box-shadow: 9px 9px 0 var(--fuzz); }
-  .card:active { transform: rotate(0) translate(4px, 4px); box-shadow: 1px 1px 0 var(--fuzz); }
+  .card:hover { transform: rotate(0) translate(-3px, -3px); box-shadow: 9px 9px 0 var(--crimson); }
+  .card:active { transform: rotate(0) translate(4px, 4px); box-shadow: 1px 1px 0 var(--crimson); }
   .card::before { content: ""; position: absolute; top: -14px; left: 50%; width: 90px; height: 24px; margin-left: -45px; background: rgba(255,255,255,.5); border: 1px solid rgba(0,0,0,.08); transform: rotate(-3deg); }
   [data-theme="dark"] .card::before { background: rgba(255,255,255,.14); }
-  .card .no { font-family: "Anton", sans-serif; font-size: 54px; line-height: 1; color: var(--fuzz); display: inline-block; }
-  body:not(.clean) .card:hover .no { color: var(--ink); text-shadow: -4px 0 var(--cyan), 4px 0 var(--fuzz); animation: buzz .18s steps(2) infinite; }
-  .card h3 { font-weight: 900; font-size: 22px; line-height: 1.35; margin: 10px 0; }
-  .card p { font-family: "Special Elite", monospace; font-size: 13px; color: var(--gray); line-height: 1.6; }
+  .card .no { font-family: "Anton", sans-serif; font-size: 54px; line-height: 1; color: var(--crimson); display: inline-block; transition: filter .4s; }
+  body:not(.clean) .card:hover .no { background: linear-gradient(100deg, var(--ember), var(--crimson) 35%, var(--violet) 68%, var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent;
+                                     filter: drop-shadow(0 0 12px rgba(224,48,90,.5)); }
+  .card h3 { position: relative; display: inline; font-weight: 900; font-size: 22px; line-height: 1.35; }
+  .card .title { margin: 10px 0; }
+  .card:hover h3::after { clip-path: inset(0 0 0 0); }
+  .card p { font-family: "Special Elite", monospace; font-size: 13px; color: var(--gray); line-height: 1.6; margin-top: 12px; }
   .card .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 12px; border-top: 2px dashed var(--ink); font-family: "Special Elite", monospace; font-size: 12px; }
   .card .tag { background: var(--ink); color: var(--paper); padding: 1px 8px; }
   .demo { opacity: .55; }
 
   footer { border-top: 3px solid var(--ink); padding: 26px 0 50px; display: flex; justify-content: space-between; font-family: "Anton", sans-serif; text-transform: uppercase; letter-spacing: .05em; }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .stomp { width: 92px; height: 92px; font-size: 14px; right: 6px; top: 90px; } nav ul { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .stomp, .stomp::before, .split:hover, .card:hover .no { animation: none !important; } }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .stomp { width: 88px; height: 88px; font-size: 13px; right: 10px; top: 70px; } nav ul { display: none; } .knob-box { width: 60px; height: 60px; } .knob { left: 4px; top: 4px; } }
+  @media (prefers-reduced-motion: reduce) { .stomp, .stomp::before { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -130,7 +136,7 @@
   <nav>
     <span class="mark"><span>BOOZER</span>ASIA</span>
     <div class="right">
-      <ul><li><a class="split" href="#">Posts</a></li><li><a class="split" href="#">Tags</a></li><li><a class="split" href="#">About</a></li><li><a class="split" href="#">RSS</a></li></ul>
+      <ul><li><a class="scrawl" href="#">Posts</a></li><li><a class="scrawl" href="#">Tags</a></li><li><a class="scrawl" href="#">About</a></li><li><a class="scrawl" href="#">RSS</a></li></ul>
       <button class="toggle" id="theme" aria-label="切换白天 / 黑夜模式">
         <span class="slot"><span class="lever"></span></span>
         <span class="labels"><b class="day">DAY</b><b class="night">NIGHT</b></span>
@@ -139,14 +145,17 @@
   </nav>
 
   <section class="hero">
-    <div class="halftone"></div>
+    <canvas id="paint-base"></canvas>
+    <div class="iris-clip" id="iris-clip"><canvas id="iris"></canvas></div>
+    <canvas id="paint-over"></canvas>
     <canvas id="fuzz"></canvas>
+    <canvas id="glow"></canvas>
     <div class="issue">ISSUE <b>№ 01</b><br>CODE / BOOZE / NOISE</div>
     <button class="stomp" id="stomp" aria-pressed="true">FUZZ<br><span id="stomp-state">ON</span><br>★</button>
     <div class="bio">a man who loves to drink and write code.</div>
-    <div class="knob-wrap">
-      <div class="knob-box"><div class="knob-ring"></div><div class="knob" id="gain" role="slider" tabindex="0" aria-label="GAIN" aria-valuemin="0" aria-valuemax="10"></div></div>
-      <span>GAIN</span>
+    <div class="knobs">
+      <div class="knob-wrap gain"><div class="knob-box"><div class="ticks"></div><div class="knob" data-fx="gain" role="slider" tabindex="0" aria-label="GAIN" aria-valuemin="0" aria-valuemax="10"></div></div><span>GAIN</span></div>
+      <div class="knob-wrap verb"><div class="knob-box"><div class="ticks"></div><div class="knob" data-fx="verb" role="slider" tabindex="0" aria-label="VERB" aria-valuemin="0" aria-valuemax="10"></div></div><span>VERB</span></div>
     </div>
   </section>
 
@@ -154,19 +163,19 @@
   <div class="grid">
     <a class="card" href="#">
       <div class="no">#01</div>
-      <h3>Ruby 参数传递与对象引用</h3>
+      <div class="title"><h3 class="scrawl">Ruby 参数传递与对象引用</h3></div>
       <p>传进函数的究竟是数组本身，还是它的引用？一个 &lt;&lt; 和一个 = 引发的血案。</p>
       <div class="foot"><span class="tag">RUBY</span><span>2025.05.13 / 3 MIN</span></div>
     </a>
     <a class="card demo" href="#">
       <div class="no">#02</div>
-      <h3>示例：深夜写代码时喝什么</h3>
+      <div class="title"><h3 class="scrawl">示例：深夜写代码时喝什么</h3></div>
       <p>原型占位文章，用于展示卡片节奏。</p>
       <div class="foot"><span class="tag">LIFE</span><span>2025.04.02 / 6 MIN</span></div>
     </a>
     <a class="card demo" href="#">
       <div class="no">#03</div>
-      <h3>示例：用 Hugo 搭一个会发光的博客</h3>
+      <div class="title"><h3 class="scrawl">示例：用 Hugo 搭一个会发光的博客</h3></div>
       <p>原型占位文章，用于展示卡片节奏。</p>
       <div class="foot"><span class="tag">HUGO</span><span>2025.03.18 / 9 MIN</span></div>
     </a>
@@ -179,105 +188,238 @@
 const root = document.documentElement;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// 效果器状态：FUZZ 开关 + GAIN 0..1，持久化
-const fx = { on: localStorage.getItem("fuzz") !== "off", gain: +(localStorage.getItem("gain") ?? .7) };
-const stomp = document.getElementById("stomp"), knob = document.getElementById("gain");
+// 效果器状态：FUZZ 开关 + GAIN / VERB 0..1，持久化
+const fx = { on: localStorage.getItem("fuzz") !== "off", gain: +(localStorage.getItem("gain") ?? .7), verb: +(localStorage.getItem("verb") ?? .5) };
+const stomp = document.getElementById("stomp"), knobs = [...document.querySelectorAll(".knob")];
 function applyFx() {
   document.body.classList.toggle("clean", !fx.on);
   stomp.setAttribute("aria-pressed", fx.on);
   document.getElementById("stomp-state").textContent = fx.on ? "ON" : "OFF";
   root.style.setProperty("--gain", fx.gain);
-  knob.style.transform = `rotate(${-135 + fx.gain * 270}deg)`;
-  knob.setAttribute("aria-valuenow", Math.round(fx.gain * 10));
+  root.style.setProperty("--verb", fx.verb);
+  for (const k of knobs) {
+    k.style.transform = `rotate(${-135 + fx[k.dataset.fx] * 270}deg)`;
+    k.setAttribute("aria-valuenow", Math.round(fx[k.dataset.fx] * 10));
+  }
   localStorage.setItem("fuzz", fx.on ? "on" : "off");
   localStorage.setItem("gain", fx.gain);
+  localStorage.setItem("verb", fx.verb);
 }
-const setGain = (g) => { fx.gain = Math.min(1, Math.max(0, g)); applyFx(); };
 stomp.addEventListener("click", () => { fx.on = !fx.on; applyFx(); });
-knob.addEventListener("pointerdown", (e) => {
-  knob.setPointerCapture(e.pointerId);
-  const y0 = e.clientY, g0 = fx.gain;
-  const move = (ev) => setGain(g0 + (y0 - ev.clientY) / 160);
-  knob.addEventListener("pointermove", move);
-  knob.addEventListener("pointerup", () => knob.removeEventListener("pointermove", move), { once: true });
-});
-knob.addEventListener("wheel", (e) => { e.preventDefault(); setGain(fx.gain - e.deltaY / 1000); }, { passive: false });
-knob.addEventListener("keydown", (e) => {
-  const d = { ArrowUp: .1, ArrowRight: .1, ArrowDown: -.1, ArrowLeft: -.1 }[e.key];
-  if (d) { e.preventDefault(); setGain(fx.gain + d); }
-});
+for (const k of knobs) {
+  const key = k.dataset.fx, set = (v) => { fx[key] = Math.min(1, Math.max(0, v)); applyFx(); };
+  k.previousElementSibling.innerHTML = Array.from({ length: 11 }, (_, i) => `<i style="transform:rotate(${-135 + i * 27}deg) translateY(-33px)"></i>`).join("");
+  k.addEventListener("pointerdown", (e) => {
+    k.setPointerCapture(e.pointerId);
+    const y0 = e.clientY, v0 = fx[key];
+    const move = (ev) => set(v0 + (y0 - ev.clientY) / 160);
+    k.addEventListener("pointermove", move);
+    k.addEventListener("pointerup", () => k.removeEventListener("pointermove", move), { once: true });
+  });
+  k.addEventListener("wheel", (e) => { e.preventDefault(); set(fx[key] - e.deltaY / 1000); }, { passive: false });
+  k.addEventListener("keydown", (e) => {
+    const d = { ArrowUp: .1, ArrowRight: .1, ArrowDown: -.1, ArrowLeft: -.1 }[e.key];
+    if (d) { e.preventDefault(); set(fx[key] + d); }
+  });
+}
 applyFx();
 
-// 主题拨动开关
-let colors;
-const readColors = () => {
-  const s = getComputedStyle(root);
-  colors = { ink: s.getPropertyValue("--ink").trim(), fuzz: s.getPropertyValue("--fuzz").trim(), cyan: s.getPropertyValue("--cyan").trim(), split: s.getPropertyValue("--split").trim() };
-};
 document.getElementById("theme").addEventListener("click", () => {
   root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
   localStorage.setItem("theme", root.dataset.theme);
-  readColors();
 });
-readColors();
 
-// 站名粒子：鼠标划过被打散，GAIN 决定失真范围与力度，FUZZ 开启时带 RGB 错位
-const cv = document.getElementById("fuzz"), ctx = cv.getContext("2d");
-let W, H, pts = [], mouse = { x: -9999, y: -9999 };
+// ---- 首屏油画：画作只在加载时画一次；每帧只更新站名粒子，眼睛靠 CSS transform 移动 ----
+const PAL = ["#f0582e", "#e0305a", "#7b4bd8", "#3d5fd6", "#2fbf8a", "#e8c23a", "#ff7aa8"];
+const INK = "#f3eee4", BLACK = "#07050a", GLOW = 5;
+let seed = 7;
+const R = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const pick = (a) => a[R() * a.length | 0];
+const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+
+const hero = document.querySelector(".hero");
+const baseCv = document.getElementById("paint-base"), overCv = document.getElementById("paint-over");
+const irisClip = document.getElementById("iris-clip"), irisCv = document.getElementById("iris");
+const cv = document.getElementById("fuzz"), glowCv = document.getElementById("glow");
+let W, H, dpr, eye, irisSize, ctx, gctx, pts = [], mouse = { x: -9999, y: -9999 }, look = { x: 0, y: 0 };
+
+// 设置画布尺寸并返回按 scale 缩放好的 context
+function prep(c, w, h, scale) {
+  c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+  const x = c.getContext("2d"); x.setTransform(scale, 0, 0, scale, 0, 0); x.lineCap = "round"; x.lineJoin = "round";
+  return x;
+}
+function scribble(c, x, y, len, ang, width, color, alpha) {
+  c.strokeStyle = color; c.globalAlpha = alpha; c.lineWidth = width;
+  c.beginPath(); c.moveTo(x, y);
+  const n = 3 + (len / 18 | 0);
+  for (let i = 1; i <= n; i++) {
+    const t = i / n;
+    c.lineTo(x + Math.cos(ang) * len * t + (R() - .5) * width, y + Math.sin(ang) * len * t + (R() - .5) * width);
+  }
+  c.stroke();
+}
+function almond(c, e, grow = 0) {
+  c.beginPath(); c.moveTo(e.x - e.w / 2 - grow, e.y);
+  c.quadraticCurveTo(e.x, e.y - e.h - grow * 1.6, e.x + e.w / 2 + grow, e.y);
+  c.quadraticCurveTo(e.x, e.y + e.h + grow * 1.6, e.x - e.w / 2 - grow, e.y);
+  c.closePath();
+}
+
+function paintBase() {
+  const c = prep(baseCv, W, H, dpr);
+  c.fillStyle = "#0b0810"; c.fillRect(0, 0, W, H);
+  // 虹彩笔触成簇出现，先画在临时层，整层只晕染一次
+  const tmp = document.createElement("canvas"), t = prep(tmp, W, H, dpr);
+  const clusters = Array.from({ length: 16 }, () => {
+    const tr = R() < .6;
+    return { x: tr ? W * (.55 + R() * .45) : R() * W, y: tr ? H * R() * .55 : R() * H, r: 60 + R() * 160, c: [pick(PAL), pick(PAL)] };
+  });
+  clusters.push({ x: eye.x, y: eye.y, r: eye.w * .7, c: PAL.slice(0, 5) });
+  for (const k of clusters) for (let i = 0; i < k.r * k.r / 90; i++) {
+    const a = R() * 6.28, d = k.r * Math.sqrt(R());
+    scribble(t, k.x + Math.cos(a) * d, k.y + Math.sin(a) * d, 10 + R() * 40, -.8 + (R() - .5) * 1.2, 3 + R() * 9, pick(k.c), .25 + R() * .55);
+  }
+  for (let i = 0; i < W * H / 5000; i++) scribble(t, R() * W, R() * H, 6 + R() * 18, -.8 + (R() - .5), 2 + R() * 3, pick(PAL), .15 + R() * .3);
+  c.filter = "blur(1px)"; c.drawImage(tmp, 0, 0, W, H); c.filter = "none";
+  // 眼白：洋红 → 紫 → 青绿
+  c.save(); almond(c, eye); c.clip();
+  const g = c.createLinearGradient(eye.x - eye.w / 2, 0, eye.x + eye.w / 2, 0);
+  g.addColorStop(0, "#e0305a"); g.addColorStop(.45, "#7b4bd8"); g.addColorStop(1, "#2fbf8a");
+  c.globalAlpha = .8; c.fillStyle = g; c.fillRect(eye.x - eye.w / 2, eye.y - eye.h, eye.w, eye.h * 2);
+  for (let i = 0; i < 700; i++) scribble(c, eye.x - eye.w / 2 + R() * eye.w, eye.y - eye.h / 2 + R() * eye.h, 8 + R() * 22, (R() - .5), 3 + R() * 6, pick(PAL), .25 + R() * .4);
+  c.restore();
+}
+function paintIris() {
+  const r = eye.r, S = Math.ceil(r * 2.2), c = prep(irisCv, S, S, dpr), cx = S / 2, cy = S / 2;
+  irisCv.style.width = irisCv.style.height = S + "px";
+  const ring = (r0, r1, colors, n) => {
+    for (let i = 0; i < n; i++) {
+      const rr = r0 + R() * (r1 - r0), a0 = R() * 6.28;
+      c.strokeStyle = pick(colors); c.globalAlpha = .5 + R() * .5; c.lineWidth = 2 + R() * r * .05;
+      c.beginPath(); c.arc(cx + (R() - .5) * 3, cy + (R() - .5) * 3, rr, a0, a0 + .4 + R() * 1.6); c.stroke();
+    }
+  };
+  ring(r * .72, r * .98, ["#3d5fd6", "#7b4bd8", "#5a7cf0", "#e0305a"], 320);
+  ring(r * .42, r * .72, ["#f0582e", "#e0305a", "#ff7a3a", "#c92a3a"], 360);
+  c.globalAlpha = 1; c.fillStyle = "#140a14"; c.beginPath(); c.arc(cx, cy, r * .42, 0, 7); c.fill();
+  ring(r * .12, r * .4, ["#2a1830", "#3d5fd6", "#1a0f1a"], 110);
+  c.strokeStyle = BLACK; c.globalAlpha = .9;
+  c.lineWidth = r * .07; c.beginPath(); c.arc(cx, cy, r * .99, 0, 7); c.stroke();
+  c.lineWidth = r * .035; c.beginPath(); c.arc(cx, cy, r * .42, 0, 7); c.stroke();
+  c.fillStyle = "#fff"; c.globalAlpha = .85; c.beginPath(); c.arc(cx - r * .12, cy - r * .16, r * .035, 0, 7); c.fill();
+  return S;
+}
+function paintOver() {
+  const c = prep(overCv, W, H, dpr);
+  // 黑色油画棒排线：越往下越密，眼睛上半部分留空
+  for (let i = 0; i < W * H / 260; i++) {
+    const x = R() * W, y = R() * H;
+    const inEye = ((x - eye.x) / (eye.w / 2)) ** 2 + ((y - eye.y) / (eye.h / 2)) ** 2 < 1.15;
+    if (inEye && y < eye.y + eye.h * .2 && R() < .96) continue;
+    if (R() > .45 + (y / H) * .5) continue;
+    const ang = (R() < .55 ? 1.2 : 1.95) + (R() - .5) * .7;
+    scribble(c, x, y, 20 + R() * 80, ang, 4 + R() * 11, BLACK, .55 + R() * .4);
+  }
+  // 眼眶：反复描几遍的粗黑线
+  for (let k = 0; k < 5; k++) {
+    c.save(); c.translate((R() - .5) * 5, (R() - .5) * 5); almond(c, eye, k * 2.5);
+    c.strokeStyle = BLACK; c.lineWidth = 4 + R() * 6; c.globalAlpha = .85; c.stroke(); c.restore();
+  }
+  // 原画里穿过眼睛上方的竖线
+  scribble(c, eye.x + eye.w * .03, 0, eye.y - eye.h * .42, Math.PI / 2, 10, BLACK, .9);
+  // 站名背后用黑色油画棒压暗一片，保证站名可读
+  const size = Math.min(W / 7.2, H * .22), tw = size * 5.4;
+  for (let i = 0; i < 260; i++) {
+    scribble(c, W * .44 - tw / 2 + R() * tw, H * .76 + (R() - .5) * size * 1.2, 30 + R() * 70, (R() - .5) * .5, 12 + R() * 16, BLACK, .45 + R() * .4);
+  }
+  // 闪光颗粒
+  for (let i = 0; i < W * H / 1100; i++) {
+    c.globalAlpha = .3 + R() * .7; c.fillStyle = R() < .6 ? "#fff" : pick(PAL);
+    const s = R() * 1.8 + .3; c.fillRect(R() * W, R() * H, s, s);
+  }
+}
+
 async function build() {
   await document.fonts.load('900 100px "Noto Sans SC"', "亚洲豪饮者");
-  const dpr = Math.min(devicePixelRatio, 2);
-  W = cv.clientWidth; H = cv.clientHeight;
-  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  dpr = Math.min(devicePixelRatio, 2);
+  W = hero.clientWidth; H = hero.clientHeight; seed = 7;
+  const ew = Math.min(W * .56, H * 1.1);
+  eye = { x: W * .58, y: H * .38, w: ew, h: ew * .46, r: ew * .46 * .48 };
+  paintBase(); irisSize = paintIris(); paintOver();
+  const { x, y, w, h } = eye;
+  irisClip.style.clipPath = `path("M ${x - w / 2} ${y} Q ${x} ${y - h} ${x + w / 2} ${y} Q ${x} ${y + h} ${x - w / 2} ${y} Z")`;
+  // 粒子层用 1 倍分辨率；光晕层再缩小 5 倍，拉伸回原尺寸后自然变糊，不需要滤镜
+  ctx = prep(cv, W, H, 1); gctx = prep(glowCv, W, H, 1 / GLOW);
+
   const off = document.createElement("canvas"); off.width = W; off.height = H;
-  const o = off.getContext("2d");
-  const size = Math.min(W / 5.6, H * .42);
-  o.font = `900 ${size}px "Noto Sans SC"`; o.textAlign = "center"; o.textBaseline = "middle"; o.fillText("亚洲豪饮者", W / 2, H * .5);
-  const data = o.getImageData(0, 0, W, H).data, step = Math.max(4, Math.round(size / 26));
+  const o = off.getContext("2d", { willReadFrequently: true });
+  const size = Math.min(W / 7.2, H * .22);
+  o.font = `900 ${size}px "Noto Sans SC"`; o.textAlign = "center"; o.textBaseline = "middle"; o.fillText("亚洲豪饮者", W * .44, H * .76);
+  const data = o.getImageData(0, 0, W, H).data, step = Math.max(3, Math.round(size / 32));
   const old = pts; pts = [];
   for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
     if (data[(y * W + x) * 4 + 3] > 128) {
       const p = old[pts.length];
-      pts.push({ hx: x, hy: y, x: p ? p.x : Math.random() * W, y: p ? p.y : Math.random() * H, vx: 0, vy: 0, s: step * .42 });
+      pts.push({ hx: x, hy: y, x: p ? p.x : Math.random() * W, y: p ? p.y : Math.random() * H, vx: 0, vy: 0, s: step * .62, c: PAL[Math.random() * PAL.length | 0], col: INK, dy: 0 });
     }
   }
 }
-cv.addEventListener("mousemove", (e) => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
-cv.addEventListener("mouseleave", () => { mouse.x = mouse.y = -9999; });
-addEventListener("resize", build);
+hero.addEventListener("pointermove", (e) => { const r = hero.getBoundingClientRect(); mouse.x = e.clientX - r.left - hero.clientLeft; mouse.y = e.clientY - r.top - hero.clientTop; });
+hero.addEventListener("pointerleave", () => { mouse.x = mouse.y = -9999; });
+let resizeTimer;
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(build, 200); });
 
-function frame() {
-  ctx.clearRect(0, 0, W, H);
-  const g = fx.gain, radius = 50 + g * 90, force = 2 + g * 7, noise = fx.on ? 1 + g * 5 : 1;
-  const hum = fx.on && !reduce ? g * g * 1.2 : 0;
-  let chaos = 0;
+const COLORS = [INK, ...PAL];
+let running = false, visible = true, last = 0;
+function frame(t) {
+  if (!visible || document.hidden) { running = false; return; }
+  // 鼠标不在首屏时降到约 30fps，省电
+  if (!reduce && mouse.x < -999 && t - last < 30) { requestAnimationFrame(frame); return; }
+  last = t;
+  const g = fx.gain, v = fx.verb;
+  // 眼睛：只改 transform，交给 GPU 合成，不重绘
+  const idle = mouse.x < -999;
+  const tx = idle ? Math.sin(t * .0005) * eye.r * .2 : clamp((mouse.x - eye.x) * .12, eye.r * .45);
+  const ty = idle ? Math.cos(t * .0004) * eye.r * .08 : clamp((mouse.y - eye.y) * .12, eye.r * .22);
+  look.x += (tx - look.x) * .07; look.y += (ty - look.y) * .07;
+  irisCv.style.transform = `translate(${eye.x + look.x - irisSize / 2}px, ${eye.y + look.y - irisSize / 2}px)`;
+
+  // 粒子：VERB 越大，拖尾越长（混响余音）
+  ctx.globalCompositeOperation = "destination-out"; ctx.globalAlpha = 1;
+  ctx.fillStyle = `rgba(0,0,0,${reduce ? 1 : 1 - v * .8})`; ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = .9;
+  const radius = 50 + g * 90, force = 2 + g * 7, noise = fx.on ? 1 + g * 5 : 1;
+  const hum = fx.on && !reduce ? g * g * 1.2 : 0, wash = reduce ? 0 : v * 2.4;
   for (const p of pts) {
     const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
     if (d < radius) { const f = (radius - d) / radius * force; p.vx += dx / d * f + (Math.random() - .5) * noise; p.vy += dy / d * f + (Math.random() - .5) * noise; }
     p.vx = (p.vx + (p.hx - p.x) * .06 + (Math.random() - .5) * hum) * .82;
     p.vy = (p.vy + (p.hy - p.y) * .06 + (Math.random() - .5) * hum) * .82;
     p.x += p.vx; p.y += p.vy;
-    p.off = Math.min(1, Math.hypot(p.x - p.hx, p.y - p.hy) / 40);
-    chaos += p.off;
+    // FUZZ 开启时，被打散的碎片染上画里的虹彩色
+    p.col = fx.on && Math.hypot(p.x - p.hx, p.y - p.hy) > 3 ? p.c : INK;
+    p.dy = Math.sin(t * .0016 + p.hx * .015) * wash;
   }
-  const passes = [[colors.ink, 0, "source-over"]];
-  if (fx.on) {
-    const k = Math.min(1, chaos / pts.length * 6), shift = (2 + k * 10) * (.4 + g);
-    passes.unshift([colors.cyan, -shift, colors.split], [colors.fuzz, shift, colors.split]);
+  // 按颜色分批画，减少状态切换
+  for (const col of COLORS) {
+    ctx.fillStyle = col;
+    for (const p of pts) if (p.col === col) ctx.fillRect(p.x - p.s / 2, p.y + p.dy - p.s / 2, p.s, p.s);
   }
-  for (const [color, ox, mode] of passes) {
-    ctx.globalCompositeOperation = mode; ctx.fillStyle = color;
-    for (const p of pts) {
-      if (ox && p.off < .05 && hum < .3) continue;
-      ctx.fillRect(p.x + ox * (.3 + p.off) - p.s / 2, p.y - p.s / 2, p.s, p.s);
-    }
-  }
-  ctx.globalCompositeOperation = "source-over";
-  if (!reduce) requestAnimationFrame(frame);
+  // 盯鞋式光晕：缩小绘制到光晕层，由 CSS 拉伸并以 screen 叠加
+  gctx.clearRect(0, 0, W, H); gctx.drawImage(cv, 0, 0, W, H);
+  if (reduce) running = false; else requestAnimationFrame(frame);
 }
+function start() {
+  if (running || !visible || document.hidden || !pts.length) return;
+  running = true; requestAnimationFrame(frame);
+}
+// 首屏滚出视口或标签页切走时，动画完全暂停
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(hero);
+document.addEventListener("visibilitychange", start);
 build().then(() => {
   if (reduce) pts.forEach((p) => { p.x = p.hx; p.y = p.hy; });
-  requestAnimationFrame(frame);
+  start();
 });
 </script>
 </body>
