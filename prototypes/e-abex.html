@@ -64,9 +64,16 @@
   nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0 14px; }
   .mark { display: flex; gap: 10px; align-items: center; font-family: "Anton", sans-serif; font-size: 24px; letter-spacing: .05em; color: var(--ink); text-decoration: none; }
   .mark .block { background: var(--ink); color: var(--bg); padding: 1px 10px 2px; }
-  nav .right { display: flex; align-items: center; gap: 34px; }
-  nav ul { display: flex; gap: 26px; list-style: none; }
-  nav ul a { position: relative; color: var(--ink); text-decoration: none; font-family: "Special Elite", monospace; font-size: 15px; letter-spacing: .14em; }
+  /* 棱镜：一束白光进去，一道光谱出来 */
+  .prism { width: 46px; height: 28px; overflow: visible; flex: none; }
+  nav .right { display: flex; align-items: center; gap: 30px; }
+  nav ul { display: flex; gap: 24px; list-style: none; }
+  nav ul a { position: relative; display: flex; align-items: center; gap: 7px; color: var(--ink); text-decoration: none; font-family: "Special Elite", monospace; font-size: 15px; letter-spacing: .14em; }
+  nav ul a svg { width: 17px; height: 17px; overflow: visible; flex: none; transition: color .3s, transform .4s; }
+  nav ul a:hover svg { color: var(--ember); transform: rotate(-12deg); }
+  /* 导航里的小效果器：FUZZ 踩钉 + GAIN / VERB 旋钮 */
+  .console { display: flex; align-items: flex-start; gap: 8px; padding-left: 26px; border-left: 2px solid var(--ink); }
+  .console .ctl { display: flex; flex-direction: column; align-items: center; gap: 1px; font-family: "Special Elite", monospace; font-size: 9px; letter-spacing: .16em; color: var(--muted); }
 
   /* 悬停：油画棒下划线一笔笔画出 + 柔光 */
   .scrawl { position: relative; }
@@ -77,16 +84,12 @@
     clip-path: inset(0 100% 0 0); transition: clip-path .3s steps(5);
   }
   .scrawl:hover::after, .track:hover .scrawl::after { clip-path: inset(0 0 0 0); }
-  body:not(.clean) .scrawl:hover, body:not(.clean) .track:hover .scrawl { text-shadow: 0 0 14px var(--haze); }
+  body:not(.clean) .scrawl:hover, body:not(.clean) .track:hover .scrawl { text-shadow: 0 0 calc(6px + var(--verb) * 18px) var(--haze); }
 
-  /* 手绘拨动开关：白天 / 黑夜 */
-  .toggle { display: flex; align-items: center; gap: 8px; background: none; border: 0; cursor: pointer; color: var(--ink); font-family: "Special Elite", monospace; font-size: 11px; letter-spacing: .1em; }
-  .toggle svg { width: 22px; height: 40px; overflow: visible; }
-  .toggle .lever { transition: transform .2s cubic-bezier(.5, 1.8, .5, 1); }
-  [data-theme="dark"] .toggle .lever { transform: translateY(14px); }
-  .toggle .labels { display: flex; flex-direction: column; gap: 10px; line-height: 1; }
-  .toggle .labels b { font-weight: 400; opacity: .35; transition: opacity .2s; }
-  [data-theme="light"] .toggle .day, [data-theme="dark"] .toggle .night { opacity: 1; }
+  /* 日月同盘（Larks' Tongues 式）：白天太阳朝上，黑夜转半圈月亮朝上 */
+  .toggle { background: none; border: 0; cursor: pointer; color: var(--ink); }
+  .toggle svg { display: block; width: 40px; height: 40px; overflow: visible; transition: transform .9s cubic-bezier(.6, -0.3, .3, 1.3); }
+  [data-theme="dark"] .toggle svg { transform: rotate(180deg); }
 
   /* 首屏：一幅铺满视口宽度的抽象表现主义大画，上下是油画棒毛边 */
   .hero { position: relative; width: 100vw; left: 50%; margin-left: -50vw; height: 80vh; min-height: 560px; margin-top: 10px; }
@@ -101,16 +104,18 @@
 
   /* 贴在画上的纸片 */
   .scrap { position: absolute; background: var(--scrap); color: var(--scrap-ink); }
-  .bio { left: max(34px, calc(50vw - 506px)); bottom: 46px; padding: 10px 22px 12px; font-family: "Rock Salt", cursive; font-size: 13px; line-height: 1.7; transform: rotate(-2.5deg); }
-  .bio b { font-family: "Special Elite", monospace; font-weight: 400; font-size: 12px; letter-spacing: .1em; color: var(--crimson); margin-right: 8px; }
-  .pedal { right: max(30px, calc(50vw - 510px)); top: 40px; padding: 16px 20px 12px; display: grid; grid-template-columns: repeat(3, auto); gap: 4px 12px; align-items: center; justify-items: center; transform: rotate(1.8deg); }
-  .pedal .label { font-family: "Special Elite", monospace; font-size: 11px; letter-spacing: .14em; }
-  .pedal .name { grid-column: 1 / -1; margin-top: 6px; font-family: "Special Elite", monospace; font-size: 10px; letter-spacing: .24em; opacity: .6; }
+  /* 唱片中心贴标 */
+  .bio { left: max(34px, calc(50vw - 506px)); bottom: 34px; width: 178px; height: 178px; background: none; transform: rotate(-9deg); }
+  .bio svg { width: 100%; height: 100%; overflow: visible; }
+  .bio .ring { font-family: "Special Elite", monospace; font-size: 10.5px; letter-spacing: .14em; fill: var(--scrap-ink); }
+  .bio .say { font-family: "Rock Salt", cursive; font-size: 10.5px; fill: var(--scrap-ink); text-anchor: middle; }
+  .bio .vol { font-family: "Special Elite", monospace; font-size: 10px; letter-spacing: .14em; fill: var(--crimson); text-anchor: middle; }
 
   /* 手绘踩钉：FUZZ ON / OFF */
-  .stomp { position: relative; width: 78px; height: 78px; border: 0; background: none; cursor: pointer; color: var(--crimson); grid-row: span 2; }
+  .stomp { position: relative; width: 44px; height: 44px; margin-right: 4px; border: 0; background: none; cursor: pointer; color: var(--crimson); }
   .stomp svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .stomp span { position: relative; font-family: "Londrina Solid", sans-serif; font-weight: 900; font-size: 17px; line-height: 1.05; letter-spacing: .06em; color: #fff; text-transform: uppercase; }
+  .stomp span { position: relative; font-family: "Londrina Solid", sans-serif; font-weight: 900; font-size: 10px; line-height: 1; letter-spacing: .06em; color: #fff; text-transform: uppercase; }
+  .stomp em { font-style: normal; }
   .stomp .led-glow { opacity: 0; }
   .stomp:focus, .toggle:focus { outline: none; }
   .stomp:focus-visible svg, .toggle:focus-visible svg { filter: drop-shadow(0 0 5px var(--ember)); }
@@ -123,7 +128,7 @@
   @keyframes led { 50% { opacity: .9; } }
 
   /* 手绘旋钮：GAIN（失真）/ VERB（混响） */
-  .knob { width: 60px; height: 60px; cursor: grab; touch-action: none; outline: none; }
+  .knob { width: 34px; height: 34px; cursor: grab; touch-action: none; outline: none; }
   .knob svg { width: 100%; height: 100%; overflow: visible; }
   .knob .ptr { transform-origin: 30px 30px; }
   .knob:focus-visible svg { filter: drop-shadow(0 0 4px var(--ember)); }
@@ -131,6 +136,7 @@
 
   /* 曲目单 */
   .section-title { margin: 72px 0 0; }
+  .side { display: flex; justify-content: space-between; margin: -6px 0 8px; font-family: "Special Elite", monospace; font-size: 12px; letter-spacing: .2em; color: var(--muted); }
   .section-title canvas { display: block; width: 100%; cursor: default; }
   .tracks { list-style: none; margin-bottom: 90px; }
   .track { display: grid; grid-template-columns: 92px 1fr 190px; gap: 28px; align-items: center; padding: 30px 4px; color: inherit; text-decoration: none; }
@@ -147,12 +153,15 @@
   .demo { opacity: .5; }
 
   footer { padding: 18px 0 60px; }
-  footer .credits { display: flex; justify-content: space-between; margin-top: 18px; font-family: "Special Elite", monospace; font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+  footer .credits { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; font-family: "Special Elite", monospace; font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+  footer .credits span { display: flex; align-items: center; gap: 12px; }
+  footer .prism { width: 38px; height: 22px; }
 
   @media (max-width: 860px) {
     nav ul { display: none; }
     .hero { height: 72vh; }
-    .pedal { right: 12px; top: 14px; transform: rotate(1.8deg) scale(.78); transform-origin: top right; }
+    .console { padding-left: 0; border: 0; }
+    .bio { width: 140px; height: 140px; bottom: 20px; }
     .track { grid-template-columns: 56px 1fr; } .track canvas { display: none; } .track .no { font-size: 44px; }
   }
   @media (prefers-reduced-motion: reduce) { .stomp, .stomp .led-glow { animation: none !important; } }
@@ -166,13 +175,20 @@
 
 <div class="wrap">
   <nav>
-    <a class="mark rough" href="#"><span class="block" data-scrap>BOOZER</span>ASIA</a>
+    <a class="mark" href="#"><svg class="prism" viewBox="0 0 46 28" aria-hidden="true"></svg><span class="rough"><span class="block" data-scrap>BOOZER</span> ASIA</span></a>
     <div class="right">
-      <ul><li><a class="scrawl" href="#">posts</a></li><li><a class="scrawl" href="#">tags</a></li><li><a class="scrawl" href="#">about</a></li><li><a class="scrawl" href="#">rss</a></li></ul>
-      <button class="toggle" id="theme" aria-label="切换白天 / 黑夜模式">
-        <svg viewBox="0 0 22 40" aria-hidden="true"></svg>
-        <span class="labels"><b class="day">day</b><b class="night">night</b></span>
-      </button>
+      <ul>
+        <li><a href="#"><svg viewBox="0 0 18 18" data-icon="vinyl" aria-hidden="true"></svg><span class="scrawl">posts</span></a></li>
+        <li><a href="#"><svg viewBox="0 0 18 18" data-icon="prism" aria-hidden="true"></svg><span class="scrawl">tags</span></a></li>
+        <li><a href="#"><svg viewBox="0 0 18 18" data-icon="eye" aria-hidden="true"></svg><span class="scrawl">about</span></a></li>
+        <li><a href="#"><svg viewBox="0 0 18 18" data-icon="waves" aria-hidden="true"></svg><span class="scrawl">rss</span></a></li>
+      </ul>
+      <div class="console">
+        <button class="stomp" id="stomp" aria-pressed="true"><svg viewBox="0 0 80 80" aria-hidden="true"></svg><span>fuzz<br><em id="stomp-state">on</em></span></button>
+        <div class="ctl"><div class="knob" data-fx="gain" role="slider" tabindex="0" aria-label="GAIN" aria-valuemin="0" aria-valuemax="10"></div>gain</div>
+        <div class="ctl"><div class="knob" data-fx="verb" role="slider" tabindex="0" aria-label="VERB" aria-valuemin="0" aria-valuemax="10"></div>verb</div>
+      </div>
+      <button class="toggle" id="theme" aria-label="切换白天 / 黑夜模式"><svg viewBox="0 0 40 40" aria-hidden="true"></svg></button>
     </div>
   </nav>
   <div class="line" data-line></div>
@@ -184,18 +200,11 @@
     <canvas id="trail"></canvas>
     <canvas id="glow"></canvas>
     <div class="presence"></div>
-    <div class="scrap bio" data-scrap><b>vol.00</b>code by day, booze by night.</div>
-    <div class="scrap pedal" data-scrap>
-      <button class="stomp" id="stomp" aria-pressed="true"><svg viewBox="0 0 80 80" aria-hidden="true"></svg><span>fuzz<br><em id="stomp-state">on</em></span></button>
-      <div class="knob" data-fx="gain" role="slider" tabindex="0" aria-label="GAIN" aria-valuemin="0" aria-valuemax="10"></div>
-      <div class="knob" data-fx="verb" role="slider" tabindex="0" aria-label="VERB" aria-valuemin="0" aria-valuemax="10"></div>
-      <span class="label">gain</span>
-      <span class="label">verb</span>
-      <span class="name">boozer fuzz · ba-01</span>
-    </div>
+    <div class="scrap bio"><svg viewBox="0 0 180 180" role="img" aria-label="code by day, booze by night."></svg></div>
   </section>
 
   <h2 class="section-title" aria-label="Latest Noise"><canvas id="melt"></canvas></h2>
+  <div class="side"><span>side a</span><span>3 tracks · 33⅓ rpm</span></div>
   <div class="line" data-line></div>
   <ol class="tracks">
     <li>
@@ -226,7 +235,7 @@
 
   <footer>
     <div class="line" data-line></div>
-    <div class="credits"><span>words &amp; noise by cory</span><span>painted at midnight</span></div>
+    <div class="credits"><span><svg class="prism" viewBox="0 0 46 28" aria-hidden="true"></svg>℗ 2026 boozer records · ba-001</span><span>recorded at midnight, mixed on the dark side</span></div>
   </footer>
 </div>
 
@@ -347,9 +356,47 @@ function decorate() {
     <g stroke="#000" stroke-opacity=".16" stroke-width="3" stroke-linecap="round">${strokes}</g>
     <path d="${wobblyCircle(40, 40, 35.2, 2.6, 22, .7)}" fill="none" stroke="var(--scrap-ink)" stroke-width="1" opacity=".6"/>
     <circle class="led-glow" cx="40" cy="13" r="7" fill="#ff9a6a"/><circle class="led" cx="40" cy="13" r="3.2" fill="#ffe0c8"/>`;
+  // 日月同盘：上半太阳带火舌，下半一弯新月
+  const flames = Array.from({ length: 9 }, (_, i) => {
+    const a = Math.PI + (i + .5) / 9 * Math.PI, r1 = 12.5, r2 = 17 + R() * 3, b = a + .12 + R() * .1;
+    return `<path d="M${(20 + Math.cos(a - .1) * r1).toFixed(1)} ${(20 + Math.sin(a - .1) * r1).toFixed(1)} Q${(20 + Math.cos(a) * (r2 - 2)).toFixed(1)} ${(20 + Math.sin(a) * (r2 - 2)).toFixed(1)} ${(20 + Math.cos(b) * r2).toFixed(1)} ${(20 + Math.sin(b) * r2).toFixed(1)}"/>`;
+  }).join("");
   document.querySelector(".toggle svg").innerHTML = `
-    <path d="${wobble([[3, 2], [19, 1.5], [20, 38], [2, 38.5]], true)}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-    <g class="lever"><path d="${wobble([[7, 6], [15, 5.5], [15.5, 19], [6.5, 19.5]], true)}" fill="currentColor"/></g>`;
+    <g fill="none" stroke="var(--ember)" stroke-width="2.2" stroke-linecap="round">${flames}</g>
+    <path d="M7.6 20 A12.4 12.4 0 0 1 32.4 20 Z" fill="var(--ember)"/>
+    <path d="M7.6 20 A12.4 12.4 0 0 0 32.4 20 Z" fill="var(--violet)"/>
+    <path d="M22.6 22.6 A4.6 4.6 0 1 0 25.4 29.4 A3.7 3.7 0 1 1 22.6 22.6 Z" fill="#f2d24a"/>
+    <path d="${wobblyCircle(20, 20, 12.6, 1.2)}" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M6.5 20.2 L33.5 19.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`;
+  // 棱镜（Dark Side 式）：白光入射，光谱出射
+  const SPEC = ["#e03a3a", "#f08a2a", "#f2d24a", "#3ab36a", "#3a7ad8", "#7a4ad8"];
+  document.querySelectorAll(".prism").forEach((el) => {
+    const rays = SPEC.map((c, i) => `<path d="M27.5 ${12.6 + i * .5} L46 ${7 + i * 3.2 + (R() - .5)}" stroke="${c}" stroke-width="2.4"/>`).join("");
+    el.innerHTML = `<path d="M0 19 L18.5 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <g stroke-linecap="round">${rays}</g>
+      <path d="${wobble([[23 + (R() - .5), 2], [33, 25.5 + (R() - .5)], [12.5, 25.5 + (R() - .5)]], true)}" fill="var(--bg)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M18.5 13 L27.5 13.8" stroke="currentColor" stroke-width="1" opacity=".5"/>`;
+  });
+  // 导航小图标：唱片 / 棱镜 / 眼 / 电波
+  const ICON = {
+    vinyl: () => `<path d="${wobblyCircle(9, 9, 8, 1)}" fill="currentColor"/><path d="${wobblyCircle(9, 9, 5.5, .6, 16, .6)}" fill="none" stroke="var(--bg)" stroke-width=".8" opacity=".6"/><circle cx="9" cy="9" r="2.6" fill="var(--ember)"/><circle cx="9" cy="9" r=".8" fill="var(--bg)"/>`,
+    prism: () => `<path d="${wobble([[9, 2], [16.5, 15.5], [1.5, 15.5]], true)}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11.5 9 L18 7.5" stroke="#e03a3a" stroke-width="1.6"/><path d="M11.8 10 L18 10.5" stroke="#f2d24a" stroke-width="1.6"/><path d="M12 11 L18 13.5" stroke="#3a7ad8" stroke-width="1.6"/>`,
+    eye: () => `<path d="M1 9 Q9 1.5 17 9 Q9 16.5 1 9 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="${wobblyCircle(9, 9, 3.4, .8, 12)}" fill="currentColor"/><circle cx="10" cy="8" r="1" fill="var(--bg)"/>`,
+    waves: () => `<circle cx="3" cy="15" r="1.8" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 9.5 Q8.5 9.2 8.5 15.5"/><path d="M2.5 4.5 Q13.5 4 13.5 15.5"/></g>`,
+  };
+  document.querySelectorAll("[data-icon]").forEach((el) => { el.innerHTML = ICON[el.dataset.icon](); });
+  // 唱片中心贴标
+  document.querySelector(".bio svg").innerHTML = `
+    <defs><path id="ring" d="M90 90 m-66 0 a66 66 0 1 1 132 0 a66 66 0 1 1 -132 0"/></defs>
+    <path d="${wobblyCircle(90, 90, 88, 2.4, 30)}" fill="#141016"/>
+    <path d="${wobblyCircle(90, 90, 82, 1.4, 30, .9)}" fill="none" stroke="#3a3340" stroke-width=".8"/>
+    <path d="${wobblyCircle(90, 90, 76, 1.4, 30)}" fill="var(--scrap)" stroke="var(--scrap-ink)" stroke-width="1.6"/>
+    <path d="${wobblyCircle(90, 90, 58, 1.2, 26, .85)}" fill="none" stroke="var(--crimson)" stroke-width="1.2" opacity=".7"/>
+    <text class="ring"><textPath href="#ring">BOOZER RECORDS · SIDE A · 33⅓ RPM · STEREO · VOL.00 ·</textPath></text>
+    <text class="vol" x="90" y="58">— ba-001 —</text>
+    <text class="say" x="90" y="80">code by day,</text>
+    <circle cx="90" cy="96" r="3.4" fill="#141016"/>
+    <text class="say" x="90" y="124">booze by night.</text>`;
 }
 
 // ---- 页面底纹：很淡的油画棒笔触，按主题生成一次 ----
