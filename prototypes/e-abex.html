@@ -298,6 +298,18 @@ function edgeMask(w, h, inset, amp, wave = 0) {
   for (const [x, y, nx, ny] of pts) scribble(c, x - nx * amp * .4, y - ny * amp * .4, R() * amp + amp * .4, Math.atan2(ny, nx) + (R() - .5) * .9, amp * (.5 + R() * .6), "#000", 1);
   return m;
 }
+// 颗粒：一块随机明暗的噪点贴片，只叠在已有颜料上（source-atop），画一次就固定
+let grainTile;
+function grain(c, x, y, w, h) {
+  if (!grainTile) {
+    grainTile = document.createElement("canvas"); grainTile.width = grainTile.height = 256;
+    const g = grainTile.getContext("2d"), d = g.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() < .5 ? 0 : 255; d.data[i + 3] = Math.random() * 255; }
+    g.putImageData(d, 0, 0);
+  }
+  const pat = c.createPattern(grainTile, "repeat"); pat.setTransform(new DOMMatrix().scale(1 / dpr));
+  c.save(); c.globalCompositeOperation = "source-atop"; c.globalAlpha = isDark() ? .14 : .1; c.fillStyle = pat; c.fillRect(x, y, w, h); c.restore();
+}
 function applyMask(c, m, w, h) {
   c.globalAlpha = 1; c.globalCompositeOperation = "destination-in"; c.drawImage(m, 0, 0, w, h); c.globalCompositeOperation = "source-over";
 }
@@ -680,13 +692,13 @@ function build() {
     Object.assign(el.style, { left: x0 + "px", top: y0 + "px", width: w + "px", height: h + "px", transformOrigin: `${f.x - x0}px ${f.y + f.s * .35 - y0}px` });
     fc.translate(-x0, -y0); seed = 300 + i * 37; FIGS[f.id](fc, f.x, f.y, f.s);
     fc.save(); zone(fc, f); fc.clip(); fc.globalAlpha = 1; fc.drawImage(veil, 0, 0, W, H); fc.restore();
-    applyMask(fc, edge, W, H);
+    applyMask(fc, edge, W, H); grain(fc, x0, y0, w, h);
     hero.insertBefore(el, bleedCv);
   });
   vc.globalCompositeOperation = "destination-out"; vc.globalAlpha = 1;
   figs.forEach((f) => { zone(vc, f); vc.fill(); });
   c.globalAlpha = 1; c.drawImage(veil, 0, 0, W, H);
-  applyMask(c, edge, W, H);
+  applyMask(c, edge, W, H); grain(c, 0, 0, W, H);
   tctx = prep(trailCv, W, H, dpr); bctx = prep(bleedCv, W, H, dpr); gctx = prep(glowCv, W, H, 1 / GLOW); bleeds = [];
 }
 const inkAt = (x, y) => inkMask && inkMask[((y / 8 | 0) * maskW + (x / 8 | 0)) * 4 + 3] > 90;
@@ -701,7 +713,7 @@ function paintSwatches() {
     paintBands(c, w, h, { base: P.base, bands }, 3);
     paintKline(c, w, h, P.kline, [[[[.15 + R() * .3, .2 + R() * .2], [.5, .5], [.6 + R() * .3, .7 + R() * .2]], .1, .06, .5]]);
     pollock(c, w, h, P.drips, 4, .45);
-    applyMask(c, edgeMask(w, h, 12, 7, 24), w, h);
+    applyMask(c, edgeMask(w, h, 12, 7, 24), w, h); grain(c, 0, 0, w, h);
   });
 }
 
