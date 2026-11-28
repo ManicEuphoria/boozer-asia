@@ -8,7 +8,7 @@ theme = 'abex'
   # homepage profile
   avatar = 'https://gravatar.com/avatar/8fa10b04600be9bab86ec8a8fa60dd78bab9434f14264629f0b82b98f6755d13.jpg'
   name = 'Cory'
-  bio = 'A man who loves to drink and write code.'
+  bio = '白天写代码，夜里录噪音。'
 
   # homepage social
   github = 'ManicEuphoria'
@@ -21,3 +21,8 @@ theme = 'abex'
 [markup.tableOfContents]
   startLevel = 2
   endLevel = 3
+# 文章里可以直接写 <video> / <audio> / iframe 嵌入；单独成段的图片不包 <p>，交给 render-image 渲染成 figure
+[markup.goldmark.renderer]
+  unsafe = true
+[markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false

@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "themes/abex/static/fonts"
 CSS = ROOT / "themes/abex/assets/css/cjk.css"
 SCAN = ["content", "layouts", "data", "i18n", "hugo.toml", "themes/abex/layouts", "themes/abex/assets/js"]
+TEXT = {".md", ".html", ".toml", ".yaml", ".yml", ".json", ".js"}
 FACES = [  # 源文件, CSS 字族, 文件名前缀, 字重
     ("NotoSansSC.ttf", "Noto Sans SC", "noto-sans-sc", [400, 700, 900]),
     ("NotoSerifSC.ttf", "Noto Serif SC", "noto-serif-sc", [400, 600]),
@@ -40,7 +41,8 @@ def site_chars():
     for p in SCAN:
         p = ROOT / p
         files += [p] if p.is_file() else [f for f in p.rglob("*") if f.is_file()]
-    text = "".join(f.read_text(errors="ignore") for f in files)
+    # 页面包里会混着图片、音视频，只读文本
+    text = "".join(f.read_text(errors="ignore") for f in files if f.suffix in TEXT)
     # "…" 是 Hugo 截断摘要时加的，源文件里扫不到
     return {c for c in text if ord(c) > 0x7F} | {chr(c) for c in range(0x20, 0x7F)} | {"…"}
 
