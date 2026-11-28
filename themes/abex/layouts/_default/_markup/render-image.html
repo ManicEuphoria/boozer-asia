@@ -1,0 +1,14 @@
+{{- /* 页面资源图：超过 1600 宽的在构建时缩小，写上宽高免得加载时页面跳；单独成段且有标题的图，标题做图注 */}}
+{{- $src := .Destination }}
+{{- $w := 0 }}{{ $h := 0 }}
+{{- with .PageInner.Resources.Get .Destination }}
+  {{- $img := . }}
+  {{- if and (ne .MediaType.SubType "svg") (ne .MediaType.SubType "gif") }}
+    {{- if gt .Width 1600 }}{{ $img = .Resize "1600x" }}{{ end }}
+    {{- $w = $img.Width }}{{ $h = $img.Height }}
+  {{- end }}
+  {{- $src = $img.RelPermalink }}
+{{- end }}
+{{- if .IsBlock }}<figure><span class="ph">{{ end -}}
+<img src="{{ $src }}" alt="{{ .PlainText }}"{{ with $w }} width="{{ . }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
+{{- if .IsBlock }}</span>{{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>{{ end }}

@@ -616,6 +616,49 @@ for (const k of knobs) {
     if (d) { e.preventDefault(); set(fx[key] + d); }
   });
 }
+// ---- 文章里的媒体：视频、B 站装进拍立得；音频、网易云是一张手绘黑胶单曲。都在下面统一绘制之前搭好 ----
+// 播放键：一块侧放的手绘棱镜，白光从左边射进来，右边散成光谱
+const prismPlay = () => `<svg viewBox="0 0 66 48" aria-hidden="true"><path d="M1 25 L20 24" stroke="#f3eee4" stroke-width="2.4" stroke-linecap="round"/>
+  ${SPEC.map((c, i) => `<path d="M40 ${21.5 + i} L65 ${10 + i * 5.6 + (R() - .5) * 2}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`).join("")}
+  <path d="${wobble([[15, 5 + R()], [45, 24], [15, 43 - R()]], true)}" fill="#151117" stroke="#f3eee4" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+const hashSeed = (s) => { let h = 7; for (const ch of s) h = (h * 31 + ch.codePointAt(0)) % 9973; return h + 1; };
+const fmt = (t) => isFinite(t) ? `${t / 60 | 0}:${String(t % 60 | 0).padStart(2, "0")}` : "–:––";
+document.querySelectorAll(".prose video").forEach((v) => {
+  const fig = document.createElement("figure"), ph = document.createElement("span"), go = document.createElement("button");
+  fig.className = "reel"; ph.className = "ph"; go.className = "go"; go.ariaLabel = "播放"; go.innerHTML = prismPlay();
+  v.replaceWith(fig); ph.append(v, go); fig.append(ph);
+  if (v.title) { const cap = document.createElement("figcaption"); cap.textContent = v.title; fig.append(cap); }
+  // 没给封面时停在 0.1 秒那一帧，iOS 才不会是一块黑
+  if (!v.poster && v.getAttribute("src") && !v.getAttribute("src").includes("#")) v.src = v.getAttribute("src") + "#t=0.1";
+  v.controls = false;
+  go.addEventListener("click", () => { go.remove(); v.controls = true; v.play(); });
+});
+document.querySelectorAll(".prose audio").forEach((a) => {
+  const name = a.title || decodeURIComponent(a.getAttribute("src") || "").split("/").pop().replace(/\.\w+$/, "");
+  const el = document.createElement("div");
+  el.className = "single";
+  el.innerHTML = `<button class="spin" aria-label="播放 / 暂停"><canvas class="vinyl" data-seed="${hashSeed(name)}"></canvas><span class="cue">${prismPlay()}</span></button>
+    <span class="meta"><b class="name"></b><span class="groove" role="slider" aria-label="进度" tabindex="0"></span><span class="time">0:00 / –:––</span></span>`;
+  el.querySelector(".name").textContent = name;
+  a.replaceWith(el); el.append(a); a.controls = false; a.hidden = true;
+  const groove = el.querySelector(".groove"), time = el.querySelector(".time");
+  const tick = () => { groove.style.setProperty("--p", (a.currentTime / a.duration || 0) * 100 + "%"); time.textContent = `${fmt(a.currentTime)} / ${fmt(a.duration)}`; };
+  el.querySelector(".spin").addEventListener("click", () => (a.paused ? a.play() : a.pause()));
+  groove.addEventListener("click", (e) => { const r = groove.getBoundingClientRect(); if (a.duration) a.currentTime = (e.clientX - r.left) / r.width * a.duration; });
+  groove.addEventListener("keydown", (e) => { const d = { ArrowRight: 5, ArrowLeft: -5 }[e.key]; if (d) { e.preventDefault(); a.currentTime += d; } });
+  a.addEventListener("play", () => el.classList.add("on"));
+  for (const ev of ["pause", "ended"]) a.addEventListener(ev, () => el.classList.remove("on"));
+  for (const ev of ["timeupdate", "loadedmetadata"]) a.addEventListener(ev, tick);
+});
+// 外站播放器（B 站 / 网易云）：点了才加载
+document.querySelectorAll(".prose .onair .go, .prose .single .cue:empty").forEach((el) => { el.innerHTML = prismPlay(); });
+document.querySelectorAll(".prose .onair .go, .prose .single[data-embed] .spin").forEach((go) => go.addEventListener("click", (e) => {
+  e.preventDefault();
+  const box = go.closest(".ph, .single"), f = document.createElement("iframe");
+  f.src = go.dataset.embed || box.dataset.embed; f.allow = "autoplay; fullscreen"; f.allowFullscreen = true;
+  if (box.classList.contains("single")) f.height = 86;
+  box.replaceChildren(f);
+}));
 applyFx();
 paintTile();
 paintSwatches();

@@ -1,0 +1,6 @@
+{{- /* {{< bilibili BV号 "标题" >}}：拍立得里先放一张按 BV 号生成的抽象画，点了才换成 B 站播放器；没有 JS 时就是去 B 站的链接 */}}
+{{- $id := .Get 0 }}{{ $title := .Get 1 }}
+<figure class="onair">
+  <span class="ph"><canvas class="cover" data-seed="{{ add 1 (mod (hash.FNV32a $id) 9973) }}" aria-hidden="true"></canvas><span class="stamp">on air · bilibili</span><a class="go" href="https://www.bilibili.com/video/{{ $id }}/" data-embed="https://player.bilibili.com/player.html?bvid={{ $id }}&autoplay=1" aria-label="播放：{{ $title }}"></a></span>
+  {{- with $title }}<figcaption>{{ . }}</figcaption>{{ end }}
+</figure>
