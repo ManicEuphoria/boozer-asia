@@ -1,6 +1,12 @@
 {{- define "main" }}
-<header class="page-head">
-  <h1 class="page-title rough">404</h1>
-  <p class="meta">hidden track — 这一面没有这首歌。<a href="{{ "" | relURL }}"><span class="scrawl">回到 side a</span></a></p>
-</header>
+{{- /* 404：隐藏曲目。一张缺了一角的唱片，碎片掉在一边 */}}
+<section class="lost">
+  <div class="wreck" aria-hidden="true"><div class="vinyl broken"></div><div class="vinyl shard"></div></div>
+  <div>
+    <div class="kicker">hidden track · side ?</div>
+    <h1 class="page-title rough">404</h1>
+    <p class="say">这一面没有这首歌。<br>可能被划坏了，也可能从来没录过。</p>
+    <a class="sticker" data-scrap href="{{ "" | relURL }}">← 回到 side a</a>
+  </div>
+</section>
 {{- end }}

@@ -1,0 +1,20 @@
+{{- define "main" }}
+{{- /* about：唱片封底。左边一张黑胶，头像是中心贴标；右边是说明文字和演职人员表 */}}
+<article class="about">
+  <div class="record">
+    <div class="vinyl" aria-hidden="true"></div>
+    {{- with site.Params.avatar }}<img class="label" src="{{ . }}" alt="{{ site.Params.name }}">{{ end }}
+  </div>
+  <div class="notes">
+    <div class="kicker">liner notes · ba-001</div>
+    <h1 class="page-title rough">{{ site.Params.name | default .Title }}</h1>
+    <p class="tagline">code by day, booze by night.</p>
+    <div class="prose">{{ .Content }}</div>
+    <dl class="personnel">
+      {{- with site.Params.github }}<dt>github</dt><dd><a href="https://github.com/{{ . }}" rel="me"><span class="scrawl">@{{ . }}</span></a></dd>{{ end }}
+      {{- with site.Params.unsplash }}<dt>unsplash</dt><dd><a href="https://unsplash.com/@{{ . }}" rel="me"><span class="scrawl">@{{ . }}</span></a></dd>{{ end }}
+      <dt>rss</dt><dd><a href="{{ "index.xml" | relURL }}"><span class="scrawl">index.xml</span></a></dd>
+    </dl>
+  </div>
+</article>
+{{- end }}

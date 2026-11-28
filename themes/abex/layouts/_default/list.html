@@ -1,16 +1,29 @@
 {{- define "main" }}
-<header class="page-head">
-  <h1 class="page-title rough">{{ if eq .Kind "term" }}#{{ end }}{{ .Title }}</h1>
-</header>
 {{- if eq .Kind "taxonomy" }}
-<ul class="terms">
+<header class="page-head">
+  <h1 class="page-title rough">{{ .Title | lower }}</h1>
+  <p class="meta">the crate — {{ len .Data.Terms }} record{{ if ne (len .Data.Terms) 1 }}s{{ end }}, dig in.</p>
+</header>
+{{- /* 唱片分类架：每个标签是一张唱片封套，悬停时唱片滑出来 */}}
+<ul class="crate">
   {{- range .Data.Terms.ByCount }}
-  <li><a href="{{ .Page.RelPermalink }}"><span class="scrawl">#{{ .Page.Title }}</span><sup>{{ .Count }}</sup></a></li>
+  <li>
+    <a class="sleeve" href="{{ .Page.RelPermalink }}">
+      <span class="disc" aria-hidden="true"></span>
+      <canvas class="cover" data-seed="{{ add 1 (mod (hash.FNV32a .Page.Title) 9973) }}" aria-hidden="true"></canvas>
+      <span class="name" data-scrap>#{{ .Page.Title | lower }}</span>
+    </a>
+    <span class="count">{{ .Count }} track{{ if ne .Count 1 }}s{{ end }}</span>
+  </li>
   {{- end }}
 </ul>
 {{- else }}
+<canvas class="band" id="band" data-seed="{{ add 1 (mod (hash.FNV32a .Title) 9973) }}" aria-hidden="true"></canvas>
+<header class="page-head">
+  <h1 class="page-title rough">{{ if eq .Kind "term" }}#{{ end }}{{ .Title | lower }}</h1>
+</header>
 {{- $pag := .Paginate .RegularPages }}
-<div class="side"><span>{{ .Title | lower }}</span><span>{{ len .RegularPages }} track{{ if ne (len .RegularPages) 1 }}s{{ end }}</span></div>
+<div class="side"><span>{{ if eq .Kind "term" }}tagged{{ else }}all tracks{{ end }}</span><span>{{ len .RegularPages }} track{{ if ne (len .RegularPages) 1 }}s{{ end }}</span></div>
 <div class="line" data-line></div>
 {{- partial "tracks.html" (dict "pages" $pag.Pages "offset" (mul (sub $pag.PageNumber 1) $pag.PagerSize)) }}
 {{- partial "pager.html" $pag }}

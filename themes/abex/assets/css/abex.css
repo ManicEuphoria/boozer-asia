@@ -169,6 +169,44 @@ footer .prism { width: 38px; height: 22px; }
 .pager { display: flex; justify-content: space-between; margin: -50px 0 90px; font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: .14em; }
 .pager a { color: var(--ink); text-decoration: none; }
 
+/* ---- tags：唱片分类架 ---- */
+.crate { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 46px 64px; margin: 34px 0 110px; padding-right: 50px; }
+.sleeve { position: relative; display: block; aspect-ratio: 1; color: var(--scrap-ink); text-decoration: none; }
+.sleeve .cover { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.sleeve .name { position: absolute; z-index: 2; left: -10px; bottom: 16px; padding: 3px 14px 4px; background: var(--scrap); font-family: "Londrina Solid", "Anton", sans-serif; font-weight: 900; font-size: 24px; transform: rotate(-3deg); }
+.crate li:nth-child(even) .name { transform: rotate(2.4deg); }
+.count { display: block; margin-top: 12px; font-family: "Special Elite", monospace; font-size: 12px; letter-spacing: .16em; color: var(--muted); }
+/* 黑胶：一圈圈唱纹 + 一道反光，中心是橙红贴标 */
+.disc, .vinyl { border-radius: 50%; background: conic-gradient(from 30deg, transparent 0 12%, rgba(255, 255, 255, .1) 16%, transparent 22% 62%, rgba(255, 255, 255, .07) 66%, transparent 72%), repeating-radial-gradient(circle, #141016 0 1.6px, #221c26 1.6px 3px); }
+.disc { position: absolute; inset: 5%; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+/* 夜里黑胶会融进黑底：描一圈骨白轮廓，再透一点橙光 */
+[data-theme="dark"] :is(.disc, .vinyl) { box-shadow: 0 0 0 1.5px rgba(239, 232, 220, .22), 0 0 40px rgba(240, 88, 46, .14); }
+.disc::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; background: radial-gradient(circle, #141016 0 6%, var(--ember) 7%); }
+.sleeve:hover .disc, .sleeve:focus-visible .disc { transform: translateX(34%) rotate(70deg); }
+
+/* ---- about：唱片封底 ---- */
+.about { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 560px); gap: 72px; align-items: center; justify-content: center; margin: 70px 0 110px; }
+.record { position: relative; aspect-ratio: 1; }
+.vinyl { position: absolute; inset: 0; }
+.record .label { position: absolute; inset: 31%; width: 38%; height: 38%; border-radius: 50%; object-fit: cover; border: 6px solid var(--ember); }
+.record .vinyl, .record .label { animation: spin 3.6s linear infinite paused; }
+.record:hover .vinyl, .record:hover .label { animation-play-state: running; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.notes .kicker { margin-bottom: 10px; }
+.tagline { margin: 10px 0 26px; font-family: "Rock Salt", cursive; font-size: 15px; color: var(--crimson); }
+.personnel { display: grid; grid-template-columns: 100px 1fr; gap: 12px 18px; margin-top: 34px; padding-top: 22px; border-top: 2px solid var(--ink); font-family: "Special Elite", monospace; letter-spacing: .1em; }
+.personnel dt { color: var(--muted); font-size: 13px; }
+.personnel a { color: var(--ink); text-decoration: none; }
+
+/* ---- 404：隐藏曲目 ---- */
+.lost { display: grid; grid-template-columns: 300px auto; gap: 70px; align-items: center; justify-content: center; margin: 90px 0 120px; }
+.wreck { position: relative; aspect-ratio: 1; }
+.wreck .vinyl::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; background: radial-gradient(circle, var(--bg) 0 6%, var(--ember) 7%); }
+.broken { clip-path: polygon(50% 50%, 100% 30%, 100% 0, 0 0, 0 100%, 100% 100%, 100% 62%, 82% 58%, 92% 44%); }
+.shard { clip-path: polygon(50% 50%, 100% 30%, 100% 62%, 82% 58%, 92% 44%); transform: translate(46px, 26px) rotate(14deg); }
+.lost .say { margin: 16px 0 26px; font-family: "Noto Serif SC", serif; font-size: 18px; line-height: 1.9; color: var(--muted); }
+.lost .sticker { display: inline-block; }
+
 /* ---- 文章页 ---- */
 /* 顶部：按标题生成的一条窄幅抽象画 */
 .band { display: block; position: relative; width: 100vw; left: 50%; margin: 10px 0 0 -50vw; height: clamp(170px, 26vh, 260px); }
@@ -257,6 +295,11 @@ footer .prism { width: 38px; height: 22px; }
 .tracknav a + a, .tracknav .next { grid-column: 2; text-align: right; }
 .tracknav small { display: block; margin-bottom: 6px; font-family: "Special Elite", monospace; font-size: 12px; letter-spacing: .2em; color: var(--muted); }
 .tracknav strong { font-size: 18px; font-weight: 900; line-height: 1.45; }
+@media (max-width: 860px) {
+  .about, .lost { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .record, .wreck { width: min(300px, 70vw); margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .record .vinyl, .record .label { animation: none; } .disc { transition: none; } }
 @media (max-width: 1100px) {
   .post { grid-template-columns: minmax(0, 700px); }
   .toc { display: none; }

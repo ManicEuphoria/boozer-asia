@@ -468,13 +468,16 @@ const inkAt = (x, y) => inkMask && inkMask[((y / 8 | 0) * maskW + (x / 8 | 0)) *
 // 文章色块：同一套画法缩小成一幅小画
 function paintSwatches() {
   const P = abex();
-  document.querySelectorAll(".track canvas").forEach((cvs) => {
-    const w = 190, h = 106, c = prep(cvs, w, h, dpr);
-    seed = +cvs.dataset.seed;
+  // 曲目单的小画和 tags 页的唱片封面是同一种画法；封面上还坐着一位酒客
+  document.querySelectorAll(".track canvas, canvas.cover").forEach((cvs) => {
+    const w = cvs.clientWidth || 190, h = cvs.clientHeight || 106, c = prep(cvs, w, h, dpr), n = +cvs.dataset.seed;
+    seed = n;
     const bands = [[.08, .5, pick(P.drips), pick(P.drips), pick(P.drips)], [.56, .92, ...P.bands[(seed / 7 | 0) % 3].slice(2)]];
     paintBands(c, w, h, { base: P.base, bands }, 3);
     paintKline(c, w, h, P.kline, [[[[.15 + R() * .3, .2 + R() * .2], [.5, .5], [.6 + R() * .3, .7 + R() * .2]], .1, .06, .5]]);
     pollock(c, w, h, P.drips, 4, .45);
+    // 封面小，只请三位身形紧凑的酒客
+    if (cvs.classList.contains("cover")) FIGS[["bacchus", "moon", "horned"][(n >> 3) % 3]](c, w * .55, h * .5, h * .6);
     applyMask(c, edgeMask(w, h, 12, 7, 24), w, h); grain(c, 0, 0, w, h);
   });
 }
