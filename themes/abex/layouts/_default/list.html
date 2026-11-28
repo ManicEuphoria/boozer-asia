@@ -9,7 +9,7 @@
   {{- range .Data.Terms.ByCount }}
   <li>
     <a class="sleeve" href="{{ .Page.RelPermalink }}">
-      <span class="disc" aria-hidden="true"></span>
+      <canvas class="disc" data-seed="{{ add 7 (mod (hash.FNV32a .Page.Title) 9973) }}" aria-hidden="true"></canvas>
       <canvas class="cover" data-seed="{{ add 1 (mod (hash.FNV32a .Page.Title) 9973) }}" aria-hidden="true"></canvas>
       <span class="name" data-scrap>#{{ .Page.Title | lower }}</span>
     </a>

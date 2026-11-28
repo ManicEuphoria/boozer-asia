@@ -2,8 +2,7 @@
 {{- /* about：唱片封底。左边一张黑胶，头像是中心贴标；右边是说明文字和演职人员表 */}}
 <article class="about">
   <div class="record">
-    <div class="vinyl" aria-hidden="true"></div>
-    {{- with site.Params.avatar }}<img class="label" src="{{ . }}" alt="{{ site.Params.name }}">{{ end }}
+    <canvas class="vinyl" data-seed="{{ add 1 (mod (hash.FNV32a site.Title) 9973) }}"{{ with site.Params.avatar }} data-img="{{ . }}"{{ end }} role="img" aria-label="{{ site.Params.name }}"></canvas>
   </div>
   <div class="notes">
     <div class="kicker">liner notes · ba-001</div>

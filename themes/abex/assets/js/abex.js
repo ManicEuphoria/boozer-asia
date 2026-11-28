@@ -498,6 +498,50 @@ function paintBand() {
   applyMask(c, edgeMask(w, h, 16, 12, 22), w, h); grain(c, 0, 0, w, h);
 }
 
+// ---- 黑胶：不是工业品，是用同一套干笔画出来的一张唱片 ----
+// 外缘是不规整的手绘圆；唱纹是一圈圈带飞白的干笔弧线；中心贴标是 Rothko 两色色域（about 页换成头像），外面一道油画棒橙圈
+function paintVinyl(cvs) {
+  const S = cvs.clientWidth;
+  if (!S) return;
+  const c = prep(cvs, S, S, dpr), P = abex(), cx = S / 2, cy = S / 2, R0 = S / 2 - 3, n = +cvs.dataset.seed || 7;
+  seed = n;
+  const disc = new Path2D(wobblyCircle(cx, cy, R0, R0 * .016, 64));
+  c.fillStyle = "#151117"; c.fill(disc);
+  c.save(); c.clip(disc);
+  // 唱片本身也是几道宽大的干笔绕出来的
+  for (let i = 0; i < 4; i++) { const r = R0 * (.5 + i * .14), a0 = R() * 6.28; brush(c, arc(cx, cy, r, r, a0, a0 + 2 + R() * 3, 16), R0 * .22, R0 * .16, pick(["#0b080d", "#231c27", "#1a1420"]), .55); }
+  // 唱纹：夜里是骨白，白天是灰紫，长短断续都不一样
+  c.strokeStyle = isDark() ? "#efe6d4" : "#8a8190";
+  for (let r = R0 * .4; r < R0 * .96; r += R0 * (.028 + R() * .03)) {
+    const a0 = R() * 6.28, pts = arc(cx, cy, r, r, a0, a0 + 1.5 + R() * 4, 40);
+    c.globalAlpha = .18 + R() * .3; c.lineWidth = .7 + R() * 1.1; c.beginPath();
+    pts.forEach(([x, y], i) => (i && R() > .06 ? c.lineTo(x + (R() - .5) * .8, y + (R() - .5) * .8) : c.moveTo(x, y)));
+    c.stroke();
+  }
+  pollockAt(c, cx + (R() - .5) * R0, cy + (R() - .5) * R0, R0 * 1.2, P.drips, 3, S / 360);
+  c.restore();
+  // 中心贴标
+  const lr = R0 * .32, label = new Path2D(wobblyCircle(cx, cy, lr, lr * .06, 24));
+  const ring = () => brush(c, arc(cx, cy, lr * 1.04, lr * 1.04, R() * 6.28, R() * 6.28 + 6.6, 24), S * .022, S * .016, "#f0582e", .8);
+  c.save(); c.clip(label);
+  const b1 = P.bands[n % 3], b2 = P.bands[(n + 1) % 3];
+  paintBands(c, S, S, { base: P.base, bands: [[.3, .5, ...b1.slice(2)], [.52, .72, ...b2.slice(2)]] }, 3);
+  c.restore();
+  ring();
+  const hole = () => { c.globalAlpha = 1; c.fillStyle = getComputedStyle(document.body).backgroundColor; c.beginPath(); c.arc(cx, cy, S * .016, 0, 7); c.fill(); };
+  hole(); grain(c, 0, 0, S, S);
+  // about 页：贴标换成头像
+  if (cvs.dataset.img) {
+    const im = new Image();
+    im.src = cvs.dataset.img;
+    im.decode().then(() => {
+      c.save(); c.clip(label); c.globalAlpha = 1; c.drawImage(im, cx - lr, cy - lr, lr * 2, lr * 2); c.restore();
+      ring(); hole(); grain(c, cx - lr * 1.2, cy - lr * 1.2, lr * 2.4, lr * 2.4);
+    }).catch(() => {});
+  }
+}
+const paintVinyls = () => document.querySelectorAll("canvas.vinyl, canvas.disc").forEach(paintVinyl);
+
 // ---- 效果器状态：FUZZ 开关 + GAIN / VERB 0..1，持久化 ----
 const fx = { on: localStorage.getItem("fuzz") !== "off", gain: +(localStorage.getItem("gain") ?? .6), verb: +(localStorage.getItem("verb") ?? .5) };
 const stomp = document.getElementById("stomp"), knobs = [...document.querySelectorAll(".knob")];
@@ -536,6 +580,7 @@ for (const k of knobs) {
 applyFx();
 paintTile();
 paintSwatches();
+paintVinyls();
 paintBand();
 
 // ---- LATEST NOISE：鼠标停留处像蜡烛一样慢慢塌陷、垂下蜡滴，离开后慢慢凝固 ----
@@ -630,10 +675,10 @@ buildMelt();
 document.getElementById("theme").addEventListener("click", () => {
   root.dataset.theme = isDark() ? "light" : "dark";
   localStorage.setItem("theme", root.dataset.theme);
-  paintTile(); paintSwatches(); paintBand(); buildMelt(); build();
+  paintTile(); paintSwatches(); paintVinyls(); paintBand(); buildMelt(); build();
 });
 let resizeTimer;
-addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { build(); buildMelt(); paintBand(); }, 200); });
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { build(); buildMelt(); paintBand(); paintVinyls(); }, 200); });
 
 // ---- 角色之间的小动作：都很慢、幅度很小，像画里的人喝多了 ----
 // move：自己的动作；to：被牵动的搭档；reply：搭档的回应；spill：两人之间溅开一团酒

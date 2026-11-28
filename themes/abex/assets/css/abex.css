@@ -176,21 +176,16 @@ footer .prism { width: 38px; height: 22px; }
 .sleeve .name { position: absolute; z-index: 2; left: -10px; bottom: 16px; padding: 3px 14px 4px; background: var(--scrap); font-family: "Londrina Solid", "Anton", sans-serif; font-weight: 900; font-size: 24px; transform: rotate(-3deg); }
 .crate li:nth-child(even) .name { transform: rotate(2.4deg); }
 .count { display: block; margin-top: 12px; font-family: "Special Elite", monospace; font-size: 12px; letter-spacing: .16em; color: var(--muted); }
-/* 黑胶：一圈圈唱纹 + 一道反光，中心是橙红贴标 */
-.disc, .vinyl { border-radius: 50%; background: conic-gradient(from 30deg, transparent 0 12%, rgba(255, 255, 255, .1) 16%, transparent 22% 62%, rgba(255, 255, 255, .07) 66%, transparent 72%), repeating-radial-gradient(circle, #141016 0 1.6px, #221c26 1.6px 3px); }
-.disc { position: absolute; inset: 5%; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
-/* 夜里黑胶会融进黑底：描一圈骨白轮廓，再透一点橙光 */
-[data-theme="dark"] :is(.disc, .vinyl) { box-shadow: 0 0 0 1.5px rgba(239, 232, 220, .22), 0 0 40px rgba(240, 88, 46, .14); }
-.disc::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; background: radial-gradient(circle, #141016 0 6%, var(--ember) 7%); }
+/* 黑胶由 JS 用干笔画在 canvas 上（paintVinyl） */
+.disc { position: absolute; left: 5%; top: 5%; width: 90%; height: 90%; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
 .sleeve:hover .disc, .sleeve:focus-visible .disc { transform: translateX(34%) rotate(70deg); }
 
 /* ---- about：唱片封底 ---- */
 .about { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 560px); gap: 72px; align-items: center; justify-content: center; margin: 70px 0 110px; }
 .record { position: relative; aspect-ratio: 1; }
-.vinyl { position: absolute; inset: 0; }
-.record .label { position: absolute; inset: 31%; width: 38%; height: 38%; border-radius: 50%; object-fit: cover; border: 6px solid var(--ember); }
-.record .vinyl, .record .label { animation: spin 3.6s linear infinite paused; }
-.record:hover .vinyl, .record:hover .label { animation-play-state: running; }
+.vinyl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.record .vinyl { animation: spin 3.6s linear infinite paused; }
+.record:hover .vinyl { animation-play-state: running; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .notes .kicker { margin-bottom: 10px; }
 .tagline { margin: 10px 0 26px; font-family: "Rock Salt", cursive; font-size: 15px; color: var(--crimson); }
@@ -201,7 +196,6 @@ footer .prism { width: 38px; height: 22px; }
 /* ---- 404：隐藏曲目 ---- */
 .lost { display: grid; grid-template-columns: 300px auto; gap: 70px; align-items: center; justify-content: center; margin: 90px 0 120px; }
 .wreck { position: relative; aspect-ratio: 1; }
-.wreck .vinyl::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; background: radial-gradient(circle, var(--bg) 0 6%, var(--ember) 7%); }
 .broken { clip-path: polygon(50% 50%, 100% 30%, 100% 0, 0 0, 0 100%, 100% 100%, 100% 62%, 82% 58%, 92% 44%); }
 .shard { clip-path: polygon(50% 50%, 100% 30%, 100% 62%, 82% 58%, 92% 44%); transform: translate(46px, 26px) rotate(14deg); }
 .lost .say { margin: 16px 0 26px; font-family: "Noto Serif SC", serif; font-size: 18px; line-height: 1.9; color: var(--muted); }
@@ -225,7 +219,8 @@ footer .prism { width: 38px; height: 22px; }
 .toc a:hover, .toc a.on { color: var(--ink); border-color: var(--ember); }
 
 /* 正文：宋体长文，安静好读 */
-.prose { font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: 17.5px; line-height: 1.95; }
+/* 英文跟站上其他英文一样用打字机体 Special Elite，中文落到宋体 */
+.prose { font-family: "Special Elite", "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: 17.5px; line-height: 1.95; }
 .prose > * + * { margin-top: 1.15em; }
 .prose h2, .prose h3 { font-family: "Noto Sans SC", "PingFang SC", sans-serif; font-weight: 900; line-height: 1.4; margin-top: 2.2em; scroll-margin-top: 24px; }
 .prose h2 { font-size: 27px; }
@@ -299,7 +294,7 @@ footer .prism { width: 38px; height: 22px; }
   .about, .lost { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .record, .wreck { width: min(300px, 70vw); margin: 0 auto; }
 }
-@media (prefers-reduced-motion: reduce) { .record .vinyl, .record .label { animation: none; } .disc { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .record .vinyl { animation: none; } .disc { transition: none; } }
 @media (max-width: 1100px) {
   .post { grid-template-columns: minmax(0, 700px); }
   .toc { display: none; }
