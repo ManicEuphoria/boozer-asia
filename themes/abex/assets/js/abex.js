@@ -659,6 +659,25 @@ document.querySelectorAll(".prose .onair .go, .prose .single[data-embed] .spin")
   if (box.classList.contains("single")) f.height = 86;
   box.replaceChildren(f);
 }));
+// 拍立得相纸：边是用旧了的毛边、四角磨得不一样，按图片生成，每张不同；图片再随手歪一点、贴段胶带
+document.querySelectorAll(".prose figure").forEach((f) => {
+  seed = hashSeed(f.querySelector("[src], canvas")?.getAttribute("src") || f.textContent);
+  const paper = document.createElement("span");
+  paper.className = "paper"; paper.append(...f.childNodes); f.append(paper);
+  // 每条边从一个角走到下一个角：角上往里磨掉一点，中间的点各自往里缩 0~2px
+  const j = () => (R() * 2.2).toFixed(1), c = () => (1 + R() * 3).toFixed(1), mid = (fn) => Array.from({ length: 12 }, (_, i) => fn(((i + 1) / 13 * 100).toFixed(1)));
+  const pts = [
+    `${c()}px 0`, ...mid((t) => `${t}% ${j()}px`), `calc(100% - ${c()}px) 0`,
+    `100% ${c()}px`, ...mid((t) => `calc(100% - ${j()}px) ${t}%`), `100% calc(100% - ${c()}px)`,
+    `calc(100% - ${c()}px) 100%`, ...mid((t) => `${100 - t}% calc(100% - ${j()}px)`), `${c()}px 100%`,
+    `0 calc(100% - ${c()}px)`, ...mid((t) => `${j()}px ${100 - t}%`), `0 ${c()}px`,
+  ];
+  paper.style.clipPath = `polygon(${pts.join(",")})`;
+  if (f.matches(".reel, .onair")) return;
+  f.style.setProperty("--tilt", `${(R() < .5 ? -1 : 1) * (.4 + R() * .8)}deg`);
+  f.style.setProperty("--tape-x", `${30 + R() * 40}%`);
+  f.style.setProperty("--tape-r", `${(R() - .5) * 10}deg`);
+});
 applyFx();
 paintTile();
 paintSwatches();

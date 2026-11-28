@@ -319,15 +319,20 @@ footer .prism { width: 38px; height: 22px; }
 .chroma .line { height: auto; margin: 0; color: inherit; }
 .prose img { display: block; max-width: 100%; height: auto; margin: 1.6em auto; }
 /* 拍立得：图片、视频、B 站都装进一张泛黄的旧相纸，边缘发旧、角上有水渍，底边留宽写图注（按 fig.01 编号）
-   图片随手贴得歪一点；视频要一直看，摆正 */
+   相纸的毛边、倾斜角、胶带位置由 abex.js 按图片生成，每张不一样；图片随手贴得歪一点、顶上贴段胶带，视频要一直看，摆正 */
 .prose { counter-reset: fig; }
-.prose figure { --paper: #efe5cf; position: relative; width: fit-content; max-width: 100%; margin: 2.2em auto; padding: 14px 14px 0; border-radius: 2px; color: #4a3f36;
-  background: radial-gradient(ellipse at 88% 94%, rgba(150, 104, 40, .22), transparent 32%), radial-gradient(ellipse at 6% 10%, rgba(150, 104, 40, .14), transparent 26%), var(--paper);
-  box-shadow: inset 0 0 24px rgba(128, 90, 36, .3), 0 1px 2px rgba(0, 0, 0, .3), 0 12px 22px -8px rgba(20, 12, 4, .5); transform: rotate(-.5deg); }
-.prose figure:nth-of-type(even) { transform: rotate(.4deg); }
-.prose :is(.reel, .onair) { width: 100%; transform: none !important; }
+.prose figure { --paper: #efe5cf; position: relative; width: fit-content; max-width: 100%; margin: 2.4em auto; color: #4a3f36; transform: rotate(var(--tilt, 0deg));
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .3)) drop-shadow(0 9px 10px rgba(20, 12, 4, .36)); }
 [data-theme="dark"] .prose figure { --paper: #e2d5b8; }
-.prose figure:not(:has(figcaption)) { padding-bottom: 58px; }
+.prose figure > .paper { display: block; padding: 14px 14px 0;
+  background: radial-gradient(ellipse at 88% 94%, rgba(150, 104, 40, .22), transparent 32%), radial-gradient(ellipse at 6% 10%, rgba(150, 104, 40, .14), transparent 26%), var(--paper);
+  box-shadow: inset 0 0 24px rgba(128, 90, 36, .3); }
+.prose :is(.reel, .onair) { width: 100%; }
+.prose figure:not(:has(figcaption)) > .paper { padding-bottom: 58px; }
+/* 胶带：半透明的一小段，两头是撕开的锯齿 */
+.prose figure:not(.reel, .onair)::before { content: ""; position: absolute; z-index: 1; top: -12px; left: var(--tape-x, 50%); width: 96px; height: 26px; background: rgba(206, 190, 152, .6); transform: translateX(-50%) rotate(var(--tape-r, -3deg));
+  clip-path: polygon(0 6%, 3% 0, 97% 0, 100% 10%, 97% 24%, 100% 40%, 96% 58%, 100% 76%, 97% 100%, 3% 100%, 0 84%, 4% 66%, 0 48%, 3% 30%); }
+[data-theme="dark"] .prose figure:not(.reel, .onair)::before { background: rgba(238, 229, 206, .6); }
 .prose figure img { max-height: 75svh; width: auto; margin: 0; }
 /* 照片褪了色：发黄、发灰、四角压暗，左上角一点漏光 */
 .prose figure:not(.reel, .onair) img { filter: sepia(.12) saturate(.92) contrast(.96) brightness(1.02); }
