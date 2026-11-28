@@ -4,6 +4,8 @@
 @font-face { font-family: "Londrina Solid"; font-weight: 900; src: url(/fonts/londrina-solid-900.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Londrina Outline"; src: url(/fonts/londrina-outline.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Rock Salt"; src: url(/fonts/rock-salt.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Space Mono"; font-weight: 400; src: url(/fonts/space-mono-400.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Space Mono"; font-weight: 700; src: url(/fonts/space-mono-700.woff2) format("woff2"); font-display: swap; }
 :root {
   --bg: #efe9dc;
   --ink: #1d1622;
@@ -203,11 +205,12 @@ footer .prism { width: 38px; height: 22px; }
 /* 引用：贴上去的一张纸片 */
 .prose blockquote { position: relative; padding: 20px 26px 20px 58px; background: var(--scrap); color: var(--scrap-ink); transform: rotate(-.5deg); }
 .prose blockquote::before { content: "“"; position: absolute; left: 16px; top: 4px; font-family: Georgia, "Noto Serif SC", serif; font-weight: 700; font-size: 60px; line-height: 1; color: var(--ember); }
-.prose code { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: .86em; }
+/* 代码用 Space Mono：70 年代复古的宽厚等宽字，代码块加粗，行内保持常规 */
+.prose code { font-family: "Space Mono", "Noto Sans SC", "PingFang SC", monospace; font-size: .86em; }
 .prose :not(pre) > code { padding: .12em .4em; background: rgba(240, 88, 46, .12); border-radius: 2px; }
 /* 代码：深色唱片套，毛边纸片，右上角标出语言 */
 .prose .highlight { position: relative; margin-left: -18px; margin-right: -18px; }
-.prose pre { padding: 30px 26px 24px; overflow-x: auto; background: #17121b; color: #e9e2d6; font-size: 14px; line-height: 1.75; tab-size: 4; }
+.prose pre { padding: 30px 26px 24px; overflow-x: auto; background: #17121b; color: #e9e2d6; font-size: 13.5px; font-weight: 700; line-height: 1.75; tab-size: 4; }
 .prose pre code[data-lang]::before { content: attr(data-lang); position: absolute; right: 18px; top: 9px; font-family: "Special Elite", monospace; font-size: 11px; letter-spacing: .2em; color: #8a8190; }
 .chroma .c, .chroma .c1, .chroma .cm, .chroma .ch, .chroma .cs, .chroma .cp, .chroma .cpf { color: #8a8190; font-style: italic; }
 .chroma .k, .chroma .kd, .chroma .kn, .chroma .kp, .chroma .kr, .chroma .ow { color: #f0582e; }
