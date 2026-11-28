@@ -9,8 +9,16 @@
   document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Noto+Sans+SC:wght@400;700;900&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+<!-- 中文正文字体体积大，仍走 Google；连不上时退回系统字体 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
 <style>
+  /* 展示字体自托管（国内访问 Google Fonts 不稳定）；站名只含“亚洲豪饮者”五个字 */
+  @font-face { font-family: "Anton"; src: url(fonts/anton.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Special Elite"; src: url(fonts/special-elite.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Londrina Solid"; font-weight: 900; src: url(fonts/londrina-solid-900.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Londrina Outline"; src: url(fonts/londrina-outline.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Rock Salt"; src: url(fonts/rock-salt.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Zhi Mang Xing"; src: url(fonts/zhi-mang-xing-title.woff2) format("woff2"); font-display: block; }
   :root {
     --bg: #efe9dc;
     --ink: #1d1622;
@@ -38,7 +46,7 @@
     --grain-invert: 1;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background-color: var(--bg); color: var(--ink); font-family: "Noto Sans SC", sans-serif; min-height: 100vh; overflow-x: hidden; transition: background-color .4s, color .4s; }
+  body { background-color: var(--bg); color: var(--ink); font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; min-height: 100vh; overflow-x: hidden; transition: background-color .4s, color .4s; }
   /* 纸张颗粒 */
   body::before {
     content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .3; filter: invert(var(--grain-invert));
@@ -87,8 +95,8 @@
 
   /* 贴在画上的纸片 */
   .scrap { position: absolute; background: var(--scrap); color: var(--scrap-ink); }
-  .bio { left: 30px; bottom: 30px; padding: 12px 20px 13px; font-family: "Special Elite", monospace; font-size: 14px; transform: rotate(-1.5deg); }
-  .bio b { font-weight: 400; color: var(--crimson); }
+  .bio { left: 34px; bottom: 34px; padding: 10px 22px 12px; font-family: "Rock Salt", cursive; font-size: 13px; line-height: 1.7; transform: rotate(-2.5deg); }
+  .bio b { font-family: "Special Elite", monospace; font-weight: 400; font-size: 12px; letter-spacing: .1em; color: var(--crimson); margin-right: 8px; }
   .pedal { right: 30px; top: 30px; padding: 16px 20px 12px; display: grid; grid-template-columns: repeat(3, auto); gap: 4px 12px; align-items: center; justify-items: center; transform: rotate(1.8deg); }
   .pedal .label { font-family: "Special Elite", monospace; font-size: 11px; letter-spacing: .14em; }
   .pedal .name { grid-column: 1 / -1; margin-top: 6px; font-family: "Special Elite", monospace; font-size: 10px; letter-spacing: .24em; opacity: .6; }
@@ -96,7 +104,7 @@
   /* 手绘踩钉：FUZZ ON / OFF */
   .stomp { position: relative; width: 78px; height: 78px; border: 0; background: none; cursor: pointer; color: var(--crimson); grid-row: span 2; }
   .stomp svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .stomp span { position: relative; font-family: "Anton", sans-serif; font-size: 15px; line-height: 1.05; letter-spacing: .06em; color: #fff; text-transform: uppercase; }
+  .stomp span { position: relative; font-family: "Londrina Solid", sans-serif; font-weight: 900; font-size: 17px; line-height: 1.05; letter-spacing: .06em; color: #fff; text-transform: uppercase; }
   .stomp .led-glow { opacity: 0; }
   body:not(.clean) .stomp { animation: hum calc(.5s - var(--gain) * .4s) steps(3) infinite; }
   body:not(.clean) .stomp .led-glow { animation: led 1.6s ease-in-out infinite; }
@@ -114,17 +122,20 @@
   body.clean .knob[data-fx="gain"] { opacity: .4; }
 
   /* 曲目单 */
-  .section-title { font-family: "Anton", sans-serif; font-size: clamp(48px, 9vw, 108px); line-height: .95; text-transform: uppercase; margin: 72px 0 8px; text-shadow: 7px 4px 12px var(--ghost); }
-  .section-title span { -webkit-text-stroke: 2px var(--ink); color: transparent; }
+  .section-title { margin: 72px 0 0; }
+  .section-title canvas { display: block; width: 100%; cursor: default; }
   .tracks { list-style: none; margin-bottom: 90px; }
   .track { display: grid; grid-template-columns: 92px 1fr 190px; gap: 28px; align-items: center; padding: 30px 4px; color: inherit; text-decoration: none; }
-  .track .no { font-family: "Anton", sans-serif; font-size: 58px; line-height: 1; color: var(--ink); text-shadow: 5px 3px 10px var(--ghost); transition: color .3s; }
-  body:not(.clean) .track:hover .no { background: linear-gradient(100deg, var(--ember), var(--crimson) 35%, var(--violet) 68%, var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .track .no { position: relative; justify-self: start; font-family: "Londrina Solid", sans-serif; font-weight: 900; font-size: 64px; line-height: 1; color: var(--ink); text-shadow: 5px 3px 10px var(--ghost); transition: color .3s; }
+  .track .no svg { position: absolute; left: -16px; top: -12px; width: calc(100% + 32px); height: calc(100% + 24px); overflow: visible; pointer-events: none; }
+  .track .no path { fill: none; stroke: var(--ember); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .5s ease-out; }
+  .track:hover .no path { stroke-dashoffset: 0; }
+  body:not(.clean) .track:hover .no { color: var(--ember); }
   .track h3 { font-weight: 900; font-size: 23px; line-height: 1.4; }
-  .track p { margin-top: 10px; font-family: "Noto Serif SC", serif; font-size: 15px; line-height: 1.8; color: var(--muted); }
+  .track p { margin-top: 10px; font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: 15px; line-height: 1.8; color: var(--muted); }
   .track .meta { margin-top: 12px; font-family: "Special Elite", monospace; font-size: 12px; letter-spacing: .12em; color: var(--muted); }
   .track canvas { width: 190px; height: 106px; transition: transform .4s, filter .4s; }
-  body:not(.clean) .track:hover canvas { transform: rotate(-1.5deg) scale(1.04); filter: saturate(1.3) brightness(1.08); }
+  body:not(.clean) .track:hover canvas { transform: scale(1.05); filter: saturate(1.3) brightness(1.08); }
   .demo { opacity: .5; }
 
   footer { padding: 18px 0 60px; }
@@ -134,7 +145,7 @@
     nav ul { display: none; }
     .hero { height: 72vh; }
     .pedal { right: 12px; top: 14px; transform: rotate(1.8deg) scale(.78); transform-origin: top right; }
-    .track { grid-template-columns: 56px 1fr; } .track canvas { display: none; } .track .no { font-size: 40px; }
+    .track { grid-template-columns: 56px 1fr; } .track canvas { display: none; } .track .no { font-size: 44px; }
   }
   @media (prefers-reduced-motion: reduce) { .stomp, .stomp .led-glow { animation: none !important; } }
 </style>
@@ -166,7 +177,7 @@
       <canvas id="fuzz"></canvas>
       <canvas id="glow"></canvas>
     </div>
-    <div class="scrap bio" data-scrap><b>issue 01</b> — a man who loves to drink and write code.</div>
+    <div class="scrap bio" data-scrap><b>vol.00</b>code by day, booze by night.</div>
     <div class="scrap pedal" data-scrap>
       <button class="stomp" id="stomp" aria-pressed="true"><svg viewBox="0 0 80 80" aria-hidden="true"></svg><span>fuzz<br><em id="stomp-state">on</em></span></button>
       <div class="knob" data-fx="gain" role="slider" tabindex="0" aria-label="GAIN" aria-valuemin="0" aria-valuemax="10"></div>
@@ -177,12 +188,12 @@
     </div>
   </section>
 
-  <h2 class="section-title rough">Latest <span>Noise</span></h2>
+  <h2 class="section-title" aria-label="Latest Noise"><canvas id="melt"></canvas></h2>
   <div class="line" data-line></div>
   <ol class="tracks">
     <li>
       <a class="track" href="#">
-        <span class="no rough">01</span>
+        <span class="no">00</span>
         <div><h3><span class="scrawl">Ruby 参数传递与对象引用</span></h3><p>传进函数的究竟是数组本身，还是它的引用？一个 &lt;&lt; 和一个 = 引发的血案。</p><div class="meta">ruby · 2025.05.13 · 3 min</div></div>
         <canvas data-seed="11"></canvas>
       </a>
@@ -190,7 +201,7 @@
     </li>
     <li class="demo">
       <a class="track" href="#">
-        <span class="no rough">02</span>
+        <span class="no">01</span>
         <div><h3><span class="scrawl">示例：深夜写代码时喝什么</span></h3><p>原型占位文章，用于展示曲目单的节奏。</p><div class="meta">life · 2025.04.02 · 6 min</div></div>
         <canvas data-seed="23"></canvas>
       </a>
@@ -198,7 +209,7 @@
     </li>
     <li class="demo">
       <a class="track" href="#">
-        <span class="no rough">03</span>
+        <span class="no">02</span>
         <div><h3><span class="scrawl">示例：用 Hugo 搭一个会发光的博客</span></h3><p>原型占位文章，用于展示曲目单的节奏。</p><div class="meta">hugo · 2025.03.18 · 9 min</div></div>
         <canvas data-seed="37"></canvas>
       </a>
@@ -224,6 +235,8 @@ const pick = (a) => a[R() * a.length | 0];
 const between = ([a, b]) => a + R() * (b - a);
 const clamp = (v, m) => Math.max(-m, Math.min(m, v));
 const isDark = () => root.dataset.theme === "dark";
+// 字体加载失败时不中断绘制，退回备用字体
+const loadFont = (spec, text) => document.fonts.load(spec, text).catch(() => []);
 
 // 两种主题是同一幅画的两种状态：黑夜是黑底虹彩，白天是粉彩画在白纸上
 function theme() {
@@ -248,19 +261,24 @@ function scribble(c, x, y, len, ang, width, color, alpha) {
   }
   c.stroke();
 }
-// 毛边遮罩：内部实心，边缘是向外涂出的油画棒笔触
-function edgeMask(w, h, inset, amp) {
+// 毛边遮罩：轮廓沿周长低频起伏（不是矩形），边缘再涂一圈油画棒毛刺
+function edgeMask(w, h, inset, amp, wave = 0) {
   const m = document.createElement("canvas"), c = prep(m, w, h, dpr);
-  c.fillStyle = "#000"; c.fillRect(inset, inset, w - inset * 2, h - inset * 2);
-  const edge = (x0, y0, x1, y1, nx, ny) => {
-    const len = Math.hypot(x1 - x0, y1 - y0);
-    for (let d = 0; d < len; d += amp * .5) {
-      const t = d / len, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, out = R() * amp;
-      scribble(c, x - nx * amp * .4, y - ny * amp * .4, out + amp * .4, Math.atan2(ny, nx) + (R() - .5) * .9, amp * (.5 + R() * .6), "#000", 1);
-    }
+  const per = 2 * (w + h), ph = [R() * 6.28, R() * 6.28, R() * 6.28];
+  const at = (s) => {
+    if (s < w) return [s, 0, 0, -1];
+    if (s < w + h) return [w, s - w, 1, 0];
+    if (s < 2 * w + h) return [w - (s - w - h), h, 0, 1];
+    return [0, h - (s - 2 * w - h), -1, 0];
   };
-  edge(inset, inset, w - inset, inset, 0, -1); edge(w - inset, inset, w - inset, h - inset, 1, 0);
-  edge(w - inset, h - inset, inset, h - inset, 0, 1); edge(inset, h - inset, inset, inset, -1, 0);
+  const pts = [];
+  for (let s = 0; s < per; s += amp * .5) {
+    const u = s / per, n = .5 * Math.sin(u * 6.28 * 3 + ph[0]) + .3 * Math.sin(u * 6.28 * 7 + ph[1]) + .2 * Math.sin(u * 6.28 * 13 + ph[2]);
+    const [x, y, nx, ny] = at(s), d = inset + wave * (.5 + .5 * n);
+    pts.push([x - nx * d, y - ny * d, nx, ny]);
+  }
+  c.fillStyle = "#000"; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill();
+  for (const [x, y, nx, ny] of pts) scribble(c, x - nx * amp * .4, y - ny * amp * .4, R() * amp + amp * .4, Math.atan2(ny, nx) + (R() - .5) * .9, amp * (.5 + R() * .6), "#000", 1);
   return m;
 }
 function applyMask(c, m, w, h) {
@@ -293,6 +311,13 @@ function decorate() {
     for (let i = 12; i >= 0; i--) p.push(`${(i / 12 * 100).toFixed(1)}% calc(100% - ${j()}px)`);
     for (let i = 5; i >= 1; i--) p.push(`${j()}px ${(i / 6 * 100).toFixed(1)}%`);
     el.style.clipPath = `polygon(${p.join(",")})`;
+  });
+  document.querySelectorAll(".track .no").forEach((el) => {
+    const a0 = R() * 6.28, pts = Array.from({ length: 30 }, (_, i) => {
+      const a = a0 + i / 26 * 6.28, j = 1 + (R() - .5) * .12;
+      return [50 + Math.cos(a) * 46 * j, 50 + Math.sin(a) * 44 * j];
+    });
+    el.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${wobble(pts)}" pathLength="100" vector-effect="non-scaling-stroke"/></svg>`);
   });
   document.querySelectorAll(".knob").forEach((k) => {
     const color = k.dataset.fx === "gain" ? "var(--ember)" : "var(--violet)";
@@ -435,6 +460,26 @@ function paintOver(t) {
   for (let i = 0; i < 240; i++) {
     scribble(c, title.x + gauss() * title.w * .62, title.y + gauss() * title.size * .75, 30 + R() * 60, (R() - .5) * .9, 10 + R() * 16, t.smudge, between(t.smudgeA));
   }
+  // 红酒杯底压出的酒渍：不闭合的环 + 几滴溅出的酒
+  const wine = isDark() ? "#c0354f" : "#8e2236";
+  const ring = (x, y, r) => {
+    c.globalAlpha = .1; c.fillStyle = wine; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    for (let k = 0; k < 3; k++) {
+      const a0 = R() * 6.28, span = 4.6 + R() * 1.4;
+      c.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const a = a0 + i / 40 * span, rr = r * (1 + (R() - .5) * .05);
+        i ? c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : c.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      }
+      c.strokeStyle = wine; c.lineWidth = r * (.03 + R() * .05); c.globalAlpha = .35 + R() * .25; c.stroke();
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = R() * 6.28, d = r * (1.15 + R() * .5);
+      c.globalAlpha = .4; c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * (.02 + R() * .04), 0, 7); c.fill();
+    }
+  };
+  ring(title.x + title.w * .4, title.y - title.size * .42, title.size * .55);
+  ring(W * .15, H * .2, H * .11);
   for (let i = 0; i < W * H / 1100; i++) {
     c.globalAlpha = .3 + R() * .7; c.fillStyle = isDark() ? (R() < .6 ? "#fff" : pick(t.pal)) : pick(t.pal);
     const s = R() * 1.8 + .3; c.fillRect(R() * W, R() * H, s, s);
@@ -458,19 +503,19 @@ function paintSwatches() {
       for (let i = 0; i < r * r / 40; i++) { const a = R() * 6.28, d = r * Math.sqrt(R()); scribble(c, x + Math.cos(a) * d, y + Math.sin(a) * d, 6 + R() * 20, -.8 + (R() - .5), 2 + R() * 6, pick(cols), between(t.colA)); }
     }
     for (let i = 0; i < 70; i++) scribble(c, R() * w, R() * h, 10 + R() * 30, 1.2 + (R() - .5) * .8, 2 + R() * 5, t.hatch, between(t.hatchA));
-    applyMask(c, edgeMask(w, h, 6, 7), w, h);
+    applyMask(c, edgeMask(w, h, 12, 7, 24), w, h);
   });
 }
 
 async function build() {
-  await document.fonts.load('900 100px "Noto Sans SC"', "亚洲豪饮者");
+  await loadFont('100px "Zhi Mang Xing"', "亚洲豪饮者");
   dpr = Math.min(devicePixelRatio, 2);
   W = hero.clientWidth; H = hero.clientHeight;
   const ew = Math.min(W * .52, H * 1.05);
   eye = { x: W * .52, y: H * .4, w: ew, h: ew * .46, r: ew * .46 * .48 };
-  const size = Math.min(W / 7.6, H * .2);
-  title = { x: W * .44, y: H * .74, size, w: size * 5.4 };
-  seed = 3; mask = edgeMask(W, H, 18, 16);
+  const size = Math.min(W / 6.4, H * .25);
+  title = { x: W * .44, y: H * .73, size, w: size * 5.2 };
+  seed = 3; mask = edgeMask(W, H, 26, 16, 48);
   paintHero();
   const { x, y, w, h } = eye;
   irisClip.style.clipPath = `path("M ${x - w / 2} ${y} Q ${x} ${y - h} ${x + w / 2} ${y} Q ${x} ${y + h} ${x - w / 2} ${y} Z")`;
@@ -479,13 +524,19 @@ async function build() {
 
   const off = document.createElement("canvas"); off.width = W; off.height = H;
   const o = off.getContext("2d", { willReadFrequently: true });
-  o.font = `900 ${size}px "Noto Sans SC"`; o.textAlign = "center"; o.textBaseline = "middle"; o.fillText("亚洲豪饮者", title.x, title.y);
-  const data = o.getImageData(0, 0, W, H).data, step = Math.max(3, Math.round(size / 30));
+  o.font = `${size}px "Zhi Mang Xing", "Kaiti SC", "KaiTi", serif`; o.textAlign = "center"; o.textBaseline = "middle"; o.fillText("亚洲豪饮者", title.x, title.y);
+  // 行草笔画偏细，描一圈粗边让笔触更密、字更醒目
+  o.lineWidth = size * .05; o.lineJoin = "round"; o.strokeText("亚洲豪饮者", title.x, title.y);
+  const data = o.getImageData(0, 0, W, H).data, step = Math.max(3, Math.round(size / 34));
+  // 每个字的中心，用于醉态摇晃
+  const tw = o.measureText("亚洲豪饮者").width, left = title.x - tw / 2;
+  title.chars = Array.from({ length: 5 }, (_, i) => ({ x: left + tw / 5 * (i + .5), y: title.y, c: 1, s: 0, dy: 0 }));
+  title.left = left; title.cw = tw / 5;
   const old = pts; pts = [];
   for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
     if (data[(y * W + x) * 4 + 3] > 128) {
       const p = old[pts.length];
-      pts.push({ hx: x, hy: y, x: p ? p.x : Math.random() * W, y: p ? p.y : Math.random() * H, vx: 0, vy: 0, ci: Math.random() * PAL.length | 0, a: 1.15 + (Math.random() - .5) * .5, col: 0 });
+      pts.push({ hx: x, hy: y, x: p ? p.x : Math.random() * W, y: p ? p.y : Math.random() * H, vx: 0, vy: 0, ci: Math.random() * PAL.length | 0, a: 1.15 + (Math.random() - .5) * .5, col: 0, ch: Math.max(0, Math.min(4, (x - title.left) / title.cw | 0)) });
     }
   }
   title.len = step * 1.7; title.lw = step * .62;
@@ -530,15 +581,89 @@ applyFx();
 paintTile();
 paintSwatches();
 
+// ---- LATEST NOISE：鼠标停留处像蜡烛一样慢慢塌陷、垂下蜡滴，离开后慢慢凝固 ----
+const meltCv = document.getElementById("melt");
+let mlt = null, meltRunning = false;
+async function buildMelt() {
+  await Promise.all([loadFont('900 100px "Londrina Solid"', "LATEST"), loadFont('100px "Londrina Outline"', "NOISE")]);
+  const w = meltCv.parentElement.clientWidth, fs = Math.round(Math.min(116, Math.max(52, w * .1))), h = Math.round(fs * 1.55), base = fs * .92;
+  meltCv.style.height = h + "px";
+  const ink = isDark() ? "#efe8dc" : "#1d1622", ghost = isDark() ? "rgba(123,75,216,.6)" : "rgba(224,48,90,.24)";
+  const glyph = document.createElement("canvas"), gc = prep(glyph, w, h, dpr);
+  gc.fillStyle = ink; gc.textBaseline = "alphabetic";
+  gc.font = `900 ${fs}px "Londrina Solid", "Anton", sans-serif`; gc.fillText("LATEST", 0, base);
+  const x2 = gc.measureText("LATEST ").width;
+  gc.font = `${fs}px "Londrina Outline", "Anton", sans-serif`; gc.fillText("NOISE", x2, base);
+  // 盯鞋式重影：静态生成一次
+  const ghostCv = document.createElement("canvas"), hc = prep(ghostCv, w, h, dpr);
+  hc.filter = "blur(6px)"; hc.drawImage(glyph, 7, 4, w, h); hc.filter = "none";
+  hc.globalCompositeOperation = "source-in"; hc.fillStyle = ghost; hc.fillRect(0, 0, w, h);
+  // 每一列字形的最低点，蜡滴从这里垂下
+  const probe = document.createElement("canvas"); probe.width = w; probe.height = h;
+  const pc = probe.getContext("2d", { willReadFrequently: true }); pc.drawImage(glyph, 0, 0, w, h);
+  const data = pc.getImageData(0, 0, w, h).data, bottom = new Int16Array(w).fill(-1);
+  for (let x = 0; x < w; x++) for (let y = h - 1; y >= 0; y--) if (data[(y * w + x) * 4 + 3] > 140) { bottom[x] = y; break; }
+  mlt = { w, h, fs, ink, glyph, ghostCv, bottom, x2, ctx: prep(meltCv, w, h, dpr), sag: new Float32Array(w), drips: [], mx: -1 };
+  drawMelt();
+}
+function drawMelt() {
+  const { w, h, ctx: c, glyph, ghostCv, sag, drips, fs, ink } = mlt;
+  c.clearRect(0, 0, w, h);
+  c.drawImage(ghostCv, 0, 0, w, h);
+  // 按 2px 竖条重组字形，塌陷的列整体下移；不塌陷的连续列合并成一次绘制
+  for (let x = 0; x < w;) {
+    let x1 = x + 2;
+    if (sag[x] < .3) { while (x1 < w && sag[x1] < .3) x1 += 2; c.drawImage(glyph, x * dpr, 0, (x1 - x) * dpr, h * dpr, x, 0, x1 - x, h); }
+    else c.drawImage(glyph, x * dpr, 0, 2 * dpr, h * dpr, x, sag[x], 2, h);
+    x = x1;
+  }
+  c.fillStyle = c.strokeStyle = ink; c.lineCap = "round";
+  for (const d of drips) {
+    const y0 = mlt.bottom[d.x] + sag[d.x] - d.w * .3;
+    c.lineWidth = d.w; c.beginPath(); c.moveTo(d.x, y0); c.lineTo(d.x, y0 + d.len); c.stroke();
+    c.beginPath(); c.arc(d.x, y0 + d.len, d.w * .75, 0, 7); c.fill();
+  }
+}
+function meltFrame() {
+  const { w, h, sag, drips, bottom, fs } = mlt, hot = mlt.mx >= 0, max = fs * .09;
+  let busy = hot;
+  for (let x = 0; x < w; x++) {
+    const heat = hot ? Math.exp(-(((x - mlt.mx) / 42) ** 2)) : 0;
+    sag[x] += (heat * max - sag[x]) * (heat * max > sag[x] ? .045 : .025);
+    if (sag[x] > .05) busy = true;
+  }
+  // 停留处慢慢垂下蜡滴
+  if (hot && drips.length < 26 && Math.random() < .22) {
+    const x = Math.round(mlt.mx + (Math.random() - .5) * 70);
+    // 实心字垂粗蜡滴，轮廓字垂细蜡滴
+    const thick = x < mlt.x2 ? .035 + Math.random() * .05 : .012 + Math.random() * .014;
+    if (bottom[x] > 0) drips.push({ x, len: 0, w: fs * thick, max: Math.min(h - bottom[x] - fs * .1, fs * (.12 + Math.random() * .4)) });
+  }
+  for (let i = drips.length - 1; i >= 0; i--) {
+    const d = drips[i], near = hot && Math.abs(d.x - mlt.mx) < 70;
+    d.len += near ? (d.max - d.len) * .02 : -d.len * .03;
+    if (!near && d.len < .6) drips.splice(i, 1); else busy = true;
+  }
+  drawMelt();
+  if (busy) requestAnimationFrame(meltFrame); else meltRunning = false;
+}
+meltCv.addEventListener("pointermove", (e) => {
+  if (!mlt || reduce) return;
+  mlt.mx = e.clientX - meltCv.getBoundingClientRect().left;
+  if (!meltRunning) { meltRunning = true; requestAnimationFrame(meltFrame); }
+});
+meltCv.addEventListener("pointerleave", () => { if (mlt) mlt.mx = -1; });
+buildMelt();
+
 document.getElementById("theme").addEventListener("click", () => {
   root.dataset.theme = isDark() ? "light" : "dark";
   localStorage.setItem("theme", root.dataset.theme);
-  paintTile(); paintSwatches(); if (W) { paintHero(); start(); }
+  paintTile(); paintSwatches(); buildMelt(); if (W) { paintHero(); start(); }
 });
 hero.addEventListener("pointermove", (e) => { const r = hero.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
 hero.addEventListener("pointerleave", () => { mouse.x = mouse.y = -9999; });
 let resizeTimer;
-addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(build, 200); });
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { build(); buildMelt(); }, 200); });
 
 // ---- 每帧：只画站名笔触 ----
 let running = false, visible = true, last = 0;
@@ -560,14 +685,22 @@ function frame(t) {
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = .92; ctx.lineWidth = title.lw; ctx.lineCap = "round";
   const radius = 50 + g * 90, force = 2 + g * 7, noise = fx.on ? 1 + g * 5 : 1;
   const hum = fx.on && !reduce ? g * g * 1.2 : 0;
+  // 醉态：每个字以自己的节奏轻轻摇晃，GAIN 越大越醉
+  const tipsy = reduce ? 0 : .012 + (fx.on ? g * .035 : 0);
+  title.chars.forEach((k, i) => {
+    const a = Math.sin(t * .0008 + i * 1.7) * tipsy;
+    k.c = Math.cos(a); k.s = Math.sin(a); k.dy = reduce ? 0 : Math.sin(t * .0011 + i * 2.3) * (2 + tipsy * 80);
+  });
   for (const p of pts) {
+    const k = title.chars[p.ch], rx = p.hx - k.x, ry = p.hy - k.y;
+    const tx = k.x + rx * k.c - ry * k.s, ty = k.y + rx * k.s + ry * k.c + k.dy;
     const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
     if (d < radius) { const f = (radius - d) / radius * force; p.vx += dx / d * f + (Math.random() - .5) * noise; p.vy += dy / d * f + (Math.random() - .5) * noise; }
-    p.vx = (p.vx + (p.hx - p.x) * .06 + (Math.random() - .5) * hum) * .82;
-    p.vy = (p.vy + (p.hy - p.y) * .06 + (Math.random() - .5) * hum) * .82;
+    p.vx = (p.vx + (tx - p.x) * .06 + (Math.random() - .5) * hum) * .82;
+    p.vy = (p.vy + (ty - p.y) * .06 + (Math.random() - .5) * hum) * .82;
     p.x += p.vx; p.y += p.vy;
     // FUZZ 开启时，被打散的笔触染上画里的虹彩色
-    p.col = fx.on && Math.hypot(p.x - p.hx, p.y - p.hy) > 8 ? 1 + p.ci : 0;
+    p.col = fx.on && Math.hypot(p.x - tx, p.y - ty) > 8 ? 1 + p.ci : 0;
   }
   // 按颜色分批画：每种颜色一条路径、一次 stroke
   const colors = [th.ink, ...th.pal];
