@@ -92,20 +92,26 @@
   #iris { position: absolute; left: 0; top: 0; will-change: transform; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  /* 五个角色：内层 3 帧轮播出手绘“沸腾”线条，外层做被注视时的反应 */
-  .char { position: absolute; transform-origin: 50% 70%; transition: rotate .8s cubic-bezier(.3, 1.4, .5, 1); }
+  /* 舞台层铺满视口宽度：两侧角色和所有特效画在这层，可以延伸到画框外、被浏览器边缘裁掉 */
+  .stage { position: absolute; top: 0; height: 100%; left: calc(50% - 50vw); width: 100vw; pointer-events: none; }
+  .stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* 角色：内层 3 帧轮播出手绘“沸腾”线条，外层做被注视时的缓慢反应 */
+  .char { position: absolute; transform-origin: 50% 70%; transition: rotate 1.4s cubic-bezier(.3, 1.2, .5, 1); }
+  .char[data-id="drift"] { transform-origin: 30% 100%; }
+  .char[data-id="jester"] { transform-origin: 70% 100%; }
   .char i { display: block; width: 100%; height: 100%; background-size: 300% 100%; background-repeat: no-repeat; }
   body:not(.clean) .char i { animation: boil calc(.62s - var(--gain) * .36s) steps(3) infinite; }
   @keyframes boil { to { background-position: 150% 0; } }
-  .char[data-id="drift"].on { animation: dizzy 1.6s ease-in-out infinite; }
-  .char[data-id="bacchus"].on { animation: laugh .3s ease-in-out infinite alternate; }
-  .char[data-id="moon"].on { rotate: 16deg; }
-  .char[data-id="horned"].on { animation: shake .09s steps(2) infinite; }
-  .char[data-id="jester"].on { animation: hic .9s ease-out infinite; }
-  @keyframes dizzy { 0%, 100% { rotate: -7deg; translate: -3px 0; } 50% { rotate: 7deg; translate: 3px 2px; } }
-  @keyframes laugh { to { scale: 1.05 .96; } }
-  @keyframes shake { 50% { translate: 2px -1px; } }
-  @keyframes hic { 0%, 55%, 100% { translate: 0 0; } 62% { translate: 0 -12px; } 70% { translate: 0 0; } 76% { translate: 0 -4px; } }
+  .char[data-id="drift"].on { animation: sway 4s ease-in-out infinite; }
+  .char[data-id="bacchus"].on { animation: laugh 1.4s ease-in-out infinite alternate; }
+  .char[data-id="moon"].on { rotate: 12deg; }
+  .char[data-id="horned"].on { animation: breathe 2.4s ease-in-out infinite; }
+  .char[data-id="jester"].on { animation: lean 3.4s ease-in-out infinite; }
+  @keyframes sway { 50% { rotate: 2.5deg; } }
+  @keyframes lean { 50% { rotate: -2.5deg; } }
+  @keyframes laugh { to { scale: 1.04 .97; } }
+  @keyframes breathe { 50% { scale: 1.035; } }
   #glow { mix-blend-mode: var(--glow-blend); opacity: calc(.25 + var(--verb) * .75); }
   [data-theme="light"] #glow { opacity: calc(.08 + var(--verb) * .3); }
 
@@ -193,6 +199,8 @@
       <canvas id="paint-base"></canvas>
       <div class="iris-clip" id="iris-clip"><canvas id="iris"></canvas></div>
       <canvas id="paint-over"></canvas>
+    </div>
+    <div class="stage">
       <div class="char" data-id="drift"><i></i></div>
       <div class="char" data-id="bacchus"><i></i></div>
       <div class="char" data-id="moon"><i></i></div>
@@ -382,8 +390,10 @@ function paintTile() {
 const hero = document.querySelector(".hero");
 const baseCv = document.getElementById("paint-base"), overCv = document.getElementById("paint-over");
 const irisClip = document.getElementById("iris-clip"), irisCv = document.getElementById("iris");
-const cv = document.getElementById("fuzz"), glowCv = document.getElementById("glow");
-let W, H, eye, mask, irisSize, ctx, gctx, chars = [], active = null, parts = [], fade = 0, mouse = { x: -9999, y: -9999 }, look = { x: 0, y: 0 };
+const cv = document.getElementById("fuzz"), glowCv = document.getElementById("glow"), stage = document.querySelector(".stage");
+let W, H, SW, ox, eye, mask, irisSize, ctx, gctx, chars = [], active = null, mouse = { x: -9999, y: -9999 }, look = { x: 0, y: 0 };
+// 画框内角色在首屏坐标中的中心与尺寸（用于排线留空和背后涂抹）
+const midsInHero = () => chars.filter((k) => MIDS.some((m) => m.id === k.id)).map((k) => [k.box.x + k.box.w / 2 - ox, k.box.y + k.box.h / 2, k.box.w]);
 
 function almond(c, e, grow = 0) {
   c.beginPath(); c.moveTo(e.x - e.w / 2 - grow, e.y);
@@ -456,12 +466,13 @@ function paintIris(t) {
 function paintOver(t) {
   const c = prep(overCv, W, H, dpr);
   seed = 29;
+  const mids = midsInHero();
   // 油画棒排线：越往下越密，眼睛上半部分留空
   for (let i = 0; i < W * H / t.hatchN; i++) {
     const x = R() * W, y = R() * H;
     const inEye = ((x - eye.x) / (eye.w / 2)) ** 2 + ((y - eye.y) / (eye.h / 2)) ** 2 < 1.15;
     if (inEye && y < eye.y + eye.h * .2 && R() < .96) continue;
-    if (chars.some((k) => Math.hypot(x - k.x, y - k.y) < k.S * .42) && R() < .75) continue;
+    if (mids.some(([cx, cy, S]) => Math.hypot(x - cx, y - cy) < S * .42) && R() < .75) continue;
     if (R() > .45 + (y / H) * .5) continue;
     scribble(c, x, y, 20 + R() * 80, (R() < .55 ? 1.2 : 1.95) + (R() - .5) * .7, 4 + R() * 11, t.hatch, between(t.hatchA));
   }
@@ -479,8 +490,8 @@ function paintOver(t) {
   scribble(c, eye.x + eye.w * .03, 0, eye.y - eye.h * .42, Math.PI / 2, 10, t.hatch, .9);
   // 黑夜在角色背后压一片暗色涂抹，让角色从画里浮出来
   const gauss = () => (R() + R() + R() - 1.5) / 1.5;
-  if (isDark()) for (const k of chars) for (let i = 0; i < 70; i++) {
-    scribble(c, k.x + gauss() * k.S * .5, k.y + gauss() * k.S * .5, 20 + R() * 40, (R() - .5) * 1.2, 10 + R() * 14, t.smudge, between(t.smudgeA));
+  if (isDark()) for (const [cx, cy, S] of mids) for (let i = 0; i < 70; i++) {
+    scribble(c, cx + gauss() * S * .5, cy + gauss() * S * .5, 20 + R() * 40, (R() - .5) * 1.2, 10 + R() * 14, t.smudge, between(t.smudgeA));
   }
   for (let i = 0; i < W * H / 1100; i++) {
     c.globalAlpha = .3 + R() * .7; c.fillStyle = isDark() ? (R() < .6 ? "#fff" : pick(t.pal)) : pick(t.pal);
@@ -488,19 +499,18 @@ function paintOver(t) {
   }
   applyMask(c, mask, W, H);
 }
-// ---- 角色：参考封面人物原型重新画的五个抽象角色，油画棒涂鸦画法 ----
+// ---- 角色：参考封面人物原型重新画的抽象角色，油画棒画法 ----
+// 2/3/4 在画框里，1/5 在画框外两侧（更大、一部分在浏览器外，手伸进画框）
 // 每个角色预先画 3 帧（每帧抖动不同），由 CSS 轮播成手绘“沸腾”线条
-const CAST = [
-  { id: "drift", x: .14, y: .28, s: .31 },
-  { id: "bacchus", x: .28, y: .69, s: .34 },
-  { id: "moon", x: .52, y: .79, s: .31 },
-  { id: "horned", x: .73, y: .66, s: .32 },
-  { id: "jester", x: .9, y: .56, s: .28 },
+const MIDS = [
+  { id: "bacchus", x: .27, y: .69, s: .36 },
+  { id: "moon", x: .52, y: .79, s: .33 },
+  { id: "horned", x: .76, y: .64, s: .36 },
 ];
-const INK = "#160f1a";
-function charKit(c, S) {
-  const J = S * .018;
-  const P = (u, v) => [u * S + (R() - .5) * J, v * S + (R() - .5) * J];
+const INK = "#160f1a", WINE = "#4a0d24";
+function charKit(c, Sw, Sh) {
+  const J = Sw * .018;
+  const P = (u, v) => [u * Sw + (R() - .5) * J, v * Sh + (R() - .5) * J];
   const ell = (cx, cy, rx, ry, n = 20, a0 = 0, span = 6.283) => Array.from({ length: n + 1 }, (_, i) => {
     const a = a0 + i / n * span;
     return P(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry);
@@ -515,54 +525,69 @@ function charKit(c, S) {
     path(pts, true); c.globalAlpha = .95; c.fillStyle = base; c.fill();
     c.save(); path(pts, true); c.clip();
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-    const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, n = w * h / (S * S) * 260 * dens;
-    for (let i = 0; i < n; i++) scribble(c, x0 + R() * w, y0 + R() * h, S * (.03 + R() * .08), -.8 + (R() - .5) * 1.2, S * (.01 + R() * .025), pick(cols), .3 + R() * .45);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, n = w * h / (Sw * Sw) * 260 * dens;
+    for (let i = 0; i < n; i++) scribble(c, x0 + R() * w, y0 + R() * h, Sw * (.03 + R() * .08), -.8 + (R() - .5) * 1.2, Sw * (.01 + R() * .025), pick(cols), .3 + R() * .45);
     for (let i = 0; i < n * .5; i++) {
       const u = R(), v = R(), dark = u + v > 1.1;
       if (!dark && u + v > .8) continue;
-      scribble(c, x0 + u * w, y0 + v * h, S * (.03 + R() * .06), -.8 + (R() - .5), S * (.012 + R() * .02), dark ? INK : "#fff", dark ? .14 + R() * .16 : .1 + R() * .14);
+      scribble(c, x0 + u * w, y0 + v * h, Sw * (.03 + R() * .06), -.8 + (R() - .5), Sw * (.012 + R() * .02), dark ? INK : "#fff", dark ? .14 + R() * .16 : .1 + R() * .14);
     }
     c.restore();
     pts.forEach(([x, y], i) => {
       if (i % 2) return;
       const [x2, y2] = pts[(i + 1) % pts.length], a = Math.atan2(y2 - y, x2 - x) - Math.PI / 2;
-      scribble(c, x, y, S * (.015 + R() * .03), a + (R() - .5) * .8, S * (.01 + R() * .015), R() < .6 ? base : pick(cols), .5 + R() * .3);
+      scribble(c, x, y, Sw * (.015 + R() * .03), a + (R() - .5) * .8, Sw * (.01 + R() * .015), R() < .6 ? base : pick(cols), .5 + R() * .3);
     });
   };
-  const line = (pts, w, color, a = .9) => { path(pts, false); c.lineWidth = w * S; c.strokeStyle = color; c.globalAlpha = a; c.stroke(); };
-  const dot = (u, v, r, color, a = 1) => { const [x, y] = P(u, v); c.globalAlpha = a; c.fillStyle = color; c.beginPath(); c.arc(x, y, r * S, 0, 7); c.fill(); };
-  return { P, ell, fill, line, dot };
+  const line = (pts, w, color, a = .9) => { path(pts, false); c.lineWidth = w * Sw; c.strokeStyle = color; c.globalAlpha = a; c.stroke(); };
+  const dot = (u, v, r, color, a = 1) => { const [x, y] = P(u, v); c.globalAlpha = a; c.fillStyle = color; c.beginPath(); c.arc(x, y, r * Sw, 0, 7); c.fill(); };
+  const clip = (pts, fn) => { c.save(); path(pts, true); c.clip(); fn(); c.restore(); };
+  return { P, ell, fill, line, dot, clip };
 }
+// 酒神花冠上花朵的位置（被注视时这些花会睁开成眼睛）
+const WREATH = Array.from({ length: 6 }, (_, i) => { const a = Math.PI * (1.1 + i * .16); return [.5 + Math.cos(a) * .28, .47 + Math.sin(a) * .25]; });
 const DRAW = {
-  // 蓝发少女：被风卷起的蓝色长发
+  // 1 深渊少女：蓝色长发、苍白的脸，手伸进画框扒着画的边缘
   drift({ P, ell, fill, line, dot }) {
-    fill(ell(.55, .47, .36, .4, 22), "#1d4f86", ["#3d8fd6", "#2fbfbf", "#4f74e6", "#16406e"], 1.2);
-    for (let i = 0; i < 9; i++) {
-      const a0 = -2.4 + i * .5;
-      line(Array.from({ length: 8 }, (_, j) => { const a = a0 + j * .22, r = .2 + j * .035; return P(.52 + Math.cos(a) * r * 1.2, .5 + Math.sin(a) * r); }), .022 + (i % 3) * .01, pick(["#3d8fd6", "#2fbfbf", "#7fb8ff"]), .85);
+    fill([P(.02, .5), P(.3, .42), P(.62, .44), P(.8, .52), P(.92, .7), P(.95, 1), P(0, 1)], "#13283e", ["#1f4f86", "#2a6a8a", "#0e2236"], .8);
+    fill([P(.05, .1), P(.3, .01), P(.62, .02), P(.86, .12), P(.95, .3), P(.85, .55), P(.6, .62), P(.3, .6), P(.08, .45)], "#1d4f86", ["#3d8fd6", "#2fbfbf", "#4f74e6", "#16406e"], 1.1);
+    for (let i = 0; i < 12; i++) {
+      const u0 = .3 + (i * 37 % 10) / 10 * .35, v0 = .04 + i * .04, ph = i * 1.3, n = 6 + i % 4;
+      line(Array.from({ length: n }, (_, j) => P(u0 + j * .065, v0 + j * .05 + Math.sin(ph + j * .8) * .05)), .02 + (i % 3) * .012, ["#3d8fd6", "#2fbfbf", "#7fb8ff", "#4f74e6"][i % 4], .8);
     }
-    fill(ell(.5, .53, .16, .21), "#cbd49a", ["#e6dea2", "#a9c48a", "#f0e0b0"]);
-    line([P(.42, .49), P(.44, .485), P(.46, .495)], .012, INK); line([P(.54, .495), P(.56, .485), P(.58, .49)], .012, INK);
-    dot(.44, .515, .014, INK); dot(.56, .515, .014, INK);
-    line([P(.46, .63), P(.5, .635), P(.54, .628)], .012, "#7a3a40");
-    for (let i = 0; i < 4; i++) line([P(.36 + i * .02, .32), P(.38 + i * .015, .5), P(.35 + i * .02, .7)], .016, pick(["#3d8fd6", "#2fbfbf"]), .8);
+    // 手臂伸向画框，指尖搭在画边
+    fill([P(.6, .48), P(.78, .47), P(.9, .5), P(.9, .55), P(.76, .56), P(.62, .58)], "#1d4f86", ["#2a6a8a", "#16406e"], .7);
+    fill(ell(.91, .525, .045, .03, 12), "#b8c890", ["#d0d8a8", "#98b078"], .6);
+    for (let i = 0; i < 4; i++) line([P(.92, .51 + i * .012), P(.96, .505 + i * .014), P(.985, .52 + i * .016)], .012, "#a8b880", .9);
+    fill(ell(.52, .24, .16, .095), "#c8d0a0", ["#e6dea2", "#a9c48a", "#f0e0b0"]);
+    for (const u of [.45, .6]) { line([P(u - .04, .232), P(u, .224), P(u + .04, .232)], .016, INK); dot(u + .01, .24, .013, INK); }
+    line([P(.49, .29), P(.53, .292), P(.57, .287)], .012, "#6a3040");
+    for (let i = 0; i < 4; i++) line([P(.36 + i * .02, .1), P(.4 + i * .015, .24), P(.37 + i * .02, .38)], .02, pick(["#3d8fd6", "#2fbfbf"]), .8);
   },
-  // 花冠笑脸：花冠、大笑、白色褶领，最像酒神
+  // 2 酒神：红润圆脸、眯眼大笑、蒜头鼻，绿叶红花的花冠，白色蕾丝褶领，脸周一圈橙色光晕
   bacchus({ P, ell, fill, line, dot }) {
-    for (let i = 0; i < 13; i++) line(ell(.22 + i * .047, .86, .035, .04, 10), .01, "#f3eee4", .9);
-    fill(ell(.5, .52, .26, .26), "#f0785a", ["#ff7aa8", "#e0305a", "#f0a050", "#ff9070"]);
-    dot(.36, .58, .05, "#ff5d8a", .5); dot(.64, .58, .05, "#ff5d8a", .5);
-    line([P(.35, .45), P(.4, .47), P(.45, .465)], .026, INK, .85); line([P(.55, .465), P(.6, .47), P(.65, .45)], .026, INK, .85);
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) line([P(.5 + s * (.17 + i * .01), .43 + i * .025), P(.5 + s * (.21 + i * .012), .42 + i * .03)], .009, "#a0303a", .7);
-    fill([P(.36, .6), P(.45, .615), P(.55, .612), P(.64, .598), P(.6, .67), P(.5, .7), P(.4, .67)], "#3a0f1a", ["#5a1a28", "#2a0810"], .6);
-    for (const u of [.41, .47, .53, .58]) line([P(u, .612), P(u + .035, .615)], .022, "#f3eee4", .9);
-    for (let i = 0; i < 9; i++) {
-      const a = Math.PI * (1.08 + i * .105), x = .5 + Math.cos(a) * .27, y = .47 + Math.sin(a) * .25;
-      line([P(x - .03, y + .01), P(x + .03, y - .02)], .03, pick(["#2fbf8a", "#5ec46a"]), .9);
-      dot(x + (R() - .5) * .03, y - .02, .03, pick(["#e0305a", "#ff7aa8", "#e8c23a", "#f3eee4", "#7b4bd8"]));
+    for (let i = 0; i < 26; i++) { const a = R() * 6.28, r = .3 + R() * .06; line([P(.5 + Math.cos(a) * r, .52 + Math.sin(a) * r), P(.5 + Math.cos(a) * (r + .05), .52 + Math.sin(a) * (r + .05))], .03, pick(["#f0a030", "#e8c23a", "#f07a30"]), .45); }
+    for (let row = 0; row < 2; row++) for (let i = 0; i < 12; i++) {
+      const u = .2 + i * .055, v = .82 + row * .06 + Math.abs(u - .5) * -.12;
+      line(ell(u, v, .032, .034, 9), .011, row ? "#d8d0e8" : "#f6f1e6", .9);
     }
+    fill(ell(.5, .53, .25, .27), "#dc5068", ["#f07a6a", "#ff9a7a", "#c03a5a", "#f0a060"]);
+    fill(ell(.34, .6, .085, .075, 12), "#f07888", ["#ff9aa8", "#e05a70"], .6);
+    fill(ell(.66, .6, .085, .075, 12), "#f07888", ["#ff9aa8", "#e05a70"], .6);
+    for (const s of [-1, 1]) {
+      line([P(.5 + s * .17, .43), P(.5 + s * .11, .405), P(.5 + s * .05, .42)], .022, "#7a2a20", .8);
+      line([P(.5 + s * .16, .48), P(.5 + s * .11, .465), P(.5 + s * .06, .48)], .03, INK, .85);
+      for (let i = 0; i < 3; i++) line([P(.5 + s * .17, .48 + i * .015), P(.5 + s * .21, .47 + i * .022)], .008, "#8a2a30", .6);
+    }
+    fill(ell(.5, .57, .055, .05, 12), "#c84058", ["#e06070", "#a83048"], .6);
+    dot(.485, .555, .012, "#ffd0c8", .8);
+    fill([P(.34, .65), P(.42, .67), P(.5, .675), P(.58, .67), P(.66, .65), P(.6, .74), P(.5, .77), P(.4, .74)], "#5a1020", ["#7a1a30", "#3a0814"], .6);
+    for (let i = 0; i < 6; i++) fill([P(.37 + i * .045, .66), P(.41 + i * .045, .665), P(.405 + i * .045, .695), P(.375 + i * .045, .69)], "#f6f1e6", ["#ffffff", "#e0d8c8"], .2);
+    line([P(.4, .76), P(.5, .785), P(.6, .76)], .016, "#f08090", .7);
+    for (let i = 0; i < 16; i++) { const a = Math.PI * (1.02 + i * .062); line([P(.5 + Math.cos(a) * .25, .48 + Math.sin(a) * .23), P(.5 + Math.cos(a + .1) * .32, .48 + Math.sin(a + .1) * .29)], .035, pick(["#2fbf8a", "#5ec46a", "#1f8a5a"]), .9); }
+    for (const [u, v] of WREATH) { dot(u, v, .04, pick(["#e0305a", "#ff7aa8", "#f6f1e6", "#e0305a"])); dot(u, v, .013, "#e8c23a"); }
   },
-  // 月亮祭司：蓝脸、黑色齐发、头顶新月
+  // 3 月亮祭司：蓝脸、黑色齐发、头顶新月、珠串项链
   moon({ P, ell, fill, line, dot }) {
     fill(ell(.5, .5, .29, .37), "#141018", ["#2a2440", "#3d5fd6", "#1a1426"], .8);
     fill(ell(.5, .55, .18, .22), "#5a7cf0", ["#7b9bff", "#3d5fd6", "#8a63e0"]);
@@ -576,44 +601,73 @@ const DRAW = {
     fill(ell(.5, .675, .045, .022, 10), "#f0582e", ["#ff7a3a"], .3);
     for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) dot(.33 + i * .042 + (r % 2) * .02, .82 + r * .04, .013, "#2fbfbf", .9);
   },
-  // 角盔恶魔：犄角、面具、八字胡
+  // 4 角盔恶魔：深色盔顶 + 金属箍、红橙弯角、黑眼罩、红脸、卷曲的八字胡、一排白牙
   horned({ P, ell, fill, line, dot }) {
-    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) line([P(.5 + s * .2, .3), P(.5 + s * .32, .2), P(.5 + s * .36, .08), P(.5 + s * .3, .02)], .07 - i * .015, i % 2 ? "#f0582e" : "#e0305a", .9);
-    fill(ell(.5, .58, .24, .27), "#e0482e", ["#f0582e", "#c0302a", "#ff7050"]);
-    fill(ell(.5, .33, .27, .1), "#9a94a8", ["#c8c2d4", "#6d6880"]);
-    fill(ell(.5, .5, .25, .06), INK, ["#2a2440"], .4);
-    for (const u of [.42, .58]) { dot(u, .5, .022, "#f3eee4"); dot(u, .5, .01, INK); }
-    line([P(.5, .52), P(.49, .6), P(.52, .62)], .015, "#7a1a14");
-    for (const s of [-1, 1]) line([P(.5, .66), P(.5 + s * .1, .67), P(.5 + s * .18, .65), P(.5 + s * .2, .6), P(.5 + s * .16, .58)], .03, INK);
-    line([P(.43, .74), P(.5, .745), P(.57, .74)], .025, "#f3eee4");
+    for (const s of [-1, 1]) fill([P(.5 + s * .2, .36), P(.5 + s * .33, .3), P(.5 + s * .4, .18), P(.5 + s * .37, .05), P(.5 + s * .3, .0), P(.5 + s * .33, .1), P(.5 + s * .3, .22), P(.5 + s * .22, .3)], "#d8402a", ["#f06a3a", "#b02a2a", "#ff8a5a"], .8);
+    fill(ell(.5, .62, .24, .27), "#c63c2a", ["#e05a3a", "#a02a20", "#f07a50"]);
+    fill(ell(.5, .3, .24, .12, 18, Math.PI, Math.PI), "#2e2834", ["#4a4256", "#1e1a24"], .8);
+    fill([P(.24, .3), P(.76, .3), P(.78, .4), P(.22, .4)], "#a8a2b4", ["#d0cad8", "#7a7486"], .8);
+    for (let i = 0; i < 6; i++) dot(.28 + i * .088, .35, .01, "#5a5466");
+    fill([P(.26, .47), P(.5, .45), P(.74, .47), P(.74, .54), P(.5, .55), P(.26, .54)], INK, ["#2a2440"], .4);
+    for (const u of [.4, .6]) { dot(u, .5, .024, "#e8e0d0"); dot(u + .005, .5, .012, "#3a1010"); }
+    fill(ell(.5, .6, .04, .05, 10), "#a83020", ["#c84030"], .5);
+    for (const s of [-1, 1]) for (let i = 0; i < 2; i++) line([P(.5, .665), P(.5 + s * .1, .68), P(.5 + s * .19, .665), P(.5 + s * .24, .62), P(.5 + s * .21, .58), P(.5 + s * .17, .6)], .045 - i * .015, INK, .9);
+    fill([P(.4, .72), P(.6, .72), P(.58, .76), P(.42, .76)], "#f6f1e6", ["#ffffff", "#d8d0c0"], .3);
+    for (let i = 1; i < 5; i++) line([P(.4 + i * .04, .72), P(.4 + i * .04, .76)], .006, INK, .6);
+    line([P(.4, .78), P(.5, .79), P(.6, .78)], .02, "#7a1a14", .8);
+    fill(ell(.5, .86, .16, .04, 12, 0, Math.PI), "#3a1a14", ["#2a1010"], .4);
   },
-  // 双角帽小丑：狡黠的笑、菱格领
-  jester({ P, ell, fill, line, dot }) {
-    for (let i = 0; i < 7; i++) { const x = .22 + i * .08; fill([P(x, .82), P(x + .04, .76), P(x + .08, .82), P(x + .04, .88)], ["#e0305a", "#f0582e", "#e8c23a"][i % 3], ["#ff7aa8", "#f0a030"], .3); }
-    fill(ell(.5, .56, .19, .24), "#e8955a", ["#f0a878", "#d07848", "#f0b890"]);
-    fill([P(.1, .44), P(.25, .3), P(.5, .14), P(.75, .3), P(.9, .44), P(.72, .4), P(.5, .36), P(.28, .4)], "#e8c23a", ["#f0d060", "#f0a030", "#e8b020"]);
-    line([P(.1, .44), P(.28, .4), P(.5, .36), P(.72, .4), P(.9, .44)], .015, "#a06010", .7);
-    dot(.5, .27, .03, "#f0582e");
-    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; line([P(.5 + Math.cos(a) * .04, .27 + Math.sin(a) * .04), P(.5 + Math.cos(a) * .065, .27 + Math.sin(a) * .065)], .008, "#f0582e"); }
-    for (const u of [.43, .57]) {
-      fill([P(u - .045, .535), P(u, .52), P(u + .045, .528), P(u, .545)], "#f6efe0", ["#ffffff"], .2);
-      dot(u + .022, .532, .011, INK); line([P(u - .05, .528), P(u, .512), P(u + .05, .52)], .016, INK, .85);
+  // 5 小丑：双角帽、狡黠的笑、菱格戏服，伸手举着一只酒杯悬在画上
+  jester({ P, ell, fill, line, dot, clip }) {
+    const body = [P(.2, .46), P(.5, .42), P(.85, .46), P(1, .6), P(1, 1), P(.12, 1), P(.15, .7)];
+    fill(body, "#c0402a", ["#e0305a", "#f0a030", "#e8c23a", "#d0503a"], .7);
+    clip(body, () => {
+      for (let i = -12; i < 12; i++) {
+        const u = i * .17;
+        line([P(u, .46), P(u + 1.39, 1)], .012, INK, .5); line([P(u + 1.39, .46), P(u, 1)], .012, INK, .5);
+        line([P(u + .03, .46), P(u + 1.42, 1)], .006, "#e8c23a", .55);
+      }
+    });
+    // 手臂伸向画框，握着酒杯
+    fill([P(.34, .5), P(.2, .55), P(.1, .58), P(.1, .63), P(.22, .62), P(.36, .58)], "#e8c23a", ["#f0a030", "#e0305a"], .5);
+    fill(ell(.09, .6, .035, .025, 10), "#e8955a", ["#f0a878"], .4);
+    line([P(.09, .56), P(.09, .6)], .014, "#c09030", .9);
+    fill([P(.02, .47), P(.16, .47), P(.14, .53), P(.09, .555), P(.04, .53)], WINE, ["#8a1d4a", "#5a0f2a"], .6);
+    line([P(.02, .47), P(.16, .47)], .014, "#e8c23a", .9);
+    for (let i = 0; i < 12; i++) { const u = .33 + i * .045; line(ell(u, .44, .028, .022, 8), .01, "#f6f1e6", .9); }
+    fill(ell(.55, .31, .19, .11), "#e8955a", ["#f0a878", "#d07848", "#f0b890"]);
+    fill([P(.04, .21), P(.25, .12), P(.55, .02), P(.85, .12), P(1, .21), P(.85, .2), P(.55, .17), P(.25, .2)], "#e8c23a", ["#f0d060", "#f0a030", "#e8b020"]);
+    line([P(.04, .21), P(.25, .2), P(.55, .17), P(.85, .2), P(1, .21)], .02, "#a06010", .7);
+    dot(.55, .1, .035, "#f0582e");
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; line([P(.55 + Math.cos(a) * .05, .1 + Math.sin(a) * .03), P(.55 + Math.cos(a) * .08, .1 + Math.sin(a) * .048)], .012, "#f0582e"); }
+    for (const u of [.47, .62]) {
+      fill([P(u - .05, .3), P(u, .292), P(u + .05, .296), P(u, .306)], "#f6efe0", ["#ffffff"], .2);
+      dot(u - .02, .298, .013, INK); line([P(u - .055, .297), P(u, .286), P(u + .055, .29)], .02, INK, .85);
     }
-    line([P(.42, .67), P(.48, .69), P(.55, .675), P(.6, .64)], .014, "#7a2a20");
-    dot(.31, .62, .018, "#f3eee4");
+    line([P(.44, .36), P(.5, .372), P(.58, .366), P(.65, .345)], .016, "#7a2a20");
+    dot(.38, .34, .02, "#f3eee4");
   },
 };
 function paintChars() {
+  const t = theme();
   chars.forEach((k, n) => {
-    const S = k.S, sprite = document.createElement("canvas"), c = prep(sprite, S * 3, S, dpr);
-    const t = theme();
+    const { w, h } = k.box, sprite = document.createElement("canvas"), sc = prep(sprite, w * 3, h, dpr);
+    const flank = !MIDS.some((m) => m.id === k.id);
+    seed = 77 + n; const m = flank && edgeMask(w, h, 12, 14, 40);
     for (let i = 0; i < 3; i++) {
+      const fc = document.createElement("canvas"), c = prep(fc, w, h, dpr);
       seed = 500 + n * 71 + i * 13;
-      c.save(); c.translate(i * S, 0); DRAW[k.id](charKit(c, S));
-      for (let j = 0; j < 5; j++) scribble(c, R() * S, S * (.62 + R() * .3), S * (.15 + R() * .25), 1.2 + (R() - .5) * .6, S * (.015 + R() * .02), t.hatch, between(t.hatchA) * .8);
-      c.restore();
+      DRAW[k.id](charKit(c, w, h));
+      // 背景排线扫过角色下半部分，像画在画里
+      for (let j = 0; j < 6; j++) scribble(c, R() * w, h * (.62 + R() * .32), w * (.15 + R() * .25), 1.2 + (R() - .5) * .6, w * (.015 + R() * .02), t.hatch, between(t.hatchA) * .8);
+      // 画框外的角色边缘也是油画棒毛边，不留切平的直边
+      if (flank) applyMask(c, m, w, h);
+      sc.drawImage(fc, i * w, 0, w, h);
     }
-    k.face.style.backgroundImage = `url(${sprite.toDataURL()})`;
+    sprite.toBlob((b) => {
+      if (k.url) URL.revokeObjectURL(k.url);
+      k.url = URL.createObjectURL(b); k.face.style.backgroundImage = `url(${k.url})`;
+    });
   });
 }
 function paintHero() {
@@ -640,19 +694,34 @@ function paintSwatches() {
 async function build() {
   dpr = Math.min(devicePixelRatio, 2);
   W = hero.clientWidth; H = hero.clientHeight;
+  const st = stage.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+  SW = st.width; ox = hr.left - st.left;
   const ew = Math.min(W * .52, H * 1.05);
   eye = { x: W * .52, y: H * .4, w: ew, h: ew * .46, r: ew * .46 * .48 };
-  chars = CAST.map((a) => {
-    const el = hero.querySelector(`.char[data-id="${a.id}"]`), S = Math.round(H * a.s), x = W * a.x, y = H * a.y;
-    el.style.cssText = `left:${x - S / 2}px;top:${y - S / 2}px;width:${S}px;height:${S}px`;
-    return { ...a, x, y, S, el, face: el.firstElementChild };
+  // 舞台坐标：舞台铺满视口宽度，首屏在其中偏移 ox
+  const mids = MIDS.map((a) => {
+    const S = Math.round(H * a.s), cx = ox + W * a.x, cy = H * a.y;
+    return { id: a.id, box: { x: cx - S / 2, y: cy - S / 2, w: S, h: S } };
+  });
+  // 画框外两侧：比框内大一截，手伸进画框约 7%，其余部分可能超出浏览器
+  const reach = W * .07, vis = Math.max(ox + reach, 150);
+  const Hc = Math.round(Math.min(H * 1.02, Math.max(H * .62, vis / .65 / .6))), Wc = Math.round(Hc * .6);
+  const flanks = SW < 760 ? [] : [
+    { id: "drift", box: { x: ox + reach - Wc, y: H - Hc, w: Wc, h: Hc } },
+    { id: "jester", box: { x: ox + W - reach, y: H - Hc, w: Wc, h: Hc } },
+  ];
+  stage.querySelectorAll(".char").forEach((el) => { el.hidden = true; });
+  chars = [flanks[0], ...mids, flanks[1]].filter(Boolean).map((k) => {
+    const el = stage.querySelector(`.char[data-id="${k.id}"]`);
+    el.hidden = false; el.style.cssText = `left:${k.box.x}px;top:${k.box.y}px;width:${k.box.w}px;height:${k.box.h}px`;
+    return { ...k, el, face: el.firstElementChild, a: chars.find((o) => o.id === k.id)?.a || 0 };
   });
   seed = 3; mask = edgeMask(W, H, 26, 16, 48);
   paintHero();
   const { x, y, w, h } = eye;
   irisClip.style.clipPath = `path("M ${x - w / 2} ${y} Q ${x} ${y - h} ${x + w / 2} ${y} Q ${x} ${y + h} ${x - w / 2} ${y} Z")`;
-  // 粒子层用 1 倍分辨率；光晕层再缩小 5 倍，拉伸回原尺寸后自然变糊，不需要滤镜
-  ctx = prep(cv, W, H, 1); gctx = prep(glowCv, W, H, 1 / GLOW);
+  // 特效层用 1 倍分辨率；光晕层再缩小 5 倍，拉伸回原尺寸后自然变糊，不需要滤镜
+  ctx = prep(cv, SW, H, 1); gctx = prep(glowCv, SW, H, 1 / GLOW);
 }
 
 // ---- 效果器状态：FUZZ 开关 + GAIN / VERB 0..1，持久化 ----
@@ -787,112 +856,183 @@ document.getElementById("theme").addEventListener("click", () => {
   localStorage.setItem("theme", root.dataset.theme);
   paintTile(); paintSwatches(); buildMelt(); if (W) { paintHero(); start(); }
 });
-// 鼠标靠近某个角色时，眼睛转过去注视它，并触发它的动画
+// 鼠标靠近某个角色时，眼睛转过去注视它，并触发它的变形（舞台坐标，两侧角色在首屏之外也能触发）
 const setActive = (k) => {
   if (k === active) return;
   active?.el.classList.remove("on"); active = k; active?.el.classList.add("on"); start();
 };
-hero.addEventListener("pointermove", (e) => {
-  const r = hero.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
-  setActive(chars.find((k) => Math.hypot(mouse.x - k.x, mouse.y - k.y) < k.S * .45) || null);
+addEventListener("pointermove", (e) => {
+  if (!visible || !chars.length) return;
+  const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (y < 0 || y > r.height) { if (mouse.x > -999) { mouse.x = mouse.y = -9999; setActive(null); } return; }
+  mouse.x = x; mouse.y = y;
+  setActive(chars.find((k) => ((x - k.box.x - k.box.w / 2) / (k.box.w * .45)) ** 2 + ((y - k.box.y - k.box.h / 2) / (k.box.h * .45)) ** 2 < 1) || null);
 });
-hero.addEventListener("pointerleave", () => { mouse.x = mouse.y = -9999; setActive(null); });
+document.addEventListener("mouseleave", () => { mouse.x = mouse.y = -9999; setActive(null); });
 let resizeTimer;
 addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { build(); buildMelt(); }, 200); });
 
-// ---- 角色被注视时的抽象饮酒动画：粒子只在注视时生成，结束后拖尾淡出再停 ----
-const rnd = (a) => a[Math.random() * a.length | 0];
-function emit(g) {
-  const k = active, S = k.S, rate = .5 + (fx.on ? g * 1.3 : 0);
-  const add = (o) => parts.length < 500 && parts.push({ life: 0, ...o });
-  const count = (b) => Math.floor(b * rate + Math.random());
-  const r = Math.random;
-  if (k.id === "bacchus") for (let i = count(.35); i--;) add({ kind: "bubble", x: k.x + (r() - .5) * S * .15, y: k.y + S * .1, vx: (r() - .5) * .8, vy: -1 - r() * 1.4, rad: S * (.02 + r() * .035), max: 60 + r() * 50, col: rnd(["#e0305a", "#7b4bd8", "#9b2d6a", "#ff7aa8"]) });
-  if (k.id === "moon") for (let i = count(.6); i--;) add({ kind: "drop", x: k.x + S * .12 + (r() - .5) * 4, y: k.y - S * .33, vx: .4 + r() * .8, vy: r() * .6, max: 140, floor: k.y + S * .5, col: rnd(["#e8c23a", "#f0a030", "#f0582e"]) });
-  if (k.id === "drift") {
-    for (let i = count(.5); i--;) add({ kind: "swirl", cx: k.x, cy: k.y, a: r() * 6.28, rad: S * .3, max: 80, col: rnd(["#3d8fd6", "#2fbfbf", "#7fb8ff", "#4f74e6"]) });
-    if (r() < .025 * rate) add({ kind: "ring", x: k.x, y: k.y, rad: S * .3, max: 70, col: "#2fbfbf" });
+// ---- 被注视时的克苏鲁式变形：缓缓长出、慢慢退去；按 12fps 定格绘制，像手绘动画 ----
+seed = 911;
+const GLYPHS = Array.from({ length: 9 }, () => Array.from({ length: 3 }, () => Array.from({ length: 6 }, () => (R() - .5) * 2)));
+const U = (k, u, v) => [k.box.x + u * k.box.w, k.box.y + v * k.box.h];
+// 触手：由粗到细，末端卷曲，一侧带吸盘
+function tentacle(x, y, ang, len, w, t, ph, col, sucker, curl) {
+  if (len < 3) return;
+  const n = 16, pts = [[x, y]];
+  let a = ang;
+  for (let i = 1; i <= n; i++) {
+    const f = i / n;
+    a += (Math.sin(t * .0011 + ph + f * 4) * .2 + .06) * f * curl;
+    pts.push([pts[i - 1][0] + Math.cos(a) * len / n, pts[i - 1][1] + Math.sin(a) * len / n]);
   }
-  if (k.id === "horned") for (let i = count(1); i--;) add({ kind: "flame", x: k.x + (r() - .5) * S * .1, y: k.y + S * .26, vx: (r() < .5 ? -1 : 1) * (1.5 + r() * 2.5), vy: 1 + r() * 2, max: 34 + r() * 26, w: S * .035 });
-  if (k.id === "jester") {
-    for (let i = count(1.2); i--;) add({ kind: "fizz", x: k.x + (r() - .5) * S * .2, y: k.y - S * .3, vx: (r() - .5) * 2.2, vy: -2.5 - r() * 3, rad: 1 + r() * 2.4, max: 40 + r() * 30, col: rnd(["#f3eee4", "#e8c23a", "#fff4c0"]) });
-    if (r() < .012 * rate) add({ kind: "cork", x: k.x, y: k.y - S * .38, vx: (r() - .5) * 4, vy: -6 - r() * 2, max: 70, w: S * .04, col: "#e8c23a" });
+  ctx.strokeStyle = col; ctx.globalAlpha = .92;
+  for (let i = 0; i < n; i++) {
+    const ww = w * (1 - i / n * .85), j = ww * .25;
+    ctx.lineWidth = ww; ctx.beginPath();
+    ctx.moveTo(pts[i][0] + (R() - .5) * j, pts[i][1] + (R() - .5) * j); ctx.lineTo(pts[i + 1][0] + (R() - .5) * j, pts[i + 1][1] + (R() - .5) * j); ctx.stroke();
+  }
+  ctx.fillStyle = sucker; ctx.globalAlpha = .85;
+  for (let i = 2; i < n - 3; i += 2) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], L = Math.hypot(x2 - x1, y2 - y1) || 1, ww = w * (1 - i / n * .85);
+    ctx.beginPath(); ctx.arc(x1 - (y2 - y1) / L * ww * .28, y1 + (x2 - x1) / L * ww * .28, ww * .16, 0, 7); ctx.fill();
   }
 }
-const STEP = {
-  // 酒神：笑出葡萄色气泡，飘到顶就破成一个圈
-  bubble(p, k) {
-    p.x += p.vx + Math.sin(p.life * .12) * .5; p.y += p.vy; p.vy *= .992;
-    if (k < .85) {
-      ctx.globalAlpha = .85; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.rad, 0, 7); ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); ctx.arc(p.x - p.rad * .35, p.y - p.rad * .35, p.rad * .25, 0, 7); ctx.fill();
-    } else {
-      const e = (k - .85) / .15;
-      ctx.strokeStyle = p.col; ctx.lineWidth = 2; ctx.globalAlpha = 1 - e; ctx.beginPath(); ctx.arc(p.x, p.y, p.rad * (1 + e * 1.6), 0, 7); ctx.stroke();
+// 睁开的眼睛：瞳孔看向鼠标
+function eyeball(x, y, r, open, iris) {
+  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, r * .16); ctx.globalAlpha = .9;
+  if (open < .05) { ctx.beginPath(); ctx.moveTo(x - r, y); ctx.quadraticCurveTo(x, y + r * .25, x + r, y); ctx.stroke(); return; }
+  const h = r * .62 * open;
+  const lid = () => { ctx.beginPath(); ctx.moveTo(x - r, y); ctx.quadraticCurveTo(x, y - h * 2, x + r, y); ctx.quadraticCurveTo(x, y + h * 2, x - r, y); ctx.closePath(); };
+  ctx.globalAlpha = .95; ctx.fillStyle = "#f3eee4"; lid(); ctx.fill();
+  ctx.save(); lid(); ctx.clip();
+  const lx = mouse.x < -999 ? 0 : mouse.x - x, ly = mouse.x < -999 ? 0 : mouse.y - y, d = Math.hypot(lx, ly) || 1;
+  const px = x + lx / d * r * .35, py = y + ly / d * h * .45;
+  ctx.fillStyle = iris; ctx.beginPath(); ctx.arc(px, py, r * .46, 0, 7); ctx.fill();
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(px, py, r * .2, 0, 7); ctx.fill();
+  ctx.restore();
+  ctx.globalAlpha = .9; lid(); ctx.stroke();
+}
+// 墨色酒液：一路淌下，末端慢慢坠落一滴
+function ichor(x, y, len, w, t, ph, col) {
+  if (len < 2) return;
+  const n = 12;
+  let px = x, py = y;
+  ctx.strokeStyle = ctx.fillStyle = col;
+  for (let i = 1; i <= n; i++) {
+    const f = i / n, nx = x + Math.sin(t * .0013 + ph + f * 5) * w * 1.1 * f, ny = y + len * f;
+    ctx.globalAlpha = .9; ctx.lineWidth = w * (1.15 - f * .45) * (.85 + R() * .3);
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke(); px = nx; py = ny;
+  }
+  ctx.beginPath(); ctx.ellipse(px, py + w * .5, w * .7, w * .95, 0, 0, 7); ctx.fill();
+  const k = (t * .00035 + ph) % 1;
+  ctx.globalAlpha = .9 * (1 - k); ctx.beginPath(); ctx.ellipse(px, py + w * 2 + k * len * .5, w * .45, w * .6, 0, 0, 7); ctx.fill();
+}
+// 低语符文：一圈无法辨认的符号缓缓绕转
+function whispers(cx, cy, r, t, a, col) {
+  const s = r * .12 * a;
+  ctx.strokeStyle = col; ctx.globalAlpha = .85 * a; ctx.lineWidth = Math.max(1.4, s * .2);
+  for (let i = 0; i < 9; i++) {
+    const ang = i / 9 * 6.28 + t * .00022, gx = cx + Math.cos(ang) * r, gy = cy + Math.sin(ang) * r * .75;
+    ctx.beginPath();
+    for (const g of GLYPHS[i]) {
+      ctx.moveTo(gx + g[0] * s, gy + g[1] * s);
+      for (let j = 2; j < 6; j += 2) ctx.lineTo(gx + g[j] * s + (R() - .5) * s * .15, gy + g[j + 1] * s + (R() - .5) * s * .15);
     }
-  },
-  // 月亮祭司：新月倾倒，金色酒滴淌下，落地溅开
-  drop(p) {
-    p.vy += .18; p.x += p.vx; p.y += p.vy;
-    if (p.y > p.floor) {
-      for (let i = 0; i < 3; i++) parts.push({ kind: "spark", life: 0, max: 18, x: p.x, y: p.floor, vx: (Math.random() - .5) * 3, vy: -1 - Math.random() * 2, col: p.col });
-      p.life = p.max; return;
+    ctx.stroke();
+  }
+}
+// 烈酒的烟：三缕缓缓升起，烟头卷成螺旋
+function smoke(x, y, h, t, a, cols) {
+  for (let k = 0; k < 3; k++) {
+    let px = x, py = y;
+    ctx.strokeStyle = cols[k];
+    for (let i = 1; i <= 14; i++) {
+      const f = i / 14, nx = x + Math.sin(t * .0009 + k * 2.1 + f * 5) * h * .14 * f + (k - 1) * h * .08 * f, ny = y - h * a * f;
+      ctx.globalAlpha = .75 * (1 - f * .6); ctx.lineWidth = Math.max(1.5, h * .05 * (1 - f * .7));
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke(); px = nx; py = ny;
     }
-    ctx.strokeStyle = p.col; ctx.globalAlpha = .9; ctx.lineWidth = 3.2;
-    ctx.beginPath(); ctx.moveTo(p.x - p.vx * 2, p.y - p.vy * 2); ctx.lineTo(p.x, p.y); ctx.stroke();
+    ctx.beginPath();
+    for (let i = 0; i <= 20; i++) {
+      const ang = t * .0012 + k + i * .45, rr = h * .07 * a * (1 - i / 22), sx = px + Math.cos(ang) * rr, sy = py + Math.sin(ang) * rr;
+      i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy);
+    }
+    ctx.lineWidth = Math.max(1.5, h * .015); ctx.globalAlpha = .8 * a; ctx.stroke();
+  }
+}
+const FX = {
+  // 1 深渊少女：发丝化成触手爬进画框，眼里淌下墨色的泪，头边绕起低语符文
+  drift(k, a, t, g) {
+    const { w, h } = k.box;
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = U(k, .62 + i * .05, .12 + i * .08);
+      tentacle(x, y, -.15 + i * .18, w * 1.05 * a, w * .045, t * g, i * 1.7, ["#16406e", "#1d5f7a", "#12304e", "#24508a"][i], "#7fe0e0", 1);
+    }
+    for (const u of [.46, .61]) { const [x, y] = U(k, u, .25); ichor(x, y, h * .22 * a, w * .018, t, u * 9, "#1a0a22"); }
+    const [cx, cy] = U(k, .52, .24); whispers(cx, cy, w * .45, t, a, "#2fbfbf");
   },
-  spark(p, k) { p.vy += .2; p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.col; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, 7); ctx.fill(); },
-  // 蓝发少女：眩晕，发丝绕脸螺旋打转
-  swirl(p, k) {
-    const x0 = p.cx + Math.cos(p.a) * p.rad, y0 = p.cy + Math.sin(p.a) * p.rad * .75;
-    p.a += .07; p.rad += .5;
-    ctx.strokeStyle = p.col; ctx.globalAlpha = .85 * (1 - k); ctx.lineWidth = 3.5;
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(p.cx + Math.cos(p.a) * p.rad, p.cy + Math.sin(p.a) * p.rad * .75); ctx.stroke();
+  // 2 酒神：花冠上的花一朵朵睁开成眼睛，嘴里垂下酒红色的触手舌
+  bacchus(k, a, t, g) {
+    const S = k.box.w;
+    WREATH.forEach(([u, v], i) => { const [x, y] = U(k, u, v); eyeball(x, y, S * .05, Math.min(1, Math.max(0, a * 1.8 - i * .14)), ["#2fbf8a", "#e8c23a", "#7b4bd8", "#3d5fd6", "#e0305a", "#2fbfbf"][i]); });
+    const [x, y] = U(k, .5, .72); tentacle(x, y, Math.PI / 2 + .35, S * .55 * a, S * .07, t * g, 1.3, "#6a1030", "#ff9ab8", 1.2);
   },
-  // 像杯中酒一样荡开的涟漪
-  ring(p, k) { ctx.strokeStyle = p.col; ctx.globalAlpha = .6 * (1 - k); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rad * (1 + k * 1.4), p.rad * .7 * (1 + k * 1.4), 0, 0, 7); ctx.stroke(); },
-  // 角盔恶魔：喷出点燃的烈酒
-  flame(p, k) {
-    p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy * .96 - .16;
-    ctx.strokeStyle = k < .3 ? "#e8c23a" : k < .65 ? "#f0582e" : "#e0305a"; ctx.globalAlpha = .9 * (1 - k); ctx.lineWidth = p.w * (1 - k * .7);
-    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 3 + (Math.random() - .5) * 3, p.y - p.vy * 3); ctx.stroke();
+  // 3 月亮祭司：额头和两颊依次睁开三只眼，新月淌下金色的酒，头顶转起符文光环
+  moon(k, a, t) {
+    const S = k.box.w;
+    [[.5, .43, .055], [.36, .63, .038], [.64, .63, .038]].forEach(([u, v, r], i) => { const [x, y] = U(k, u, v); eyeball(x, y, S * r, Math.min(1, Math.max(0, a * 1.8 - i * .25)), ["#e8c23a", "#2fbfbf", "#2fbfbf"][i]); });
+    const [mx, my] = U(k, .56, .16); ichor(mx, my, S * .62 * a, S * .03, t, 2, "#d8a020");
+    const [cx, cy] = U(k, .5, .3); whispers(cx, cy, S * .48, t, a, "#e8c23a");
   },
-  // 双角帽小丑：打嗝冒出香槟气泡，偶尔崩出瓶塞
-  fizz(p, k) { p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy *= .975; ctx.strokeStyle = p.col; ctx.globalAlpha = .9 * (1 - k); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(p.x, p.y, p.rad, 0, 7); ctx.stroke(); },
-  cork(p, k) { p.vy += .22; p.x += p.vx; p.y += p.vy; ctx.strokeStyle = p.col; ctx.globalAlpha = 1 - k; ctx.lineWidth = p.w; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 1.5, p.y - p.vy * 1.5); ctx.stroke(); },
+  // 4 角盔恶魔：八字胡两端长成扭动的触手，嘴里升起卷成符文的烈酒烟
+  horned(k, a, t, g) {
+    const S = k.box.w;
+    for (const s of [-1, 1]) { const [x, y] = U(k, .5 + s * .22, .6); tentacle(x, y, s < 0 ? Math.PI + .3 : -.3, S * .5 * a, S * .06, t * g, s + 2, "#5a1a24", "#ffb0a0", s); }
+    const [x, y] = U(k, .5, .74); smoke(x, y, S * .9, t, a, ["#9a90a8", "#f0582e", "#e8c23a"]);
+  },
+  // 5 小丑：帽上的太阳纹章睁成一只眼，杯中酒溢出倒进画里，杯沿冒出小触手
+  jester(k, a, t, g) {
+    const { w, h } = k.box;
+    const [ex, ey] = U(k, .55, .1); eyeball(ex, ey, w * .075, Math.min(1, a * 1.4), "#e0305a");
+    const [gx, gy] = U(k, .09, .5); ichor(gx - w * .05, gy + h * .03, h * .42 * a, w * .035, t, 4, WINE);
+    for (const s of [-1, 1]) { const [x, y] = U(k, .09 + s * .06, .47); tentacle(x, y, -Math.PI / 2 + s * .5, w * .32 * a, w * .035, t * g, s * 3, "#3a1838", "#ff9ab8", -s); }
+  },
 };
-function stepParts(v) {
+const ease = (x) => x * x * (3 - 2 * x);
+let fxDirty = false, lastFx = 0;
+function drawFx(t) {
+  seed = (t / 83 | 0) * 7 + 1;
   // VERB 越大，拖尾越长（混响余音）
   ctx.globalCompositeOperation = "destination-out"; ctx.globalAlpha = 1;
-  ctx.fillStyle = `rgba(0,0,0,${1 - v * .8})`; ctx.fillRect(0, 0, W, H);
-  ctx.globalCompositeOperation = "source-over"; ctx.lineCap = "round";
-  for (let i = parts.length - 1; i >= 0; i--) {
-    const p = parts[i], k = ++p.life / p.max;
-    if (k >= 1) { parts.splice(i, 1); continue; }
-    STEP[p.kind](p, k);
+  ctx.fillStyle = `rgba(0,0,0,${1 - fx.verb * .55})`; ctx.fillRect(0, 0, SW, H);
+  ctx.globalCompositeOperation = "source-over"; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  // GAIN 越大，触手扭得越快
+  const g = .6 + (fx.on ? fx.gain * .9 : 0);
+  for (const k of chars) {
+    k.a += ((k === active ? 1 : 0) - k.a) * (k === active ? .09 : .07);
+    if (k.a > .01) FX[k.id](k, ease(k.a), t, g);
   }
-  // 粒子清空后再淡出一会儿拖尾，然后彻底停下
-  fade = parts.length ? 45 : fade - 1;
-  if (fade === 0) ctx.clearRect(0, 0, W, H);
   // 盯鞋式光晕：缩小绘制到光晕层，由 CSS 拉伸后叠加
-  gctx.clearRect(0, 0, W, H); gctx.drawImage(cv, 0, 0, W, H);
+  gctx.clearRect(0, 0, SW, H); gctx.drawImage(cv, 0, 0, SW, H);
+  fxDirty = true;
 }
 
-// ---- 每帧：眼睛视线 + 注视时的粒子 ----
+// ---- 每帧：眼睛视线；有角色被注视或正在退去时，按 12fps 画变形 ----
 let running = false, visible = true, last = 0;
 function frame(t) {
   if (!visible || document.hidden) { running = false; return; }
-  const busy = active || parts.length || fade > 0;
+  const busy = active || chars.some((k) => k.a > .01);
   // 空闲且鼠标不在首屏时降到约 30fps，只更新眼睛
   if (!reduce && !busy && mouse.x < -999 && t - last < 30) { requestAnimationFrame(frame); return; }
   last = t;
-  // 视线：注视角色 > 跟随鼠标 > 发呆游移
-  const tgt = active || (mouse.x > -999 ? mouse : null);
-  const tx = tgt ? clamp((tgt.x - eye.x) * .12, eye.r * .45) : Math.sin(t * .0005) * eye.r * .2;
+  // 视线：注视角色 > 跟随鼠标 > 发呆游移（舞台坐标减去 ox 换算到首屏坐标）
+  const tgt = active ? { x: active.box.x + active.box.w / 2, y: active.box.y + active.box.h * .35 } : mouse.x > -999 ? mouse : null;
+  const tx = tgt ? clamp((tgt.x - ox - eye.x) * .12, eye.r * .45) : Math.sin(t * .0005) * eye.r * .2;
   const ty = tgt ? clamp((tgt.y - eye.y) * .12, eye.r * .22) : Math.cos(t * .0004) * eye.r * .08;
   look.x += (tx - look.x) * .07; look.y += (ty - look.y) * .07;
   irisCv.style.transform = `translate(${eye.x + look.x - irisSize / 2}px, ${eye.y + look.y - irisSize / 2}px)`;
-  if (busy && !reduce) { if (active) emit(fx.gain); stepParts(fx.verb); }
+  if (busy && !reduce) { if (t - lastFx > 83) { lastFx = t; drawFx(t); } }
+  else if (fxDirty) { ctx.clearRect(0, 0, SW, H); gctx.clearRect(0, 0, SW, H); fxDirty = false; }
   if (reduce) running = false; else requestAnimationFrame(frame);
 }
 function start() {
