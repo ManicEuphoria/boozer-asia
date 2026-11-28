@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>亚洲豪饮者 · D 天人合一</title>
+<script>
+  // 先于渲染确定主题，避免闪烁
+  document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
+<!-- 中文正文字体体积大，仍走 Google；连不上时退回系统宋体 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* 展示字体自托管；中文展示字只含首屏用到的几个字 */
+  @font-face { font-family: "Cormorant"; font-weight: 500; src: url(fonts/cormorant-500.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Cormorant"; font-style: italic; font-weight: 400; src: url(fonts/cormorant-italic.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Zi"; font-weight: 700; src: url(fonts/noto-serif-sc-display.woff2) format("woff2"); font-display: block; }
+  :root {
+    --bg: #efe7d8;
+    --ink: #1a1412;
+    --muted: #7a6a60;
+    --seal: #b8261e;
+    --grain-invert: 0;
+  }
+  [data-theme="dark"] {
+    --bg: #140a0d;
+    --ink: #eee3cf;
+    --muted: #a8968a;
+    --seal: #c8342a;
+    --grain-invert: 1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: "Cormorant", "Noto Serif SC", "Songti SC", "SimSun", serif; overflow-x: hidden; transition: background .6s, color .6s; }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .22; filter: invert(var(--grain-invert));
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  [data-theme="dark"] body::before { opacity: .08; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* 导航：安静，像画册的扉页 */
+  nav { display: flex; justify-content: space-between; align-items: baseline; padding: 26px 0 18px; }
+  .mark { color: var(--ink); text-decoration: none; display: flex; align-items: baseline; gap: 12px; }
+  .mark b { font-family: "Zi", "Noto Serif SC", serif; font-size: 22px; letter-spacing: .18em; }
+  .mark i { font-size: 16px; color: var(--muted); }
+  nav .right { display: flex; align-items: baseline; gap: 34px; }
+  nav ul { display: flex; gap: 26px; list-style: none; }
+  nav a, .toggle { font-style: italic; font-size: 18px; color: var(--ink); text-decoration: none; }
+  .toggle { background: none; border: 0; cursor: pointer; font-family: "Zi", "Noto Serif SC", serif; font-style: normal; font-size: 15px; letter-spacing: .3em; }
+  .toggle span { opacity: .3; transition: opacity .4s; }
+  [data-theme="light"] .toggle .day, [data-theme="dark"] .toggle .night { opacity: 1; }
+  .toggle:focus { outline: none; }
+  .toggle:focus-visible { text-decoration: underline; }
+
+  /* 毛笔下划线：悬停时一笔拖出 */
+  .brushline { position: relative; }
+  .brushline::after {
+    content: ""; position: absolute; left: -4px; right: -4px; bottom: -7px; height: 8px; background: var(--seal);
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'><path d='M1 6 C 30 3.5, 60 4.5, 99 3.5 L 99 5.5 C 70 7.5, 40 8, 2 8 Z' fill='black'/></svg>") center / 100% 100% no-repeat;
+            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'><path d='M1 6 C 30 3.5, 60 4.5, 99 3.5 L 99 5.5 C 70 7.5, 40 8, 2 8 Z' fill='black'/></svg>") center / 100% 100% no-repeat;
+    clip-path: inset(0 100% 0 0); transition: clip-path .6s cubic-bezier(.6, 0, .2, 1);
+  }
+  .brushline:hover::after, .track:hover .brushline::after { clip-path: inset(0 0 0 0); }
+
+  /* 首屏：铺满整个视口宽度的色域，底部淡入页面，天地无界 */
+  .hero { position: relative; width: 100vw; left: 50%; margin-left: -50vw; height: 86vh; min-height: 560px;
+          -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .poem { position: absolute; right: 9vw; top: 12%; writing-mode: vertical-rl; font-family: "Zi", "Noto Serif SC", serif; font-size: clamp(18px, 1.7vw, 24px); letter-spacing: .5em; line-height: 2.2; color: var(--ink); opacity: .88; }
+  .seal { position: absolute; right: calc(9vw - 4px); top: calc(12% + 21.5em); width: 58px; height: 58px; display: grid; place-items: center;
+          background: var(--seal); color: #f6efe2; font-family: "Zi", "Noto Serif SC", serif; font-size: 20px; line-height: 1.05; writing-mode: vertical-rl; letter-spacing: .05em; transform: rotate(-3deg); }
+  .caption { position: absolute; right: 9vw; bottom: 17%; text-align: right; font-style: italic; font-size: 20px; color: var(--ink); opacity: .85; }
+  .caption small { display: block; margin-top: 6px; font-size: 14px; opacity: .7; }
+
+  /* 近作 */
+  .sec { display: flex; align-items: baseline; gap: 18px; margin: 40px 0 6px; }
+  .sec b { font-family: "Zi", "Noto Serif SC", serif; font-size: clamp(40px, 6vw, 68px); letter-spacing: .12em; }
+  .sec i { font-size: 26px; color: var(--muted); }
+  canvas.stroke { display: block; width: 280px; height: 34px; margin-bottom: 26px; }
+  .tracks { list-style: none; margin-bottom: 100px; }
+  .track { display: grid; grid-template-columns: 90px 1fr 168px; gap: 30px; align-items: center; padding: 30px 0; color: inherit; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+  .track .no { font-style: italic; font-size: 30px; color: var(--muted); }
+  .track h3 { font-family: "Noto Serif SC", "Songti SC", serif; font-weight: 700; font-size: 23px; line-height: 1.5; display: inline; }
+  .track p { margin-top: 12px; font-family: "Noto Serif SC", "Songti SC", serif; font-size: 15px; line-height: 1.9; color: var(--muted); }
+  .track .meta { margin-top: 10px; font-style: italic; font-size: 16px; color: var(--muted); }
+  .track canvas { width: 168px; height: 110px; transition: transform 1.2s cubic-bezier(.2, .8, .2, 1), filter 1.2s; }
+  .track:hover canvas { transform: scale(1.04); filter: saturate(1.2) brightness(1.05); }
+  .demo { opacity: .5; }
+
+  footer { padding: 10px 0 70px; display: flex; justify-content: space-between; align-items: center; font-style: italic; font-size: 17px; color: var(--muted); }
+  footer .seal { position: static; width: 40px; height: 40px; font-size: 14px; }
+
+  @media (max-width: 860px) {
+    nav ul { display: none; }
+    .poem { right: 6vw; }
+    .seal { right: calc(6vw - 4px); }
+    .track { grid-template-columns: 54px 1fr; } .track canvas { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="mark" href="#"><b>亚洲豪饮者</b><i>boozer.asia</i></a>
+    <div class="right">
+      <ul><li><a class="brushline" href="#">posts</a></li><li><a class="brushline" href="#">tags</a></li><li><a class="brushline" href="#">about</a></li><li><a class="brushline" href="#">rss</a></li></ul>
+      <button class="toggle" id="theme" aria-label="切换昼 / 夜"><span class="day">昼</span>·<span class="night">夜</span></button>
+    </div>
+  </nav>
+</div>
+
+<section class="hero">
+  <h1 class="sr-only">亚洲豪饮者</h1>
+  <canvas id="field"></canvas>
+  <canvas id="ink"></canvas>
+  <canvas id="bleed"></canvas>
+  <canvas id="trail"></canvas>
+  <div class="poem">天地与我并生，<br>而万物与我为一。</div>
+  <div class="seal" data-scrap>豪饮</div>
+  <p class="caption">code by day, booze by night.<small>move through it — it remembers you, then lets you go.</small></p>
+</section>
+
+<main class="wrap">
+  <div class="sec"><b>近作</b><i>latest</i></div>
+  <canvas class="stroke"></canvas>
+  <ol class="tracks">
+    <li><a class="track" href="#">
+      <span class="no">No. 00</span>
+      <div><h3 class="brushline">Ruby 参数传递与对象引用</h3><p>传进函数的究竟是数组本身，还是它的引用？一个 &lt;&lt; 和一个 = 引发的血案。</p><div class="meta">ruby · 2025.05.13 · 3 min</div></div>
+      <canvas data-seed="11"></canvas>
+    </a></li>
+    <li class="demo"><a class="track" href="#">
+      <span class="no">No. 01</span>
+      <div><h3 class="brushline">示例：深夜写代码时喝什么</h3><p>原型占位文章，用于展示列表的节奏。</p><div class="meta">life · 2025.04.02 · 6 min</div></div>
+      <canvas data-seed="23"></canvas>
+    </a></li>
+    <li class="demo"><a class="track" href="#">
+      <span class="no">No. 02</span>
+      <div><h3 class="brushline">示例：用 Hugo 搭一个会发光的博客</h3><p>原型占位文章，用于展示列表的节奏。</p><div class="meta">hugo · 2025.03.18 · 9 min</div></div>
+      <canvas data-seed="37"></canvas>
+    </a></li>
+  </ol>
+</main>
+
+<footer class="wrap"><span>words &amp; ink by cory</span><span class="seal" data-scrap>豪饮</span></footer>
+
+<script>
+const root = document.documentElement;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isDark = () => root.dataset.theme === "dark";
+let seed = 7, dpr = Math.min(devicePixelRatio, 2);
+const R = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const pick = (a) => a[R() * a.length | 0];
+const loadFont = (spec, text) => document.fonts.load(spec, text).catch(() => []);
+
+// 昼：Rothko《Orange and Yellow》式的暖色域；夜：Rothko 礼拜堂式的深栗与紫黑
+function pal() {
+  return isDark()
+    ? { base: "#24090f", ink: "#eee3cf", bands: [[.08, .44, "#5a1622", "#6e1f2a", "#4a1019"], [.49, .58, "#0f0709", "#1a0b10", "#0a0406"], [.63, .92, "#3a1638", "#4a1d46", "#2a0f2a"]],
+        trail: ["#eee3cf", "#e8a640", "#c8432a", "#7a8ae0"], chips: ["#5a1622", "#3a1638", "#0f0709", "#6e1f2a", "#2a2a4a", "#4a3020"] }
+    : { base: "#dc6a2c", ink: "#141010", bands: [[.08, .46, "#f2a03a", "#f6b84e", "#e88a30"], [.5, .62, "#c9432a", "#d85a2e", "#b53525"], [.66, .93, "#f5cf5a", "#f8de78", "#eebc45"]],
+        trail: ["#141010", "#f7f0e0", "#7a1c22", "#2b3a6b"], chips: ["#f2a03a", "#c9432a", "#f5cf5a", "#7a1c22", "#e88a30", "#2b3a6b"] };
+}
+function prep(c, w, h, scale) {
+  c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+  const x = c.getContext("2d"); x.setTransform(scale, 0, 0, scale, 0, 0); x.lineCap = "round"; x.lineJoin = "round";
+  return x;
+}
+
+// ---- 天：Rothko 色域。每条色带是多层半透明薄涂，边缘柔软，只在加载/切换昼夜时画一次 ----
+function softRect(c, x0, y0, x1, y1, amp) {
+  const ph = R() * 6, edge = (a, b, f) => a + Math.sin(f * 7 + ph) * amp * .6 + Math.sin(f * 19 + ph * 2) * amp * .4 + (R() - .5) * amp * .4;
+  c.beginPath();
+  for (let i = 0; i <= 30; i++) { const f = i / 30, x = x0 + (x1 - x0) * f; i ? c.lineTo(x, edge(y0, 0, f)) : c.moveTo(x, edge(y0, 0, f)); }
+  for (let i = 0; i <= 12; i++) { const f = i / 12; c.lineTo(edge(x1, 0, f + 3), y0 + (y1 - y0) * f); }
+  for (let i = 30; i >= 0; i--) { const f = i / 30; c.lineTo(x0 + (x1 - x0) * f, edge(y1, 0, f + 5)); }
+  for (let i = 12; i >= 0; i--) { const f = i / 12; c.lineTo(edge(x0, 0, f + 7), y0 + (y1 - y0) * f); }
+  c.closePath();
+}
+function paintBands(c, w, h, P, s, blur) {
+  seed = s;
+  c.fillStyle = P.base; c.fillRect(0, 0, w, h);
+  for (const [a, b, ...cols] of P.bands) {
+    const tmp = document.createElement("canvas"), t = prep(tmp, w, h, dpr);
+    const x0 = w * .05, x1 = w * .95, y0 = h * a, y1 = h * b, amp = Math.min(14, h * .02);
+    for (let layer = 0; layer < 6; layer++) { t.globalAlpha = .2; t.fillStyle = cols[layer % 3]; softRect(t, x0 - layer * 2, y0 - layer, x1 + layer * 2, y1 + layer, amp); t.fill(); }
+    // 色带内部横向拖过的薄涂笔触
+    for (let i = 0; i < (y1 - y0) * (x1 - x0) / 900; i++) {
+      const y = y0 + R() * (y1 - y0), x = x0 + R() * (x1 - x0) * .9, len = 60 + R() * w * .2;
+      t.globalAlpha = .04 + R() * .08; t.strokeStyle = pick(cols); t.lineWidth = 4 + R() * h * .03;
+      t.beginPath(); t.moveTo(x, y); t.quadraticCurveTo(x + len / 2, y + (R() - .5) * 8, x + len, y + (R() - .5) * 6); t.stroke();
+    }
+    c.filter = `blur(${blur}px)`; c.drawImage(tmp, 0, 0, w, h); c.filter = "none";
+    c.globalAlpha = .45; c.drawImage(tmp, 0, 0, w, h); c.globalAlpha = 1;
+  }
+}
+
+// ---- 字：Franz Kline 式的干笔大字“天”。天 = 一 + 大，大 = 一 + 人：人就在天里 ----
+function catmull(pts, n) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    for (let k = 0; k < n; k++) {
+      const t = k / n, t2 = t * t, t3 = t2 * t;
+      out.push([0, 1].map((d) => .5 * (2 * p1[d] + (-p0[d] + p2[d]) * t + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t2 + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * t3)));
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out.map((p, i) => {
+    const q = out[Math.min(out.length - 1, i + 1)], o = out[Math.max(0, i - 1)], dx = q[0] - o[0], dy = q[1] - o[1], L = Math.hypot(dx, dy) || 1;
+    return [p[0], p[1], -dy / L, dx / L];
+  });
+}
+// 干笔：几十根鬃毛各自走一遍，越到笔画末段越容易断开，形成飞白
+function brush(c, pts, w0, w1, col, fly) {
+  const path = catmull(pts, 24), N = 52, ph = R() * 6;
+  // 行笔的轻重：起笔按下、中段起伏、收笔随 w1
+  const width = (t) => (w0 + (w1 - w0) * t) * (1 + .2 * Math.sin(t * 7 + ph)) * (t < .08 ? .75 + t * 3 : 1);
+  c.strokeStyle = col;
+  const pass = (n, upTo, alpha) => {
+    for (let j = 0; j < n; j++) {
+      const o = j / (n - 1) - .5 + (R() - .5) * .03, dry = R();
+      // 鬃毛起止参差：越靠边越晚落笔、越早离纸
+      const start = Math.abs(o) * .12 * R(), end = Math.min(upTo, 1 - Math.abs(o) * .55 * R());
+      c.globalAlpha = alpha * (.45 + R() * .55); c.lineWidth = .8 + R() * 2.8 * Math.max(1, w0 / 55);
+      c.beginPath();
+      let pen = false;
+      for (let i = 0; i < path.length; i++) {
+        const t = i / (path.length - 1);
+        if (t < start) continue;
+        if (t > end) break;
+        if (t > fly && R() < (t - fly) * 1.8 * (.3 + dry)) { pen = false; continue; }
+        const [x, y, nx, ny] = path[i], w = width(t);
+        const px = x + nx * o * w + (R() - .5) * 1.6, py = y + ny * o * w + (R() - .5) * 1.6;
+        pen ? c.lineTo(px, py) : c.moveTo(px, py); pen = true;
+      }
+      c.stroke();
+    }
+  };
+  pass(N, 1, 1);
+  // 起笔处墨最浓：前段再压一遍
+  pass(N * .6 | 0, .22, .7);
+}
+function paintTian(c, P, box) {
+  const { x, y, w, h } = box, U = (u, v) => [x + u * w, y + v * h];
+  seed = 63;
+  brush(c, [U(.16, .2), U(.5, .17), U(.84, .15)], w * .075, w * .06, P.ink, .55);
+  brush(c, [U(.04, .45), U(.5, .42), U(.96, .4)], w * .085, w * .07, P.ink, .6);
+  brush(c, [U(.5, .21), U(.5, .4), U(.36, .7), U(.07, .97)], w * .095, w * .035, P.ink, .5);
+  brush(c, [U(.52, .47), U(.66, .68), U(.8, .84), U(.98, .95)], w * .045, w * .12, P.ink, .78);
+}
+
+// ---- 人：鼠标留下 Pollock 式的滴画；穿过“天”字时墨会晕开；然后一起被色域慢慢吸收 ----
+const hero = document.querySelector(".hero");
+const fieldCv = document.getElementById("field"), inkCv = document.getElementById("ink");
+const bleedCv = document.getElementById("bleed"), trailCv = document.getElementById("trail");
+let W, H, tctx, bctx, inkMask, maskW, gesture = 0, lastP = null, bleeds = [], lastMove = 0, rafOn = false, lastTick = 0;
+async function build() {
+  await loadFont('700 40px "Zi"', "天");
+  dpr = Math.min(devicePixelRatio, 2);
+  W = hero.clientWidth; H = hero.clientHeight;
+  const P = pal();
+  paintBands(prep(fieldCv, W, H, dpr), W, H, P, 21, 10);
+  // 色域随真实的时辰微微偏移色相：清晨偏冷，黄昏偏暖
+  const hr = new Date().getHours() + new Date().getMinutes() / 60;
+  fieldCv.style.filter = `hue-rotate(${(Math.sin((hr - 9) / 24 * 6.283) * -8).toFixed(1)}deg)`;
+  const side = Math.min(W * .46, H * .86), box = { x: W * .08, y: H * .07, w: side, h: side };
+  const ic = prep(inkCv, W, H, dpr);
+  paintTian(ic, P, box);
+  // 墨迹的低分辨率遮罩，用来判断你的线有没有穿过“天”字
+  maskW = Math.ceil(W / 8);
+  const m = document.createElement("canvas"); m.width = maskW; m.height = Math.ceil(H / 8);
+  const mc = m.getContext("2d", { willReadFrequently: true }); mc.drawImage(inkCv, 0, 0, m.width, m.height);
+  inkMask = mc.getImageData(0, 0, m.width, m.height).data;
+  tctx = prep(trailCv, W, H, dpr); bctx = prep(bleedCv, W, H, dpr); bleeds = [];
+}
+const inkAt = (x, y) => inkMask && inkMask[((y / 8 | 0) * maskW + (x / 8 | 0)) * 4 + 3] > 90;
+
+function drip(a, b, now) {
+  const P = pal(), d = Math.hypot(b.x - a.x, b.y - a.y);
+  if (d < 1) return;
+  const sp = d / Math.max(16, now - a.t), col = P.trail[gesture % P.trail.length];
+  // 慢则线粗、快则线细，像颜料从棍子上淌下来
+  tctx.globalAlpha = 1; tctx.strokeStyle = tctx.fillStyle = col; tctx.lineWidth = Math.max(1.4, 4.2 - sp * 1.4);
+  tctx.beginPath(); tctx.moveTo(a.x, a.y);
+  tctx.quadraticCurveTo((a.x + b.x) / 2 + (Math.random() - .5) * d * .35, (a.y + b.y) / 2 + (Math.random() - .5) * d * .35, b.x, b.y); tctx.stroke();
+  // 甩出的溅点：越快越多、越远
+  for (let i = 0; i < sp * 4; i++) {
+    if (Math.random() > .45) continue;
+    const ang = Math.atan2(b.y - a.y, b.x - a.x) + (Math.random() - .5) * 1.4, r = 4 + Math.random() * 28 * Math.min(2, sp);
+    tctx.globalAlpha = .6 + Math.random() * .4; tctx.beginPath(); tctx.arc(b.x + Math.cos(ang) * r, b.y + Math.sin(ang) * r, .5 + Math.random() * 2.2, 0, 7); tctx.fill();
+  }
+  // 停下来时积成一滴，往下淌
+  if (sp < .12 && Math.random() < .3) {
+    const L = 6 + Math.random() * 22;
+    tctx.lineWidth = 1.6; tctx.beginPath(); tctx.moveTo(b.x, b.y); tctx.lineTo(b.x + (Math.random() - .5) * 2, b.y + L); tctx.stroke();
+    tctx.beginPath(); tctx.arc(b.x, b.y + L + 1.5, 2.2, 0, 7); tctx.fill();
+  }
+  // 人与天交汇：墨在这里晕开
+  if (inkAt(b.x, b.y) && bleeds.length < 60 && Math.random() < .5) bleeds.push({ x: b.x, y: b.y, r: 2, max: 16 + Math.random() * 30, col });
+}
+function loop(t) {
+  if (t - lastTick < 33) { requestAnimationFrame(loop); return; }
+  lastTick = t;
+  // 线慢慢被色域吸收
+  for (const c of [tctx, bctx]) {
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "destination-out"; c.globalAlpha = 1;
+    c.fillStyle = c === tctx ? "rgba(0,0,0,.035)" : "rgba(0,0,0,.012)"; c.fillRect(0, 0, W * dpr, H * dpr); c.restore();
+  }
+  // 晕染：墨色一圈圈化开
+  for (const b of bleeds) {
+    b.r += (b.max - b.r) * .05;
+    const g = bctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+    g.addColorStop(0, b.col); g.addColorStop(1, b.col + "00");
+    bctx.globalAlpha = .07; bctx.fillStyle = g; bctx.beginPath(); bctx.arc(b.x, b.y, b.r, 0, 7); bctx.fill();
+  }
+  bleeds = bleeds.filter((b) => b.r < b.max - .6);
+  if (t - lastMove < 9000) requestAnimationFrame(loop);
+  else { tctx.clearRect(0, 0, W, H); bctx.clearRect(0, 0, W, H); rafOn = false; }
+}
+hero.addEventListener("pointermove", (e) => {
+  if (reduce || !tctx) return;
+  const r = hero.getBoundingClientRect(), now = performance.now(), p = { x: e.clientX - r.left, y: e.clientY - r.top, t: now };
+  if (lastP) drip(lastP, p, now);
+  lastP = p; lastMove = now;
+  if (!rafOn) { rafOn = true; requestAnimationFrame(loop); }
+});
+// 每次重新进入画面，换一种颜料
+hero.addEventListener("pointerleave", () => { lastP = null; gesture++; });
+
+// ---- 页面其余部分：同一套语言 ----
+function paintChips() {
+  const P = pal();
+  document.querySelectorAll(".track canvas").forEach((cv) => {
+    seed = +cv.dataset.seed;
+    const w = 168, h = 110, c = prep(cv, w, h, dpr), chip = { ...P, base: pick(P.chips), bands: [[.1, .5, pick(P.chips), pick(P.chips), pick(P.chips)], [.58, .9, pick(P.chips), pick(P.chips), pick(P.chips)]] };
+    paintBands(c, w, h, chip, seed, 3);
+  });
+}
+function paintStroke() {
+  const cv = document.querySelector("canvas.stroke"), c = prep(cv, 280, 34, dpr);
+  seed = 5; brush(c, [[8, 22], [140, 15], [272, 12]], 13, 5, pal().ink, .45);
+}
+// 印章的毛边
+seed = 101;
+document.querySelectorAll("[data-scrap]").forEach((el) => {
+  const p = [], j = () => (R() * 3).toFixed(1);
+  for (let i = 0; i <= 8; i++) p.push(`${i * 12.5}% ${j()}px`);
+  for (let i = 1; i < 8; i++) p.push(`calc(100% - ${j()}px) ${i * 12.5}%`);
+  for (let i = 8; i >= 0; i--) p.push(`${i * 12.5}% calc(100% - ${j()}px)`);
+  for (let i = 7; i >= 1; i--) p.push(`${j()}px ${i * 12.5}%`);
+  el.style.clipPath = `polygon(${p.join(",")})`;
+});
+
+function paintAll() { build(); paintChips(); paintStroke(); }
+document.getElementById("theme").addEventListener("click", () => {
+  root.dataset.theme = isDark() ? "light" : "dark";
+  localStorage.setItem("theme", root.dataset.theme);
+  paintAll();
+});
+let resizeTimer;
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(build, 200); });
+paintAll();
+</script>
+</body>
+</html>
