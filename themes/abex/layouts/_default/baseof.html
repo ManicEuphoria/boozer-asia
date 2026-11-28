@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="{{ site.LanguageCode }}">
+{{- partial "head.html" . }}
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- 油画棒/复印的毛边：让粗体字边缘不那么干净 -->
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+</svg>
+
+<div class="wrap">
+  {{- partial "nav.html" . }}
+  <div class="line" data-line></div>
+  {{- block "main" . }}{{ end }}
+  {{- partial "footer.html" . }}
+</div>
+{{- $js := resources.Get "js/abex.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+</body>
+</html>

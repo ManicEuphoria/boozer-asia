@@ -1,7 +1,8 @@
 baseURL = 'https://boozer.asia/'
-languageCode = 'en-us'
+languageCode = 'zh-CN'
+hasCJKLanguage = true
 title = '亚洲豪饮者'
-theme = 'paper'
+theme = 'abex'
 
 [params]
   # homepage profile

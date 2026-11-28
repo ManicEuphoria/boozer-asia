@@ -1,0 +1,17 @@
+{{- /* 曲目单：pages 是这一页的文章，offset 是前面几页已经排过的曲目数 */ -}}
+<ol class="tracks">
+  {{- range $i, $p := .pages }}
+  <li>
+    <a class="track" href="{{ .RelPermalink }}">
+      <span class="no">{{ printf "%02d" (add $i $.offset) }}</span>
+      <div>
+        <h3><span class="scrawl">{{ .Title }}</span></h3>
+        <p>{{ .Description | default (.Content | replaceRE "(?s)<pre.*?</pre>" "" | plainify | truncate 90) }}</p>
+        <div class="meta">{{ with .Params.tags }}{{ index . 0 | lower }} · {{ end }}{{ .Date | time.Format "2006.01.02" }} · {{ .ReadingTime }} min</div>
+      </div>
+      <canvas data-seed="{{ add 1 (mod (hash.FNV32a .Title) 9973) }}"></canvas>
+    </a>
+    <div class="line" data-line></div>
+  </li>
+  {{- end }}
+</ol>

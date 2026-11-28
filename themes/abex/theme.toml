@@ -1,0 +1,4 @@
+name = "abex"
+license = "MIT"
+description = "亚洲豪饮者的博客主题：抽象表现主义 × 先锋艺术摇滚"
+min_version = "0.128.0"

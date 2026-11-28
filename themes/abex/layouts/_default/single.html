@@ -1,0 +1,12 @@
+{{- define "main" }}
+<article class="post">
+  <header class="page-head">
+    <h1 class="post-title">{{ .Title }}</h1>
+    {{- if ne .Type "page" }}
+    <div class="meta">{{ .Date | time.Format "2006.01.02" }} · {{ .ReadingTime }} min{{ range .Params.tags }} · <a href="{{ "tags/" | relURL }}{{ . | urlize }}/">#{{ . }}</a>{{ end }}</div>
+    {{- end }}
+  </header>
+  <div class="prose">{{ .Content }}</div>
+</article>
+{{- partial "mermaid.html" . }}
+{{- end }}

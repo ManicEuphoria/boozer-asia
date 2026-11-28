@@ -1,0 +1,17 @@
+<nav>
+  <a class="mark" href="{{ "" | relURL }}"><svg class="prism" viewBox="0 0 46 28" aria-hidden="true"></svg><span class="rough"><span class="block" data-scrap>BOOZER</span> ASIA</span></a>
+  <div class="right">
+    <ul>
+      <li><a href="{{ "posts/" | relURL }}"><svg viewBox="0 0 18 18" data-icon="vinyl" aria-hidden="true"></svg><span class="scrawl">posts</span></a></li>
+      <li><a href="{{ "tags/" | relURL }}"><svg viewBox="0 0 18 18" data-icon="prism" aria-hidden="true"></svg><span class="scrawl">tags</span></a></li>
+      <li><a href="{{ "about/" | relURL }}"><svg viewBox="0 0 18 18" data-icon="eye" aria-hidden="true"></svg><span class="scrawl">about</span></a></li>
+      <li><a href="{{ "index.xml" | relURL }}"><svg viewBox="0 0 18 18" data-icon="waves" aria-hidden="true"></svg><span class="scrawl">rss</span></a></li>
+    </ul>
+    <div class="console">
+      <button class="stomp" id="stomp" aria-pressed="true"><svg viewBox="0 0 80 80" aria-hidden="true"></svg><span>fuzz<br><em id="stomp-state">on</em></span></button>
+      <div class="ctl"><div class="knob" data-fx="gain" role="slider" tabindex="0" aria-label="GAIN" aria-valuemin="0" aria-valuemax="10"></div>gain</div>
+      <div class="ctl"><div class="knob" data-fx="verb" role="slider" tabindex="0" aria-label="VERB" aria-valuemin="0" aria-valuemax="10"></div>verb</div>
+    </div>
+    <button class="toggle" id="theme" aria-label="切换白天 / 黑夜模式"><svg viewBox="0 0 40 40" aria-hidden="true"></svg></button>
+  </div>
+</nav>

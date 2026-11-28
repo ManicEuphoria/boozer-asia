@@ -1,0 +1,18 @@
+{{- define "main" }}
+<section class="hero">
+  <h1 class="sr-only">{{ site.Title }}</h1>
+  <canvas id="paint"></canvas>
+  <canvas id="bleed"></canvas>
+  <canvas id="trail"></canvas>
+  <canvas id="glow"></canvas>
+  <div class="presence"></div>
+  <div class="scrap bio"><svg viewBox="0 0 180 180" role="img" aria-label="code by day, booze by night."></svg></div>
+</section>
+
+<h2 class="section-title" aria-label="Latest Noise"><canvas id="melt"></canvas></h2>
+{{- $pag := .Paginate (where site.RegularPages "Type" "in" site.Params.mainSections) }}
+<div class="side"><span>side {{ substr "abcdefghijklmnopqrstuvwxyz" (sub $pag.PageNumber 1) 1 }}</span><span>{{ len $pag.Pages }} track{{ if ne (len $pag.Pages) 1 }}s{{ end }} · 33⅓ rpm</span></div>
+<div class="line" data-line></div>
+{{- partial "tracks.html" (dict "pages" $pag.Pages "offset" (mul (sub $pag.PageNumber 1) $pag.PagerSize)) }}
+{{- partial "pager.html" $pag }}
+{{- end }}
