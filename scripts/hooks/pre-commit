@@ -1,0 +1,11 @@
+#!/bin/sh
+# 提交前：文章 / 模板里出现中文字体子集没有的新字，就重新生成字体并加进这次提交（见 scripts/cjk-fonts.py）
+# 启用（每个 clone 一次）：git config core.hooksPath scripts/hooks
+# 急着提交可以 git commit --no-verify 跳过，下次提交还会补上
+cd "$(git rev-parse --show-toplevel)" || exit 1
+git diff --cached --quiet -- content layouts data i18n hugo.toml themes/abex/layouts themes/abex/assets/js && exit 0
+run() { uv run -q --with fonttools --with brotli python scripts/cjk-fonts.py "$@"; }
+run --check && exit 0
+echo "cjk-fonts: 重新生成中文字体子集…"
+run || exit 1
+git add themes/abex/assets/css/cjk.css themes/abex/static/fonts/

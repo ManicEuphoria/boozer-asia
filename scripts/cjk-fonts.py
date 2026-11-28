@@ -1,13 +1,15 @@
 # 中文字体子集化自托管：Noto Sans SC / Noto Serif SC 可变字体 -> 每个字重两片 woff2
 #   site   站内实际用到的字（页面只下这一片）
 #   common GB2312 标点 + 一级字里剩下的（新文章出现新字时浏览器才按 unicode-range 去下）
-# 发新文章后重跑一次，把新字收进 site 片。
+# 不用手动跑：scripts/hooks/pre-commit 在提交前用 --check 查新字，有就重新生成并加进这次提交。
 #
-# 用法：python3 scripts/cjk-fonts.py <源字体目录>
-#   源字体目录里放 Google Fonts 仓库的 NotoSansSC.ttf、NotoSerifSC.ttf（ofl/notosanssc/NotoSansSC[wght].ttf 改名）
-#   依赖：pip install fonttools brotli
+# 用法：uv run --with fonttools --with brotli python scripts/cjk-fonts.py [--check]
+#   源字体（Google Fonts 仓库的 NotoSansSC/NotoSerifSC[wght].ttf）缺了会自动下载到 ~/.cache/boozer-cjk-fonts
+#   --check：站内用字都在 site 片里返回 0，有新字打印出来并返回 1
 import copy
+import re
 import sys
+import urllib.request
 from pathlib import Path
 
 from fontTools import subset
@@ -19,6 +21,7 @@ OUT = ROOT / "themes/abex/static/fonts"
 CSS = ROOT / "themes/abex/assets/css/cjk.css"
 SCAN = ["content", "layouts", "data", "i18n", "hugo.toml", "themes/abex/layouts", "themes/abex/assets/js"]
 TEXT = {".md", ".html", ".toml", ".yaml", ".yml", ".json", ".js"}
+SRC = Path.home() / ".cache/boozer-cjk-fonts"
 FACES = [  # 源文件, CSS 字族, 文件名前缀, 字重
     ("NotoSansSC.ttf", "Noto Sans SC", "noto-sans-sc", [400, 700, 900]),
     ("NotoSerifSC.ttf", "Noto Serif SC", "noto-serif-sc", [400, 600]),
@@ -87,5 +90,27 @@ def main(src):
     CSS.write_text("/* scripts/cjk-fonts.py 生成，勿手改 */\n" + "\n".join(css) + "\n")
 
 
+def sources():
+    SRC.mkdir(parents=True, exist_ok=True)
+    for file, *_ in FACES:
+        if not (SRC / file).exists():
+            print(f"下载源字体 {file} …")
+            urllib.request.urlretrieve(f"https://github.com/google/fonts/raw/main/ofl/{file[:-4].lower()}/{file[:-4]}%5Bwght%5D.ttf", SRC / file)
+    return SRC
+
+
+def check():
+    # 只看字体里有的字：字体本身没有的（emoji 之类）重新生成也收不进来
+    have = set(TTFont(sources() / FACES[0][0]).getBestCmap())
+    covered = set()
+    for part in re.search(r"-site\.woff2.*?unicode-range: ([^;]+);", CSS.read_text()).group(1).split(","):
+        a, _, b = part.strip()[2:].partition("-")
+        covered |= set(range(int(a, 16), int(b or a, 16) + 1))
+    new = sorted(c for c in site_chars() if ord(c) in have and ord(c) not in covered)
+    if new:
+        print("cjk-fonts 新字：" + "".join(new))
+    return 1 if new else 0
+
+
 if __name__ == "__main__":
-    main(sys.argv[1])
+    sys.exit(check() if "--check" in sys.argv else main(sources()))
