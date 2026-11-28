@@ -83,6 +83,7 @@
   .art, .art > canvas, .iris-clip { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #iris { position: absolute; left: 0; top: 0; will-change: transform; }
   #glow { mix-blend-mode: var(--glow-blend); opacity: calc(.25 + var(--verb) * .75); }
+  [data-theme="light"] #glow { opacity: calc(.08 + var(--verb) * .3); }
 
   /* 贴在画上的纸片 */
   .scrap { position: absolute; background: var(--scrap); color: var(--scrap-ink); }
@@ -106,7 +107,7 @@
   @keyframes led { 50% { opacity: .9; } }
 
   /* 手绘旋钮：GAIN（失真）/ VERB（混响） */
-  .knob { width: 60px; height: 60px; cursor: ns-resize; touch-action: none; outline: none; }
+  .knob { width: 60px; height: 60px; cursor: grab; touch-action: none; outline: none; }
   .knob svg { width: 100%; height: 100%; overflow: visible; }
   .knob .ptr { transform-origin: 30px 30px; }
   .knob:focus-visible svg { filter: drop-shadow(0 0 4px var(--ember)); }
@@ -227,8 +228,8 @@ const isDark = () => root.dataset.theme === "dark";
 // 两种主题是同一幅画的两种状态：黑夜是黑底虹彩，白天是粉彩画在白纸上
 function theme() {
   return isDark()
-    ? { sheet: "#0b0810", hatch: "#07050a", hatchA: [.55, .95], hatchN: 260, pal: PAL, colA: [.25, .8], eyeA: .8, ink: "#f3eee4", smudge: "#07050a", smudgeA: [.45, .85], tile: "#1f1826", tileA: [.3, .55] }
-    : { sheet: "#f6f1e6", hatch: "#2e2238", hatchA: [.16, .46], hatchN: 640, pal: PAL_DAY, colA: [.3, .75], eyeA: .6, ink: "#1d1622", smudge: "#f6f1e6", smudgeA: [.25, .55], tile: "#2a2230", tileA: [.02, .04] };
+    ? { sheet: "#0b0810", hatch: "#07050a", hatchA: [.55, .95], hatchN: 260, pal: PAL, colA: [.25, .8], eyeA: .8, ink: "#f3eee4", glow: "#f3eee4", smudge: "#07050a", smudgeA: [.45, .85], tile: "#1f1826", tileA: [.3, .55] }
+    : { sheet: "#f6f1e6", hatch: "#2e2238", hatchA: [.16, .46], hatchN: 640, pal: PAL_DAY, colA: [.3, .75], eyeA: .6, ink: "#1d1622", glow: "#e0305a", smudge: "#f6f1e6", smudgeA: [.6, .92], tile: "#2a2230", tileA: [.02, .04] };
 }
 
 // ---- 绘制工具 ----
@@ -368,24 +369,39 @@ function paintBase(t) {
   applyMask(c, mask, W, H);
 }
 function paintIris(t) {
-  const r = eye.r, S = Math.ceil(r * 2.2), c = prep(irisCv, S, S, dpr), cx = S / 2, cy = S / 2;
+  const r = eye.r, S = Math.ceil(r * 2.3), c = prep(irisCv, S, S, dpr), cx = S / 2, cy = S / 2;
   seed = 13;
   irisCv.style.width = irisCv.style.height = S + "px";
-  const ring = (r0, r1, colors, n) => {
+  // 色环：沿圆周涂出的粗短笔触
+  const band = (r0, r1, colors, n, w) => {
     for (let i = 0; i < n; i++) {
-      const rr = r0 + R() * (r1 - r0), a0 = R() * 6.28;
-      c.strokeStyle = pick(colors); c.globalAlpha = .5 + R() * .5; c.lineWidth = 2 + R() * r * .05;
-      c.beginPath(); c.arc(cx + (R() - .5) * 3, cy + (R() - .5) * 3, rr, a0, a0 + .4 + R() * 1.6); c.stroke();
+      const rr = r0 + R() * (r1 - r0), a = R() * 6.28;
+      scribble(c, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 6 + R() * r * .24, a + Math.PI / 2 + (R() - .5) * .7, 3 + R() * w, pick(colors), .55 + R() * .45);
     }
   };
-  ring(r * .72, r * .98, [t.pal[3], t.pal[2], "#5a7cf0", t.pal[1]], 320);
-  ring(r * .42, r * .72, [t.pal[0], t.pal[1], "#ff7a3a", "#c92a3a"], 360);
-  c.globalAlpha = 1; c.fillStyle = "#140a14"; c.beginPath(); c.arc(cx, cy, r * .42, 0, 7); c.fill();
-  ring(r * .12, r * .4, ["#2a1830", t.pal[3], "#1a0f1a"], 110);
-  c.strokeStyle = t.hatch; c.globalAlpha = .9;
-  c.lineWidth = r * .07; c.beginPath(); c.arc(cx, cy, r * .99, 0, 7); c.stroke();
-  c.lineWidth = r * .035; c.beginPath(); c.arc(cx, cy, r * .42, 0, 7); c.stroke();
-  c.fillStyle = "#fff"; c.globalAlpha = .85; c.beginPath(); c.arc(cx - r * .12, cy - r * .16, r * .035, 0, 7); c.fill();
+  band(r * .7, r * 1.02, [t.pal[3], t.pal[2], "#5a7cf0", t.pal[1]], 240, r * .09);
+  band(r * .4, r * .74, [t.pal[0], t.pal[1], "#ff7a3a", "#c92a3a", t.pal[5]], 280, r * .1);
+  // 瞳孔：深色乱涂填满
+  for (let i = 0; i < 160; i++) {
+    const rr = R() * r * .4, a = R() * 6.28;
+    scribble(c, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 5 + R() * r * .2, R() * 6.28, 3 + R() * r * .08, R() < .85 ? "#140a14" : t.pal[3], .7 + R() * .3);
+  }
+  // 手抖的多遍描圈
+  const loop = (rad, w, passes) => {
+    for (let k = 0; k < passes; k++) {
+      const a0 = R() * 6.28, n = 26;
+      c.beginPath();
+      for (let i = 0; i <= n * 1.08; i++) {
+        const a = a0 + i / n * 6.28, rr = rad + (R() - .5) * w * 1.6;
+        i ? c.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr) : c.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+      }
+      c.strokeStyle = t.hatch; c.lineWidth = w * (.6 + R() * .6); c.globalAlpha = .8; c.stroke();
+    }
+  };
+  loop(r * .99, r * .07, 3);
+  loop(r * .42, r * .045, 2);
+  // 高光：一笔白色小涂抹
+  scribble(c, cx - r * .2, cy - r * .16, r * .1, -.5, r * .06, "#fff", .85);
   return S;
 }
 function paintOver(t) {
@@ -401,9 +417,16 @@ function paintOver(t) {
     if (R() > .45 + (y / H) * .5) continue;
     scribble(c, x, y, 20 + R() * 80, (R() < .55 ? 1.2 : 1.95) + (R() - .5) * .7, 4 + R() * 11, t.hatch, between(t.hatchA));
   }
-  for (let k = 0; k < 5; k++) {
-    c.save(); c.translate((R() - .5) * 5, (R() - .5) * 5); almond(c, eye, k * 2.5);
-    c.strokeStyle = t.hatch; c.lineWidth = 4 + R() * 6; c.globalAlpha = .85; c.stroke(); c.restore();
+  // 眼眶：沿杏仁形取点加抖动，描几遍
+  for (let k = 0; k < 4; k++) {
+    const q = (t0, sign) => {
+      const u = 1 - t0, x = u * u * (eye.x - eye.w / 2) + 2 * u * t0 * eye.x + t0 * t0 * (eye.x + eye.w / 2);
+      const y = eye.y + 2 * u * t0 * sign * eye.h;
+      return [x + (R() - .5) * 7, y + (R() - .5) * 7];
+    };
+    const pts = [...Array.from({ length: 19 }, (_, i) => q(i / 18, -1)), ...Array.from({ length: 19 }, (_, i) => q(1 - i / 18, 1))];
+    c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.strokeStyle = t.hatch; c.lineWidth = 3 + R() * 7; c.globalAlpha = .8; c.stroke();
   }
   scribble(c, eye.x + eye.w * .03, 0, eye.y - eye.h * .42, Math.PI / 2, 10, t.hatch, .9);
   // 站名背后压一片涂抹（黑夜涂黑，白天涂白），保证站名可读
@@ -492,8 +515,8 @@ for (const k of knobs) {
   const key = k.dataset.fx, set = (v) => { fx[key] = Math.min(1, Math.max(0, v)); applyFx(); };
   k.addEventListener("pointerdown", (e) => {
     k.setPointerCapture(e.pointerId);
-    const y0 = e.clientY, v0 = fx[key];
-    const move = (ev) => set(v0 + (y0 - ev.clientY) / 160);
+    const x0 = e.clientX, y0 = e.clientY, v0 = fx[key];
+    const move = (ev) => set(v0 + ((ev.clientX - x0) - (ev.clientY - y0)) / 150);
     k.addEventListener("pointermove", move);
     k.addEventListener("pointerup", () => k.removeEventListener("pointermove", move), { once: true });
   });
@@ -536,7 +559,7 @@ function frame(t) {
   ctx.fillStyle = `rgba(0,0,0,${reduce ? 1 : 1 - v * .8})`; ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = .92; ctx.lineWidth = title.lw; ctx.lineCap = "round";
   const radius = 50 + g * 90, force = 2 + g * 7, noise = fx.on ? 1 + g * 5 : 1;
-  const hum = fx.on && !reduce ? g * g * 1.2 : 0, wash = reduce ? 0 : v * 2.4;
+  const hum = fx.on && !reduce ? g * g * 1.2 : 0;
   for (const p of pts) {
     const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
     if (d < radius) { const f = (radius - d) / radius * force; p.vx += dx / d * f + (Math.random() - .5) * noise; p.vy += dy / d * f + (Math.random() - .5) * noise; }
@@ -556,13 +579,13 @@ function frame(t) {
       const sp = Math.hypot(p.vx, p.vy), mix = Math.min(1, sp / 3);
       const a = mix ? Math.atan2(p.vy, p.vx) * mix + p.a * (1 - mix) : p.a;
       const L = title.len * (1 + Math.min(2, sp * .25)) / 2, cx = Math.cos(a) * L, sy = Math.sin(a) * L;
-      const y = p.y + Math.sin(t * .0016 + p.hx * .015) * wash;
-      ctx.moveTo(p.x - cx, y - sy); ctx.lineTo(p.x + cx, y + sy);
+      ctx.moveTo(p.x - cx, p.y - sy); ctx.lineTo(p.x + cx, p.y + sy);
     }
     ctx.stroke();
   }
   // 盯鞋式光晕：缩小绘制到光晕层，由 CSS 拉伸后叠加
-  gctx.clearRect(0, 0, W, H); gctx.drawImage(cv, 0, 0, W, H);
+  gctx.globalCompositeOperation = "source-over"; gctx.clearRect(0, 0, W, H); gctx.drawImage(cv, 0, 0, W, H);
+  gctx.globalCompositeOperation = "source-in"; gctx.fillStyle = th.glow; gctx.fillRect(0, 0, W, H);
   if (reduce) running = false; else requestAnimationFrame(frame);
 }
 function start() {
