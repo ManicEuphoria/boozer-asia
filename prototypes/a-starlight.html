@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>亚洲豪饮者 · A 星夜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=IM+Fell+English:ital@0;1&family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #05060f;
+    --night: #0b0e24;
+    --cream: #f1e6c8;
+    --gold: #c9a45c;
+    --dusk: #7a8bbd;
+    --rose: #c98a8a;
+    --muted: #8a8aa3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--ink); }
+  body {
+    color: var(--cream);
+    font-family: "Noto Serif SC", "IM Fell English", serif;
+    background: radial-gradient(ellipse at 50% 0%, #1a1f4a 0%, var(--night) 45%, var(--ink) 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* 胶片颗粒 */
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .14;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  canvas#sky { position: fixed; inset: 0; z-index: 0; }
+  .wrap { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 0 28px; }
+
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; font-family: "IM Fell English", serif; letter-spacing: .18em; font-size: 13px; text-transform: uppercase; }
+  nav .mark { font-family: "Cinzel Decorative", serif; color: var(--gold); font-size: 15px; }
+  nav ul { display: flex; gap: 28px; list-style: none; }
+  nav a { color: var(--cream); text-decoration: none; opacity: .7; transition: opacity .3s, color .3s; }
+  nav a:hover { opacity: 1; color: var(--gold); }
+
+  .hero { min-height: 82vh; display: grid; place-items: center; text-align: center; position: relative; }
+  .orbit { position: absolute; width: min(560px, 86vw); aspect-ratio: 1; animation: spin 120s linear infinite; opacity: .55; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hero-text { position: relative; }
+  .eyebrow { font-family: "IM Fell English", serif; font-style: italic; color: var(--dusk); letter-spacing: .3em; font-size: 14px; }
+  h1 { font-weight: 900; font-size: clamp(56px, 11vw, 120px); letter-spacing: .08em; line-height: 1.1; margin: 18px 0;
+       background: linear-gradient(180deg, #fff6dc 0%, var(--cream) 40%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+       text-shadow: 0 0 40px rgba(201,164,92,.18); }
+  .bio { font-family: "IM Fell English", serif; font-style: italic; font-size: 19px; color: var(--muted); }
+  .scroll { margin-top: 48px; font-size: 12px; letter-spacing: .4em; color: var(--dusk); animation: breathe 3s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .3; } }
+
+  /* 双碟曲目单 */
+  .disc { margin: 40px 0 120px; }
+  .disc-head { display: flex; align-items: baseline; gap: 18px; border-bottom: 1px solid rgba(201,164,92,.35); padding-bottom: 14px; margin-bottom: 8px; }
+  .disc-head h2 { font-family: "IM Fell English", serif; text-transform: uppercase; letter-spacing: .2em; font-size: 24px; color: var(--gold); font-weight: 400; }
+  .disc-head span { font-family: "IM Fell English", serif; font-style: italic; color: var(--dusk); }
+  .track { display: grid; grid-template-columns: 56px 1fr auto; align-items: baseline; gap: 18px; padding: 22px 8px; text-decoration: none; color: inherit;
+           border-bottom: 1px dashed rgba(122,139,189,.18); position: relative; transition: background .4s, padding-left .4s; }
+  .track:hover { background: linear-gradient(90deg, rgba(201,164,92,.10), transparent 70%); padding-left: 18px; }
+  .track .no { font-family: "Cinzel Decorative", serif; color: var(--rose); font-size: 15px; }
+  .track h3 { font-size: 21px; font-weight: 700; letter-spacing: .03em; }
+  .track p { margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .track .meta { font-family: "IM Fell English", serif; font-style: italic; color: var(--dusk); font-size: 14px; white-space: nowrap; }
+  .track .tags { margin-top: 10px; display: flex; gap: 10px; }
+  .track .tags i { font-style: normal; font-size: 12px; color: var(--gold); border: 1px solid rgba(201,164,92,.4); padding: 1px 10px; border-radius: 99px; }
+  .demo { opacity: .55; }
+
+  footer { text-align: center; padding: 40px 0 60px; font-family: "IM Fell English", serif; font-style: italic; color: var(--muted); font-size: 14px; }
+  footer .stars { color: var(--gold); letter-spacing: .6em; margin-bottom: 10px; }
+
+  @media (prefers-reduced-motion: reduce) { .orbit, .scroll { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="wrap">
+  <nav>
+    <span class="mark">B · A</span>
+    <ul><li><a href="#">Posts</a></li><li><a href="#">Tags</a></li><li><a href="#">About</a></li><li><a href="#">RSS</a></li></ul>
+  </nav>
+
+  <section class="hero">
+    <svg class="orbit" viewBox="0 0 400 400" fill="none" stroke="#c9a45c" stroke-width=".8" aria-hidden="true">
+      <circle cx="200" cy="200" r="190" stroke-dasharray="2 6"/>
+      <circle cx="200" cy="200" r="150"/>
+      <circle cx="200" cy="200" r="110" stroke-dasharray="1 4"/>
+      <g id="rays"></g>
+      <path d="M200 120 a80 80 0 1 0 0.1 0 M232 128 a70 70 0 1 1 -0.1 0" stroke="#7a8bbd"/>
+      <circle cx="200" cy="10" r="5" fill="#c9a45c"/><circle cx="390" cy="200" r="3" fill="#c98a8a"/>
+      <circle cx="200" cy="390" r="4" fill="#7a8bbd"/><circle cx="10" cy="200" r="3" fill="#c9a45c"/>
+    </svg>
+    <div class="hero-text">
+      <div class="eyebrow">— Dawn to Dusk · Twilight to Starlight —</div>
+      <h1>亚洲豪饮者</h1>
+      <div class="bio">A man who loves to drink and write code.</div>
+      <div class="scroll">SCROLL ✦</div>
+    </div>
+  </section>
+
+  <section class="disc">
+    <div class="disc-head"><h2>Disc I</h2><span>Dawn to Dusk · 最新的文章</span></div>
+    <a class="track" href="#">
+      <span class="no">I.</span>
+      <div>
+        <h3>Ruby 参数传递与对象引用</h3>
+        <p>传进函数的究竟是数组本身，还是它的引用？一个 <code>&lt;&lt;</code> 和一个 <code>=</code> 引发的血案。</p>
+        <div class="tags"><i>Ruby</i><i>基础</i></div>
+      </div>
+      <span class="meta">2025.05.13 · 3 min</span>
+    </a>
+    <a class="track demo" href="#">
+      <span class="no">II.</span>
+      <div><h3>示例：深夜写代码时喝什么</h3><p>原型占位文章，用于展示列表节奏。</p><div class="tags"><i>生活</i></div></div>
+      <span class="meta">2025.04.02 · 6 min</span>
+    </a>
+    <a class="track demo" href="#">
+      <span class="no">III.</span>
+      <div><h3>示例：用 Hugo 搭一个会发光的博客</h3><p>原型占位文章，用于展示列表节奏。</p><div class="tags"><i>Hugo</i><i>前端</i></div></div>
+      <span class="meta">2025.03.18 · 9 min</span>
+    </a>
+  </section>
+
+  <footer>
+    <div class="stars">✦ ✧ ✦</div>
+    © 2025 Cory · tonight, so bright
+  </footer>
+</div>
+
+<script>
+// 光芒
+const rays = document.getElementById("rays");
+for (let i = 0; i < 48; i++) {
+  const a = (i / 48) * Math.PI * 2, r1 = 158, r2 = i % 4 === 0 ? 182 : 170;
+  rays.insertAdjacentHTML("beforeend",
+    `<line x1="${200 + Math.cos(a) * r1}" y1="${200 + Math.sin(a) * r1}" x2="${200 + Math.cos(a) * r2}" y2="${200 + Math.sin(a) * r2}"/>`);
+}
+
+// 星尘：缓慢环绕 + 闪烁，鼠标附近连成星座
+const cv = document.getElementById("sky"), ctx = cv.getContext("2d");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W, H, stars = [], mouse = { x: -9999, y: -9999 };
+const COLORS = ["241,230,200", "201,164,92", "122,139,189", "201,138,138"];
+function resize() {
+  const dpr = Math.min(devicePixelRatio, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.round(W * H / 3200);
+  stars = Array.from({ length: n }, () => ({
+    r: Math.hypot(W, H) * .55 * Math.sqrt(Math.random()), a: Math.random() * Math.PI * 2,
+    s: Math.random() * 1.4 + .2, tw: Math.random() * Math.PI * 2, c: COLORS[Math.random() < .7 ? 0 : 1 + (Math.random() * 3 | 0)],
+  }));
+}
+addEventListener("resize", resize);
+addEventListener("mousemove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+addEventListener("mouseleave", () => { mouse.x = mouse.y = -9999; });
+resize();
+
+function frame(t) {
+  ctx.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H * .42, near = [];
+  for (const p of stars) {
+    if (!reduce) p.a += .00004 * (1 + 400 / (p.r + 200));
+    p.x = cx + Math.cos(p.a) * p.r; p.y = cy + Math.sin(p.a) * p.r * .62;
+    const alpha = .35 + .65 * Math.abs(Math.sin(t * .0012 + p.tw));
+    ctx.fillStyle = `rgba(${p.c},${alpha})`;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill();
+    if (p.s > 1.1) { ctx.fillStyle = `rgba(${p.c},${alpha * .12})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 4, 0, 7); ctx.fill(); }
+    if (Math.hypot(p.x - mouse.x, p.y - mouse.y) < 170) near.push(p);
+  }
+  ctx.lineWidth = .6;
+  for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
+    const d = Math.hypot(near[i].x - near[j].x, near[i].y - near[j].y);
+    if (d < 90) { ctx.strokeStyle = `rgba(201,164,92,${(1 - d / 90) * .55})`; ctx.beginPath(); ctx.moveTo(near[i].x, near[i].y); ctx.lineTo(near[j].x, near[j].y); ctx.stroke(); }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

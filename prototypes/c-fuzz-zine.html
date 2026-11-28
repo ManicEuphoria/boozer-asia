@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>亚洲豪饮者 · C 失真 zine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #e8e4da;
+    --ink: #111010;
+    --fuzz: #ff2e88;
+    --cyan: #19c3d6;
+    --gray: #6b675f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: "Noto Sans SC", sans-serif; min-height: 100vh; overflow-x: hidden; }
+  /* 复印机颗粒 + 半调网点 */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .35; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .halftone { position: absolute; inset: 0; pointer-events: none; opacity: .22;
+    background-image: radial-gradient(var(--ink) 1px, transparent 1.6px); background-size: 7px 7px;
+    -webkit-mask-image: linear-gradient(125deg, transparent 58%, #000 92%); mask-image: linear-gradient(125deg, transparent 58%, #000 92%); }
+  .wrap { position: relative; max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; border-bottom: 3px solid var(--ink); font-family: "Anton", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  nav .mark { font-size: 22px; }
+  nav .mark span { background: var(--ink); color: var(--paper); padding: 0 6px; }
+  nav ul { display: flex; gap: 24px; list-style: none; font-size: 17px; }
+  nav a { color: var(--ink); text-decoration: none; }
+  nav a:hover { color: var(--fuzz); text-decoration: line-through; }
+
+  .hero { position: relative; height: 78vh; min-height: 520px; overflow: hidden; border-bottom: 3px solid var(--ink); }
+  canvas#fuzz { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .issue { position: absolute; left: 0; top: 26px; font-family: "Special Elite", monospace; font-size: 14px; line-height: 1.6; }
+  .issue b { background: var(--fuzz); color: var(--paper); padding: 0 6px; font-weight: 400; }
+  .hint { position: absolute; right: 0; bottom: 26px; font-family: "Special Elite", monospace; font-size: 13px; color: var(--gray); transform: rotate(-2deg); }
+  .sticker { position: absolute; right: 30px; top: 40px; width: 120px; height: 120px; border-radius: 50%; background: var(--fuzz); color: var(--paper);
+             display: grid; place-items: center; text-align: center; font-family: "Anton", sans-serif; font-size: 18px; line-height: 1.05; transform: rotate(12deg);
+             box-shadow: 3px 3px 0 var(--ink); }
+  .bio { position: absolute; left: 0; bottom: 26px; font-family: "Special Elite", monospace; font-size: 15px; background: var(--ink); color: var(--paper); padding: 6px 12px; transform: rotate(-1.5deg); }
+
+  /* 剪报卡片 */
+  .section-title { font-family: "Anton", sans-serif; font-size: clamp(48px, 9vw, 110px); line-height: .9; text-transform: uppercase; margin: 60px 0 30px; letter-spacing: -.01em; }
+  .section-title span { -webkit-text-stroke: 2px var(--ink); color: transparent; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; margin-bottom: 110px; }
+  .card { position: relative; background: #f6f3ec; border: 2px solid var(--ink); padding: 26px 22px 22px; color: inherit; text-decoration: none;
+          box-shadow: 6px 6px 0 var(--ink); transition: transform .15s, box-shadow .15s; }
+  .card:nth-child(1) { transform: rotate(-1.2deg); } .card:nth-child(2) { transform: rotate(.8deg); } .card:nth-child(3) { transform: rotate(-.4deg); }
+  .card:hover { transform: rotate(0) translate(-3px, -3px); box-shadow: 9px 9px 0 var(--fuzz); }
+  .card::before { content: ""; position: absolute; top: -14px; left: 50%; width: 90px; height: 24px; margin-left: -45px; background: rgba(255,255,255,.55); border: 1px solid rgba(0,0,0,.08); transform: rotate(-3deg); }
+  .card .no { font-family: "Anton", sans-serif; font-size: 54px; line-height: 1; color: var(--fuzz); }
+  .card h3 { font-weight: 900; font-size: 22px; line-height: 1.35; margin: 10px 0; }
+  .card p { font-family: "Special Elite", monospace; font-size: 13px; color: var(--gray); line-height: 1.6; }
+  .card .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 12px; border-top: 2px dashed var(--ink); font-family: "Special Elite", monospace; font-size: 12px; }
+  .card .tag { background: var(--ink); color: var(--paper); padding: 1px 8px; }
+  .demo { opacity: .55; }
+
+  footer { border-top: 3px solid var(--ink); padding: 26px 0 50px; display: flex; justify-content: space-between; font-family: "Anton", sans-serif; text-transform: uppercase; letter-spacing: .05em; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .sticker { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <span class="mark"><span>BOOZER</span>.ASIA</span>
+    <ul><li><a href="#">Posts</a></li><li><a href="#">Tags</a></li><li><a href="#">About</a></li><li><a href="#">RSS</a></li></ul>
+  </nav>
+
+  <section class="hero">
+    <div class="halftone"></div>
+    <canvas id="fuzz"></canvas>
+    <div class="issue">ISSUE <b>№ 01</b><br>CODE / BOOZE / NOISE</div>
+    <div class="sticker">FUZZ<br>ON<br>★</div>
+    <div class="bio">a man who loves to drink and write code.</div>
+    <div class="hint">↖ 用鼠标划过站名，打散它</div>
+  </section>
+
+  <h2 class="section-title">Latest <span>Noise</span></h2>
+  <div class="grid">
+    <a class="card" href="#">
+      <div class="no">#01</div>
+      <h3>Ruby 参数传递与对象引用</h3>
+      <p>传进函数的究竟是数组本身，还是它的引用？一个 &lt;&lt; 和一个 = 引发的血案。</p>
+      <div class="foot"><span class="tag">RUBY</span><span>2025.05.13 / 3 MIN</span></div>
+    </a>
+    <a class="card demo" href="#">
+      <div class="no">#02</div>
+      <h3>示例：深夜写代码时喝什么</h3>
+      <p>原型占位文章，用于展示卡片节奏。</p>
+      <div class="foot"><span class="tag">LIFE</span><span>2025.04.02 / 6 MIN</span></div>
+    </a>
+    <a class="card demo" href="#">
+      <div class="no">#03</div>
+      <h3>示例：用 Hugo 搭一个会发光的博客</h3>
+      <p>原型占位文章，用于展示卡片节奏。</p>
+      <div class="foot"><span class="tag">HUGO</span><span>2025.03.18 / 9 MIN</span></div>
+    </a>
+  </div>
+
+  <footer><span>© 2025 Cory</span><span>xeroxed at midnight</span></footer>
+</div>
+
+<script>
+// 站名粒子：从文字采样，鼠标划过被打散，失真时带 RGB 错位，随后弹回
+const cv = document.getElementById("fuzz"), ctx = cv.getContext("2d");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W, H, pts = [], mouse = { x: -9999, y: -9999 };
+async function build() {
+  await document.fonts.load('900 100px "Noto Sans SC"', "亚洲豪饮者");
+  const dpr = Math.min(devicePixelRatio, 2);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const off = document.createElement("canvas"); off.width = W; off.height = H;
+  const o = off.getContext("2d");
+  const size = Math.min(W / 5.6, H * .42);
+  o.font = `900 ${size}px "Noto Sans SC"`; o.textAlign = "center"; o.textBaseline = "middle"; o.fillText("亚洲豪饮者", W / 2, H * .5);
+  const data = o.getImageData(0, 0, W, H).data, step = Math.max(4, Math.round(size / 26));
+  const old = pts; pts = [];
+  for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+    if (data[(y * W + x) * 4 + 3] > 128) {
+      const p = old[pts.length];
+      pts.push({ hx: x, hy: y, x: p ? p.x : Math.random() * W, y: p ? p.y : Math.random() * H, vx: 0, vy: 0, s: step * .42 });
+    }
+  }
+}
+cv.addEventListener("mousemove", (e) => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+cv.addEventListener("mouseleave", () => { mouse.x = mouse.y = -9999; });
+addEventListener("resize", build);
+
+function frame() {
+  ctx.clearRect(0, 0, W, H);
+  let chaos = 0;
+  for (const p of pts) {
+    const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
+    if (d < 90) { const f = (90 - d) / 90 * 6; p.vx += dx / d * f + (Math.random() - .5) * 4; p.vy += dy / d * f + (Math.random() - .5) * 4; }
+    p.vx = (p.vx + (p.hx - p.x) * .06) * .82; p.vy = (p.vy + (p.hy - p.y) * .06) * .82;
+    p.x += p.vx; p.y += p.vy;
+    p.off = Math.min(1, Math.hypot(p.x - p.hx, p.y - p.hy) / 40);
+    chaos += p.off;
+  }
+  // 失真越大，RGB 错位越明显
+  const k = Math.min(1, chaos / pts.length * 6), shift = 2 + k * 10;
+  for (const [color, ox, mode] of [["#19c3d6", -shift, "multiply"], ["#ff2e88", shift, "multiply"], ["#111010", 0, "source-over"]]) {
+    ctx.globalCompositeOperation = mode; ctx.fillStyle = color;
+    for (const p of pts) {
+      if (color !== "#111010" && p.off < .05 && k < .05) continue;
+      const jitter = color === "#111010" ? 0 : ox * (.3 + p.off);
+      ctx.fillRect(p.x + jitter - p.s / 2, p.y - p.s / 2, p.s, p.s);
+    }
+  }
+  ctx.globalCompositeOperation = "source-over";
+  if (!reduce) requestAnimationFrame(frame);
+}
+build().then(() => {
+  if (reduce) pts.forEach((p) => { p.x = p.hx; p.y = p.hy; });
+  requestAnimationFrame(frame);
+});
+</script>
+</body>
+</html>
