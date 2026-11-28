@@ -85,6 +85,9 @@ function wobblyCircle(cx, cy, r, jit, n = 22, turns = 1) {
 // ---- 手绘装饰：只生成一次 ----
 function decorate() {
   seed = 101;
+  // 正文里的分隔线、引用、代码块，也用同一套手绘语言
+  document.querySelectorAll(".prose hr").forEach((hr) => { const d = document.createElement("div"); d.className = "line"; d.dataset.line = ""; hr.replaceWith(d); });
+  document.querySelectorAll(".prose blockquote, .prose .highlight").forEach((el) => { el.dataset.scrap = ""; });
   document.querySelectorAll("[data-line]").forEach((el) => {
     const pts = (amp) => Array.from({ length: 15 }, (_, i) => [i / 14 * 1000, 6 + (R() - .5) * amp]);
     el.innerHTML = `<svg viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true">
@@ -476,6 +479,22 @@ function paintSwatches() {
   });
 }
 
+// ---- 文章页顶部：按标题生成的一条窄幅抽象画，画里坐着这首歌的一位酒客 ----
+const bandCv = document.getElementById("band");
+function paintBand() {
+  if (!bandCv) return;
+  const w = bandCv.clientWidth, h = bandCv.clientHeight, c = prep(bandCv, w, h, dpr), P = abex();
+  const n = seed = +bandCv.dataset.seed;
+  const b1 = P.bands[n % 3], b2 = P.bands[(n + 1) % 3];
+  paintBands(c, w, h, { base: P.base, bands: [[.06, .52, ...b1.slice(2)], [.58, .94, ...b2.slice(2)]] }, 8);
+  paintKline(c, w, h, P.kline, [[[[.06 + R() * .16, .3 + R() * .3], [.3 + R() * .1, .5], [.5 + R() * .08, .2 + R() * .5]], .16, .1, .5]]);
+  pollock(c, w, h, P.drips, Math.round(w / 140), .8);
+  const id = Object.keys(FIGS)[n % 5];
+  FIGS[id](c, w * .8, h * .55, h * (id === "drift" || id === "jester" ? 1.1 : .9));
+  pollock(c, w, h, P.drips, 3, .6);
+  applyMask(c, edgeMask(w, h, 16, 12, 22), w, h); grain(c, 0, 0, w, h);
+}
+
 // ---- 效果器状态：FUZZ 开关 + GAIN / VERB 0..1，持久化 ----
 const fx = { on: localStorage.getItem("fuzz") !== "off", gain: +(localStorage.getItem("gain") ?? .6), verb: +(localStorage.getItem("verb") ?? .5) };
 const stomp = document.getElementById("stomp"), knobs = [...document.querySelectorAll(".knob")];
@@ -514,6 +533,7 @@ for (const k of knobs) {
 applyFx();
 paintTile();
 paintSwatches();
+paintBand();
 
 // ---- LATEST NOISE：鼠标停留处像蜡烛一样慢慢塌陷、垂下蜡滴，离开后慢慢凝固 ----
 const meltCv = document.getElementById("melt");
@@ -607,10 +627,10 @@ buildMelt();
 document.getElementById("theme").addEventListener("click", () => {
   root.dataset.theme = isDark() ? "light" : "dark";
   localStorage.setItem("theme", root.dataset.theme);
-  paintTile(); paintSwatches(); buildMelt(); build();
+  paintTile(); paintSwatches(); paintBand(); buildMelt(); build();
 });
 let resizeTimer;
-addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { build(); buildMelt(); }, 200); });
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { build(); buildMelt(); paintBand(); }, 200); });
 
 // ---- 角色之间的小动作：都很慢、幅度很小，像画里的人喝多了 ----
 // move：自己的动作；to：被牵动的搭档；reply：搭档的回应；spill：两人之间溅开一团酒
@@ -797,3 +817,23 @@ hero?.addEventListener("pointermove", (e) => {
 // 每次重新进入画面，换一种颜料
 hero?.addEventListener("pointerleave", () => { lastP = hoverFig = null; gesture++; pickup = lastFig = null; hero.classList.remove("here"); });
 build();
+
+// ---- 文章页：棱镜光谱色的阅读进度；目录里当前读到的那一节亮起来 ----
+const progress = document.querySelector(".progress");
+if (progress) {
+  let ticking = false;
+  const update = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    ticking = false;
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+}
+const tocLinks = [...document.querySelectorAll(".toc a")];
+if (tocLinks.length) {
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) tocLinks.forEach((a) => a.classList.toggle("on", decodeURIComponent(a.hash.slice(1)) === e.target.id));
+  }, { rootMargin: "0px 0px -75% 0px" });
+  document.querySelectorAll(".prose :is(h2, h3)[id]").forEach((h) => io.observe(h));
+}

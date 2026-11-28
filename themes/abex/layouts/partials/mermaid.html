@@ -1,6 +1,9 @@
 {{- if or (.Store.Get "hasMermaid") .Params.mermaid }}
 <script type="module">
   import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true, theme: document.documentElement.dataset.theme === "dark" ? "dark" : "neutral" });
+  // 配色交给 abex.css 用 CSS 变量覆盖（跟着日夜主题走）；这里只定字体，等字体就绪再画，免得文字量错宽度
+  mermaid.initialize({ startOnLoad: false, theme: "base", themeVariables: { fontFamily: '"Special Elite", "Noto Sans SC", "PingFang SC", monospace', fontSize: "14px" } });
+  await document.fonts.ready;
+  await mermaid.run({ querySelector: ".mermaid" });
 </script>
 {{- end }}

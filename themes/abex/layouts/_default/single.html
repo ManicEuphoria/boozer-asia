@@ -1,12 +1,37 @@
 {{- define "main" }}
+{{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
+{{- $track := in $pages . }}
+<div class="progress" aria-hidden="true"></div>
+<canvas class="band" id="band" data-seed="{{ add 1 (mod (hash.FNV32a .Title) 9973) }}" aria-hidden="true"></canvas>
 <article class="post">
   <header class="page-head">
+    {{- if $track }}
+    {{- /* 和首页分页对齐：每面 10 首（Hugo 默认 pagerSize） */}}
+    {{- $no := 0 }}{{ range $i, $p := $pages }}{{ if eq $p.RelPermalink $.RelPermalink }}{{ $no = $i }}{{ end }}{{ end }}
+    <div class="kicker">side {{ substr "abcdefghijklmnopqrstuvwxyz" (div $no 10) 1 }} · track {{ printf "%02d" $no }}</div>
+    {{- end }}
     <h1 class="post-title">{{ .Title }}</h1>
     {{- if ne .Type "page" }}
-    <div class="meta">{{ .Date | time.Format "2006.01.02" }} · {{ .ReadingTime }} min{{ range .Params.tags }} · <a href="{{ "tags/" | relURL }}{{ . | urlize }}/">#{{ . }}</a>{{ end }}</div>
+    <div class="meta">{{ .Date | time.Format "2006.01.02" }} · {{ .ReadingTime }} min</div>
     {{- end }}
   </header>
+  {{- if gt (len (findRE "<h[23]" .Content)) 2 }}
+  <aside class="toc" aria-label="目录"><b>contents</b>{{ .TableOfContents }}</aside>
+  {{- end }}
   <div class="prose">{{ .Content }}</div>
+  <footer class="post-end">
+    <div class="line" data-line></div>
+    <p class="fin">— end of track —</p>
+    {{- with .Params.tags }}
+    <div class="stickers">{{ range . }}<a class="sticker" data-scrap href="{{ "tags/" | relURL }}{{ . | urlize }}/">#{{ . }}</a>{{ end }}</div>
+    {{- end }}
+    {{- if $track }}
+    <nav class="tracknav">
+      {{- with $pages.Next . }}<a href="{{ .RelPermalink }}"><small>← previous track</small><strong>{{ .Title }}</strong></a>{{ end }}
+      {{- with $pages.Prev . }}<a class="next" href="{{ .RelPermalink }}"><small>next track →</small><strong>{{ .Title }}</strong></a>{{ end }}
+    </nav>
+    {{- end }}
+  </footer>
 </article>
 {{- partial "mermaid.html" . }}
 {{- end }}

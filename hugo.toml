@@ -14,3 +14,10 @@ theme = 'abex'
   github = 'ManicEuphoria'
   unsplash = 'euphoray'
   rss = true
+
+# 代码高亮输出 class，配色写在主题的 abex.css 里，跟着日夜主题走
+[markup.highlight]
+  noClasses = false
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 3
