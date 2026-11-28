@@ -366,6 +366,7 @@ const hero = document.querySelector(".hero");
 const paintCv = document.getElementById("paint"), bleedCv = document.getElementById("bleed"), trailCv = document.getElementById("trail"), glowCv = document.getElementById("glow");
 const presence = hero.querySelector(".presence");
 let W, H, tctx, bctx, gctx, inkMask, maskW, gesture = 0, lastP = null, bleeds = [], lastMove = 0, rafOn = false, lastTick = 0;
+let figs = [], lastFig = null, pickup = null;
 
 // 白天：赭橙、镉红、深蓝；黑夜：深栗、紫黑、午夜蓝。Kline 的笔触白天是墨黑，夜里反成骨白
 function abex() {
@@ -419,7 +420,7 @@ function catmull(pts, n) {
   });
 }
 function brush(c, pts, w0, w1, col, fly) {
-  const path = catmull(pts, 24), N = 52, ph = R() * 6;
+  const path = catmull(pts, 24), N = Math.max(10, Math.min(52, Math.round(w0 * .8))), ph = R() * 6;
   const width = (t) => (w0 + (w1 - w0) * t) * (1 + .2 * Math.sin(t * 7 + ph)) * (t < .08 ? .75 + t * 3 : 1);
   c.strokeStyle = col;
   const pass = (n, upTo, alpha) => {
@@ -446,16 +447,144 @@ function brush(c, pts, w0, w1, col, fly) {
 }
 // 纯抽象的黑色巨笔：像 Kline 的《Painting No. 7》，不对称的脚手架式粗梁，冲出画框，不构成任何字形
 const KLINE = [
-  [[[.3, -.05], [.32, .3], [.29, .72]], .13, .09, .62],
-  [[[-.03, .36], [.25, .33], [.56, .37]], .09, .07, .55],
-  [[[.47, .96], [.56, .6], [.69, .2]], .07, .05, .58],
-  [[[.76, .7], [.86, .68], [.98, .73]], .15, .11, .45],
-  [[[.05, .8], [.14, .78], [.21, .83]], .11, .13, .4],
-  [[[.6, .52], [.8, .49], [1.03, .53]], .026, .02, .5],
+  [[[.39, -.05], [.41, .22], [.38, .5]], .11, .07, .6],
+  [[[.12, .2], [.3, .17], [.47, .21]], .07, .05, .55],
+  [[[.68, .82], [.77, .8], [.86, .85]], .12, .09, .45],
+  [[[.54, .58], [.72, .55], [.9, .6]], .022, .016, .5],
 ];
 function paintKline(c, w, h, col, strokes) {
   for (const [pts, w0, w1, fly] of strokes) brush(c, pts.map(([u, v]) => [u * w, v * h]), w0 * h, w1 * h, col, fly);
 }
+// ---- 五个角色：用 de Kooning《Woman》式的抽象表现主义笔法直接画进这幅画，和色带、黑笔、滴画同一种笔触 ----
+// de Kooning 式的色块：平头、细长的刮削笔触沿两个主方向交叠，边缘硬朗、松散
+function patch(c, cx, cy, rx, ry, cols, dens = 1) {
+  const n = Math.round((12 + rx * ry / 140) * dens), bias = R() * 3.14;
+  c.lineCap = "butt";
+  for (let i = 0; i < n; i++) {
+    const a = R() * 6.28, d = Math.sqrt(R()), x = cx + Math.cos(a) * rx * d * .75, y = cy + Math.sin(a) * ry * d * .75;
+    const ang = bias + (R() < .5 ? 0 : 1.2) + (R() - .5) * .5, L = (rx + ry) * (.25 + R() * .3), dx = Math.cos(ang) * L / 2, dy = Math.sin(ang) * L / 2;
+    const w = Math.min(rx, ry) * (.12 + R() * .2), col = pick(cols);
+    c.strokeStyle = col; c.globalAlpha = .6 + R() * .35; c.lineWidth = w;
+    c.beginPath(); c.moveTo(x - dx, y - dy); c.lineTo(x + dx + (R() - .5) * L * .1, y + dy + (R() - .5) * L * .1); c.stroke();
+    // 刮刀拖过留下的浅色肌理
+    c.strokeStyle = "#fff"; c.globalAlpha = .12; c.lineWidth = w * .3;
+    c.beginPath(); c.moveTo(x - dx * .8, y - dy * .8 - w * .2); c.lineTo(x + dx * .7, y + dy * .7 - w * .2); c.stroke();
+  }
+  c.lineCap = "round"; c.globalAlpha = 1;
+}
+// 一点颜料：几团错开的小椭圆
+function dab(c, x, y, r, col, a = .9) {
+  c.fillStyle = col;
+  for (let i = 0; i < 3; i++) { c.globalAlpha = a * (.6 + R() * .4); c.beginPath(); c.ellipse(x + (R() - .5) * r * .5, y + (R() - .5) * r * .5, r * (.7 + R() * .4), r * (.6 + R() * .4), R() * 3, 0, 7); c.fill(); }
+}
+const arc = (cx, cy, rx, ry, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+// Pollock 式的回环线（酒神的褶领）
+function loops(c, x0, x1, y, r, col, n) {
+  c.strokeStyle = col; c.lineWidth = Math.max(1.6, r * .16); c.globalAlpha = .9; c.beginPath();
+  for (let i = 0; i <= n * 16; i++) {
+    const t = i / (n * 16), th = t * n * 6.283, px = x0 + (x1 - x0) * t + Math.cos(th) * r * .9, py = y + Math.sin(th) * r + Math.sin(t * 3.14) * r * .8;
+    i ? c.lineTo(px, py) : c.moveTo(px, py);
+  }
+  c.stroke();
+}
+// 往下淌的几道颜料
+function pollockAt(c, cx, cy, r, cols, n, scale) {
+  for (let k = 0; k < n; k++) {
+    let x = cx + (R() - .5) * r, y = cy + (R() - .5) * r * .5, a = Math.PI / 2 + (R() - .5);
+    c.strokeStyle = cols[k % cols.length];
+    for (let i = 0; i < 18; i++) {
+      a += (R() - .5) * .6;
+      const L = (6 + R() * 14) * scale, nx = x + Math.cos(a) * L, ny = y + Math.sin(a) * L;
+      c.globalAlpha = .8; c.lineWidth = (.8 + R() * 1.6) * scale; c.beginPath(); c.moveTo(x, y); c.lineTo(nx, ny); c.stroke();
+      x = nx; y = ny;
+    }
+  }
+}
+const DARK = "#1a1020";
+const FIGS = {
+  // 1 蓝发少女：风里的长发从左缘卷进画面，苍白的脸，滴着蓝色颜料
+  drift(c, x, y, s) {
+    patch(c, x - s * .08, y + s * .26, s * .2, s * .26, ["#16304a", "#1d3a5a", "#2a5a7a", "#0e2236"], 1.2);
+    patch(c, x + s * .02, y - s * .12, s * .2, s * .2, ["#1d4f86", "#2a6a9a", "#16406e"], 1);
+    for (let i = 0; i < 13; i++) {
+      const a = -1.1 + i * .17, r0 = s * .12;
+      brush(c, [[x + Math.cos(a) * r0, y - s * .12 + Math.sin(a) * r0], [x + s * (.2 + i * .01), y - s * .25 + i * s * .035], [x + s * (.38 + R() * .1), y - s * .05 + i * s * .04], [x + s * (.48 + R() * .1), y + s * .1 + i * s * .035]],
+        s * (.03 + R() * .02), s * .008, pick(["#3d8fd6", "#2fbfbf", "#7fb8ff", "#4f74e6"]), .55);
+    }
+    patch(c, x + s * .08, y - s * .14, s * .085, s * .11, ["#c8d0a0", "#e0d8a8", "#a9c48a"], 1.6);
+    brush(c, [[x + s * .04, y - s * .15], [x + s * .065, y - s * .156]], s * .014, s * .01, DARK, .9);
+    brush(c, [[x + s * .1, y - s * .152], [x + s * .125, y - s * .158]], s * .014, s * .01, DARK, .9);
+    brush(c, [[x + s * .2, y + s * .05], [x + s * .34, y + s * .08], [x + s * .44, y + s * .06]], s * .05, s * .03, "#1d4f86", .7);
+    patch(c, x + s * .46, y + s * .06, s * .035, s * .03, ["#c8d0a0", "#a9c48a"]);
+    pollockAt(c, x + s * .3, y + s * .15, s * .35, ["#2fbfbf", "#3d8fd6"], 3, .8);
+  },
+  // 2 酒神：红润的脸、橙金光晕、绿叶红花的花冠、眯眼大笑、白色回环褶领
+  bacchus(c, x, y, s) {
+    patch(c, x, y, s * .42, s * .42, ["#f0a030", "#e8c23a", "#f07a30"], .5);
+    patch(c, x, y, s * .26, s * .27, ["#dc5068", "#f07a6a", "#e8955a", "#c03a5a"], 2);
+    dab(c, x - s * .14, y + s * .06, s * .07, "#ff7f8f", .55); dab(c, x + s * .14, y + s * .06, s * .07, "#ff7f8f", .55);
+    for (let i = 0; i < 16; i++) { const a = Math.PI * (1.05 + i * .058), px = x + Math.cos(a) * s * .27, py = y - s * .03 + Math.sin(a) * s * .25; brush(c, [[px - s * .03, py + s * .02], [px + s * .03, py - s * .02]], s * .035, s * .02, pick(["#2fbf8a", "#5ec46a", "#1f8a5a"]), .5); }
+    for (let i = 0; i < 7; i++) { const a = Math.PI * (1.12 + i * .13); dab(c, x + Math.cos(a) * s * .28, y - s * .06 + Math.sin(a) * s * .26, s * .035, pick(["#e0305a", "#ff7aa8", "#f6f1e6", "#e0305a"])); }
+    for (const sx of [-1, 1]) brush(c, [[x + sx * s * .15, y - s * .04], [x + sx * s * .1, y - s * .065], [x + sx * s * .045, y - s * .045]], s * .03, s * .022, DARK, .7);
+    brush(c, [[x - s * .15, y + s * .11], [x, y + s * .17], [x + s * .15, y + s * .11]], s * .07, s * .06, "#4a0f1e", .7);
+    for (let i = 0; i < 6; i++) dab(c, x - s * .1 + i * s * .04, y + s * .11 + Math.abs(i - 2.5) * s * .012, s * .015, "#f6f1e6", .95);
+    loops(c, x - s * .3, x + s * .3, y + s * .33, s * .045, "#f6f1e6", 12);
+  },
+  // 3 月亮祭司：Kline 式黑色重笔的齐发、蓝脸、白色新月、青色珠串
+  moon(c, x, y, s) {
+    for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) {
+      const o = i * s * .035;
+      brush(c, [[x + sx * (s * .04 + o * .3), y - s * .36], [x + sx * (s * .22 + o), y - s * .16], [x + sx * (s * .25 + o), y + s * .12], [x + sx * (s * .18 + o * .5), y + s * .3]], s * .075, s * .05, "#141018", .55);
+      brush(c, [[x + sx * (s * .1 + o), y - s * .3], [x + sx * (s * .2 + o), y]], s * .01, s * .005, pick(["#3d5fd6", "#4f74e6"]), .5);
+    }
+    brush(c, [[x - s * .22, y - s * .23], [x, y - s * .27], [x + s * .22, y - s * .23]], s * .1, s * .09, "#141018", .5);
+    patch(c, x, y + s * .04, s * .16, s * .2, ["#5a7cf0", "#3d5fd6", "#7b9bff", "#8a63e0"], 2);
+    brush(c, arc(x, y - s * .46, s * .09, s * .06, .2, Math.PI - .2, 8), s * .04, s * .02, "#f3eee4", .5);
+    for (const sx of [-1, 1]) { dab(c, x + sx * s * .065, y, s * .026, "#eef0ff"); dab(c, x + sx * s * .065, y, s * .012, "#141018"); }
+    dab(c, x, y + s * .13, s * .03, "#f0582e");
+    for (let i = 0; i < 11; i++) dab(c, x - s * .2 + i * s * .04, y + s * .33 + Math.sin(i) * s * .01, s * .014, "#2fbfbf", .9);
+  },
+  // 4 角盔恶魔：红橙大弧笔的犄角、灰色盔箍、红脸、Kline 式黑梁眼罩、卷曲的黑胡子
+  horned(c, x, y, s) {
+    for (const sx of [-1, 1]) brush(c, [[x + sx * s * .2, y - s * .18], [x + sx * s * .34, y - s * .3], [x + sx * s * .38, y - s * .48], [x + sx * s * .3, y - s * .58]], s * .09, s * .02, pick(["#d8402a", "#f06a3a"]), .6);
+    patch(c, x, y - s * .2, s * .26, s * .07, ["#a8a2b4", "#d0cad8", "#7a7486"], 1.4);
+    patch(c, x, y + s * .06, s * .24, s * .27, ["#c63c2a", "#e05a3a", "#a02a20", "#f07a50"], 2);
+    brush(c, [[x - s * .32, y - s * .02], [x, y - s * .05], [x + s * .32, y - s * .01]], s * .09, s * .08, "#121010", .6);
+    for (const sx of [-1, 1]) dab(c, x + sx * s * .09, y - s * .03, s * .022, "#efe6d4");
+    for (const sx of [-1, 1]) brush(c, [[x, y + s * .12], [x + sx * s * .12, y + s * .14], [x + sx * s * .2, y + s * .09], [x + sx * s * .18, y + s * .03]], s * .04, s * .015, "#121010", .5);
+    for (let i = 0; i < 5; i++) dab(c, x - s * .07 + i * s * .035, y + s * .2, s * .016, "#f6f1e6");
+  },
+  // 5 小丑：金色扫笔的双角帽、菱格戏服的交错斜笔，伸手把一抹酒红的杯子举向画面中央
+  jester(c, x, y, s) {
+    patch(c, x + s * .05, y + s * .3, s * .22, s * .26, ["#c0402a", "#d0503a", "#e0305a"], 1.2);
+    for (let i = 0; i < 7; i++) {
+      const u = x - s * .22 + i * s * .09;
+      brush(c, [[u, y + s * .02], [u + s * .25, y + s * .55]], s * .018, s * .012, pick(["#e8c23a", "#2a1838"]), .5);
+      brush(c, [[u + s * .25, y + s * .02], [u, y + s * .55]], s * .018, s * .012, pick(["#e8c23a", "#2a1838"]), .5);
+    }
+    brush(c, [[x - s * .15, y + s * .1], [x - s * .33, y + s * .16], [x - s * .48, y + s * .15]], s * .06, s * .04, "#e8c23a", .6);
+    dab(c, x - s * .52, y + s * .09, s * .05, "#5a0f2a"); brush(c, [[x - s * .58, y + s * .06], [x - s * .46, y + s * .06]], s * .012, s * .01, "#e8c23a", .8);
+    patch(c, x - s * .02, y - s * .16, s * .11, s * .13, ["#e8955a", "#f0a878", "#d07848", "#c06848"], 1.6);
+    brush(c, [[x - s * .5, y - s * .26], [x - s * .15, y - s * .48], [x + s * .2, y - s * .46], [x + s * .45, y - s * .28]], s * .13, s * .07, "#e8c23a", .55);
+    dab(c, x - s * .02, y - s * .4, s * .035, "#f0582e");
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; brush(c, [[x - s * .02 + Math.cos(a) * s * .05, y - s * .4 + Math.sin(a) * s * .05], [x - s * .02 + Math.cos(a) * s * .08, y - s * .4 + Math.sin(a) * s * .08]], s * .01, s * .006, "#f0582e", .9); }
+    for (const sx of [-1, 1]) brush(c, [[x + sx * s * .07 - s * .04, y - s * .17], [x + sx * s * .07 + s * .03, y - s * .19]], s * .016, s * .01, DARK, .9);
+    brush(c, [[x - s * .07, y - s * .05], [x + s * .02, y - s * .04], [x + s * .08, y - s * .08]], s * .016, s * .01, "#6a2a20", .8);
+  },
+};
+// 布局：2/3/4 在画面中间上下错落；1/5 更大，贴着左右边缘，一部分在屏幕外
+// col 是角色的“颜料”：你的笔经过它时会蘸上这个颜色
+function layoutFigs() {
+  const big = H * .95, side = W >= 760;
+  return [
+    side && { id: "drift", x: big * .1, y: H * .52, s: big, rx: big * .3, ry: big * .38, col: "#2fbfbf" },
+    { id: "bacchus", x: W * .27, y: H * .64, s: H * .34, col: "#c8243e" },
+    { id: "moon", x: W * .49, y: H * .72, s: H * .3, col: "#e8c23a" },
+    { id: "horned", x: W * .6, y: H * .4, s: H * .32, col: "#f0582e" },
+    side && { id: "jester", x: W - big * .12, y: H * .52, s: big, rx: big * .32, ry: big * .4, col: "#e8a640" },
+  ].filter(Boolean).map((f) => ({ rx: f.s * .32, ry: f.s * .36, ...f }));
+}
+
 // Pollock：随机游走的颜料细线，粗细交替，带溅点
 function pollock(c, w, h, cols, n, scale = 1) {
   for (let k = 0; k < n; k++) {
@@ -485,7 +614,11 @@ function build() {
   const mc = m.getContext("2d", { willReadFrequently: true }); mc.drawImage(kl, 0, 0, m.width, m.height);
   inkMask = mc.getImageData(0, 0, m.width, m.height).data;
   c.drawImage(kl, 0, 0, W, H);
-  seed = 91; pollock(c, W, H, P.drips, Math.round(W / 50));
+  seed = 91; pollock(c, W, H, P.drips, Math.round(W / 70));
+  // 角色直接画进画里，再让一层稀疏的滴画盖过去，把他们和画面缝在一起
+  figs = layoutFigs();
+  figs.forEach((f, i) => { seed = 300 + i * 37; FIGS[f.id](c, f.x, f.y, f.s); });
+  seed = 97; pollock(c, W, H, P.drips, Math.round(W / 160));
   // 上下两边是油画棒毛边，和页面其余部分的语言一致
   seed = 3; applyMask(c, edgeMask(W, H, 22, 16, 34), W, H);
   tctx = prep(trailCv, W, H, dpr); bctx = prep(bleedCv, W, H, dpr); gctx = prep(glowCv, W, H, 1 / GLOW); bleeds = [];
@@ -645,7 +778,17 @@ addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setT
 function drip(a, b, now) {
   const P = abex(), d = Math.hypot(b.x - a.x, b.y - a.y);
   if (d < 1) return;
-  const sp = d / Math.max(16, now - a.t), col = P.trail[gesture % P.trail.length], g = fx.on ? fx.gain : 0;
+  const fig = figs.find((f) => ((b.x - f.x) / f.rx) ** 2 + ((b.y - f.y) / f.ry) ** 2 < 1) || null;
+  if (fig && fig !== lastFig) {
+    // 你的笔碰到一个角色：它的颜色在那里晕开一圈，你的笔也蘸上了它的颜色
+    pickup = fig.col;
+    for (let i = 0; i < 7 && bleeds.length < 90; i++) {
+      const ang = Math.random() * 6.28, r = Math.random() * fig.rx * .6;
+      bleeds.push({ x: b.x + Math.cos(ang) * r, y: b.y + Math.sin(ang) * r * .7, r: 1, max: (12 + Math.random() * 24) * (1 + fx.verb), col: fig.col });
+    }
+  }
+  lastFig = fig;
+  const sp = d / Math.max(16, now - a.t), col = pickup || P.trail[gesture % P.trail.length], g = fx.on ? fx.gain : 0;
   tctx.globalAlpha = 1; tctx.strokeStyle = tctx.fillStyle = col; tctx.lineWidth = Math.max(1.4, 4.2 - sp * 1.4) * (1 + g * .6);
   tctx.beginPath(); tctx.moveTo(a.x, a.y);
   if (g > .05) {
@@ -708,7 +851,7 @@ hero.addEventListener("pointermove", (e) => {
   if (!rafOn) { rafOn = true; requestAnimationFrame(loop); }
 });
 // 每次重新进入画面，换一种颜料
-hero.addEventListener("pointerleave", () => { lastP = null; gesture++; hero.classList.remove("here"); });
+hero.addEventListener("pointerleave", () => { lastP = null; gesture++; pickup = lastFig = null; hero.classList.remove("here"); });
 build();
 </script>
 
