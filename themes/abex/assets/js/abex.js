@@ -158,6 +158,9 @@ function decorate() {
     waves: () => `<circle cx="3" cy="15" r="1.8" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 9.5 Q8.5 9.2 8.5 15.5"/><path d="M2.5 4.5 Q13.5 4 13.5 15.5"/></g>`,
   };
   document.querySelectorAll("[data-icon]").forEach((el) => { el.innerHTML = ICON[el.dataset.icon](); });
+  const sl = document.querySelector(".setlist-btn svg");
+  if (sl) sl.innerHTML = `<g class="lines" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">${[5, 12, 19].map((y, i) => `<path d="${wobble([[2 + R() * 2, y + (R() - .5) * 1.5], [15, y + (R() - .5) * 2], [28 - i * 5 - R() * 2, y + (R() - .5) * 1.5]])}"/>`).join("")}</g>
+    <g class="x" fill="none" stroke="var(--ember)" stroke-width="2.8" stroke-linecap="round"><path d="${wobble([[6, 3], [15, 12.5], [24, 21]])}"/><path d="${wobble([[24, 3], [14.5, 12], [6, 21]])}"/></g>`;
   // 唱片中心贴标
   const bio = document.querySelector(".bio svg");
   if (bio) bio.innerHTML = `
@@ -179,7 +182,9 @@ function paintTile() {
   seed = 55;
   for (let i = 0; i < 46; i++) scribble(c, R() * size, R() * size, 20 + R() * 60, 1.1 + (R() - .5) * .8, 3 + R() * 6, t.tile, between(t.tileA));
   for (let i = 0; i < 24; i++) scribble(c, R() * size, R() * size, 6 + R() * 14, -.8 + (R() - .5), 2 + R() * 3, pick(t.pal), isDark() ? .14 : .1);
-  document.body.style.backgroundImage = `url(${tile.toDataURL()})`;
+  const url = `url(${tile.toDataURL()})`;
+  document.body.style.backgroundImage = url;
+  root.style.setProperty("--tile", url);
 }
 
 // ---- 首屏：一幅抽象表现主义大画。Rothko 色域 + Kline 黑色巨笔 + Pollock 滴画网络，只在加载/切主题/改尺寸时画一次 ----
@@ -267,6 +272,13 @@ function brush(c, pts, w0, w1, col, fly) {
   pass(N * .6 | 0, .22, .7);
 }
 // 纯抽象的黑色巨笔：像 Kline 的《Painting No. 7》，不对称的脚手架式粗梁，冲出画框，不构成任何字形
+// 竖屏版：竖梁落在唱片贴标和恶魔之间，横梁从恶魔和酒神之间穿过，底部一笔斜出画外
+const KLINE_P = [
+  [[[.36, -.04], [.39, .12], [.34, .3]], .055, .035, .6],
+  [[[.28, .43], [.6, .4], [.98, .45]], .035, .028, .55],
+  [[[.38, .93], [.66, .9], [1.04, .95]], .05, .035, .45],
+  [[[.06, .76], [.18, .74], [.28, .78]], .012, .01, .5],
+];
 const KLINE = [
   [[[.39, -.05], [.41, .22], [.38, .5]], .11, .07, .6],
   [[[.12, .2], [.3, .17], [.47, .21]], .07, .05, .55],
@@ -395,7 +407,20 @@ const FIGS = {
 };
 // 布局：2/3/4 在画面中间上下错落；1/5 更大，贴着左右边缘，一部分在屏幕外
 // col 是角色的“颜料”：你的笔经过它时会蘸上这个颜色
+// 竖屏（手机 / 平板竖放）：两位大个子从左右边缘探进来，中间三位上下错开
+function layoutFigsPortrait() {
+  const u = Math.min(W, H * .62);
+  return [
+    { id: "drift", x: W * .04, y: H * .36, s: u * .78, col: "#2fbfbf" },
+    { id: "horned", x: W * .6, y: H * .22, s: u * .5, col: "#f0582e" },
+    { id: "bacchus", x: W * .34, y: H * .6, s: u * .52, col: "#c8243e" },
+    { id: "moon", x: W * .7, y: H * .8, s: u * .44, col: "#e8c23a" },
+    { id: "jester", x: W * .94, y: H * .52, s: u * .78, col: "#e8a640" },
+  ].map((f) => ({ rx: f.s * .32, ry: f.s * .36, ...f }));
+}
+const portrait = () => H > W * .95;
 function layoutFigs() {
+  if (portrait()) return layoutFigsPortrait();
   const big = H * .95, side = W >= 760;
   return [
     side && { id: "drift", x: big * .1, y: H * .52, s: big, rx: big * .3, ry: big * .38, col: "#2fbfbf" },
@@ -430,7 +455,7 @@ function build() {
   seed = 21; paintBands(c, W, H, P, 10);
   // Kline 先画在单独一层，顺便算出墨迹遮罩，用来判断你的线有没有穿过黑色巨笔
   const kl = document.createElement("canvas"), kc = prep(kl, W, H, dpr);
-  seed = 63; paintKline(kc, W, H, P.kline, KLINE);
+  seed = 63; paintKline(kc, W, H, P.kline, portrait() ? KLINE_P : KLINE);
   maskW = Math.ceil(W / 8);
   const m = document.createElement("canvas"); m.width = maskW; m.height = Math.ceil(H / 8);
   const mc = m.getContext("2d", { willReadFrequently: true }); mc.drawImage(kl, 0, 0, m.width, m.height);
@@ -561,6 +586,20 @@ function applyFx() {
 }
 
 decorate();
+// ---- 窄屏：导航收进一张手写 setlist ----
+const topNav = document.querySelector(".top"), setBtn = document.querySelector(".setlist-btn");
+function setMenu(open) {
+  topNav.classList.toggle("open", open);
+  root.classList.toggle("menu-open", open);
+  setBtn.setAttribute("aria-expanded", open);
+  setBtn.setAttribute("aria-label", open ? "关闭导航" : "打开导航");
+}
+setBtn.addEventListener("click", () => setMenu(!topNav.classList.contains("open")));
+addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+matchMedia("(min-width: 981px)").addEventListener("change", () => setMenu(false));
+// 窄屏上目录默认收起
+const toc = document.querySelector("details.toc");
+if (toc && innerWidth <= 1100) toc.open = false;
 stomp.addEventListener("click", () => { fx.on = !fx.on; applyFx(); if (fx.on) jolt(); });
 for (const k of knobs) {
   const key = k.dataset.fx, set = (v) => { fx[key] = Math.min(1, Math.max(0, v)); applyFx(); nudge(key); };
@@ -677,8 +716,17 @@ document.getElementById("theme").addEventListener("click", () => {
   localStorage.setItem("theme", root.dataset.theme);
   paintTile(); paintSwatches(); paintVinyls(); paintBand(); buildMelt(); build();
 });
-let resizeTimer;
-addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { build(); buildMelt(); paintBand(); paintVinyls(); }, 200); });
+let resizeTimer, lastSize = "";
+const sizeKey = () => [hero, meltCv, bandCv, document.querySelector(".record")].map((el) => el ? el.clientWidth + "x" + el.clientHeight : "").join("|");
+lastSize = sizeKey();
+addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const k = sizeKey();
+    if (k === lastSize) return;
+    lastSize = k; build(); buildMelt(); paintBand(); paintVinyls();
+  }, 200);
+});
 
 // ---- 角色之间的小动作：都很慢、幅度很小，像画里的人喝多了 ----
 // move：自己的动作；to：被牵动的搭档；reply：搭档的回应；spill：两人之间溅开一团酒
@@ -863,6 +911,11 @@ hero?.addEventListener("pointermove", (e) => {
   if (!rafOn) { rafOn = true; requestAnimationFrame(loop); }
 });
 // 每次重新进入画面，换一种颜料
+hero?.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse") return;
+  const r = hero.getBoundingClientRect(), f = figAt({ x: e.clientX - r.left, y: e.clientY - r.top });
+  if (f) act(f);
+});
 hero?.addEventListener("pointerleave", () => { lastP = hoverFig = null; gesture++; pickup = lastFig = null; hero.classList.remove("here"); });
 build();
 

@@ -16,7 +16,7 @@
     {{- end }}
   </header>
   {{- if gt (len (findRE "<h[23]" .Content)) 2 }}
-  <aside class="toc" aria-label="目录"><b>contents</b>{{ .TableOfContents }}</aside>
+  <details class="toc" open aria-label="目录"><summary><b>contents</b></summary>{{ .TableOfContents }}</details>
   {{- end }}
   <div class="prose">{{ .Content }}</div>
   <footer class="post-end">
