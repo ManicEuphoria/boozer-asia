@@ -94,6 +94,7 @@
   /* 首屏：一幅铺满视口宽度的抽象表现主义大画，上下是油画棒毛边 */
   .hero { position: relative; width: 100vw; left: 50%; margin-left: -50vw; height: 80vh; min-height: 560px; margin-top: 10px; }
   .hero > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .hero > canvas.fig { inset: auto; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* 你所在的地方，色域微微亮起 */
   .presence { position: absolute; left: 0; top: 0; width: 46vmax; height: 46vmax; margin: -23vmax 0 0 -23vmax; border-radius: 50%; pointer-events: none; opacity: 0;
@@ -105,10 +106,10 @@
   /* 贴在画上的纸片 */
   .scrap { position: absolute; background: var(--scrap); color: var(--scrap-ink); }
   /* 唱片中心贴标 */
-  .bio { left: max(34px, calc(50vw - 506px)); bottom: 34px; width: 178px; height: 178px; background: none; transform: rotate(-9deg); }
+  .bio { left: 24px; top: 6px; z-index: 1; width: 128px; height: 128px; background: none; transform: rotate(-9deg); }
   .bio svg { width: 100%; height: 100%; overflow: visible; }
-  .bio .ring { font-family: "Special Elite", monospace; font-size: 10.5px; letter-spacing: .14em; fill: var(--scrap-ink); }
-  .bio .say { font-family: "Rock Salt", cursive; font-size: 10.5px; fill: var(--scrap-ink); text-anchor: middle; }
+  .bio .ring { font-family: "Special Elite", monospace; font-size: 11.5px; letter-spacing: .14em; fill: var(--scrap-ink); }
+  .bio .say { font-family: "Rock Salt", cursive; font-size: 11px; fill: var(--scrap-ink); text-anchor: middle; }
   .bio .vol { font-family: "Special Elite", monospace; font-size: 10px; letter-spacing: .14em; fill: var(--crimson); text-anchor: middle; }
 
   /* 手绘踩钉：FUZZ ON / OFF */
@@ -161,7 +162,7 @@
     nav ul { display: none; }
     .hero { height: 72vh; }
     .console { padding-left: 0; border: 0; }
-    .bio { width: 140px; height: 140px; bottom: 20px; }
+    .bio { width: 96px; height: 96px; left: 12px; }
     .track { grid-template-columns: 56px 1fr; } .track canvas { display: none; } .track .no { font-size: 44px; }
   }
   @media (prefers-reduced-motion: reduce) { .stomp, .stomp .led-glow { animation: none !important; } }
@@ -392,11 +393,11 @@ function decorate() {
     <path d="${wobblyCircle(90, 90, 82, 1.4, 30, .9)}" fill="none" stroke="#3a3340" stroke-width=".8"/>
     <path d="${wobblyCircle(90, 90, 76, 1.4, 30)}" fill="var(--scrap)" stroke="var(--scrap-ink)" stroke-width="1.6"/>
     <path d="${wobblyCircle(90, 90, 58, 1.2, 26, .85)}" fill="none" stroke="var(--crimson)" stroke-width="1.2" opacity=".7"/>
-    <text class="ring"><textPath href="#ring">BOOZER RECORDS · SIDE A · 33⅓ RPM · STEREO · VOL.00 ·</textPath></text>
+    <text class="ring"><textPath href="#ring">BOOZER RECORDS · SIDE A · 33⅓ RPM · VOL.00 ·</textPath></text>
     <text class="vol" x="90" y="58">— ba-001 —</text>
-    <text class="say" x="90" y="80">code by day,</text>
+    <text class="say" x="90" y="78">code by day,</text>
     <circle cx="90" cy="96" r="3.4" fill="#141016"/>
-    <text class="say" x="90" y="124">booze by night.</text>`;
+    <text class="say" x="90" y="118">booze by night.</text>`;
 }
 
 // ---- 页面底纹：很淡的油画棒笔触，按主题生成一次 ----
@@ -413,7 +414,7 @@ const hero = document.querySelector(".hero");
 const paintCv = document.getElementById("paint"), bleedCv = document.getElementById("bleed"), trailCv = document.getElementById("trail"), glowCv = document.getElementById("glow");
 const presence = hero.querySelector(".presence");
 let W, H, tctx, bctx, gctx, inkMask, maskW, gesture = 0, lastP = null, bleeds = [], lastMove = 0, rafOn = false, lastTick = 0;
-let figs = [], lastFig = null, pickup = null;
+let figs = [], lastFig = null, pickup = null, hoverFig = null;
 
 // 白天：赭橙、镉红、深蓝；黑夜：深栗、紫黑、午夜蓝。Kline 的笔触白天是墨黑，夜里反成骨白
 function abex() {
@@ -662,12 +663,21 @@ function build() {
   inkMask = mc.getImageData(0, 0, m.width, m.height).data;
   c.drawImage(kl, 0, 0, W, H);
   seed = 91; pollock(c, W, H, P.drips, Math.round(W / 70));
-  // 角色直接画进画里，再让一层稀疏的滴画盖过去，把他们和画面缝在一起
-  figs = layoutFigs();
-  figs.forEach((f, i) => { seed = 300 + i * 37; FIGS[f.id](c, f.x, f.y, f.s); });
   seed = 97; pollock(c, W, H, P.drips, Math.round(W / 160));
   // 上下两边是油画棒毛边，和页面其余部分的语言一致
-  seed = 3; applyMask(c, edgeMask(W, H, 22, 16, 34), W, H);
+  seed = 3; const edge = edgeMask(W, H, 22, 16, 34); applyMask(c, edge, W, H);
+  // 角色用同一种笔法画在各自的小画布上：静止时和大画浑然一体，需要时才能动
+  hero.querySelectorAll(".fig").forEach((el) => el.remove());
+  figs = layoutFigs();
+  figs.forEach((f, i) => {
+    const x0 = Math.max(0, f.x - f.s * .62), y0 = Math.max(0, f.y - f.s * .62), w = Math.min(W, f.x + f.s * .62) - x0, h = Math.min(H, f.y + f.s * .62) - y0;
+    const el = f.el = document.createElement("canvas"), fc = prep(el, w, h, dpr);
+    el.className = "fig";
+    Object.assign(el.style, { left: x0 + "px", top: y0 + "px", width: w + "px", height: h + "px", transformOrigin: `${f.x - x0}px ${f.y + f.s * .35 - y0}px` });
+    fc.translate(-x0, -y0); seed = 300 + i * 37; FIGS[f.id](fc, f.x, f.y, f.s);
+    applyMask(fc, edge, W, H);
+    hero.insertBefore(el, bleedCv);
+  });
   tctx = prep(trailCv, W, H, dpr); bctx = prep(bleedCv, W, H, dpr); gctx = prep(glowCv, W, H, 1 / GLOW); bleeds = [];
 }
 const inkAt = (x, y) => inkMask && inkMask[((y / 8 | 0) * maskW + (x / 8 | 0)) * 4 + 3] > 90;
@@ -821,11 +831,66 @@ document.getElementById("theme").addEventListener("click", () => {
 let resizeTimer;
 addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { build(); buildMelt(); }, 200); });
 
+// ---- 角色之间的小动作：都很慢、幅度很小，像画里的人喝多了 ----
+// move：自己的动作；to：被牵动的搭档；reply：搭档的回应；spill：两人之间溅开一团酒
+const ACT = {
+  drift: { move: "sway", to: "bacchus", reply: "bob" },
+  bacchus: { move: "lean", to: "moon", reply: "lean", spill: true },
+  moon: { move: "lean", to: "bacchus", reply: "lean", spill: true },
+  horned: { move: "shake", to: "jester", reply: "lean" },
+  jester: { move: "lean", to: "horned", reply: "shake", spill: true },
+};
+const figAt = (p) => figs.find((f) => ((p.x - f.x) / f.rx) ** 2 + ((p.y - f.y) / f.ry) ** 2 < 1) || null;
+function moves(kind, dir, k) {
+  const T = (x, y, r) => ({ transform: `translate(${x}px, ${y}px) rotate(${r * k}deg)` }), O = T(0, 0, 0);
+  return {
+    sway: [O, T(-4, 2, -2.5), T(3, 0, 1.8), T(-1, 1, -.8), O],
+    lean: [O, T(dir * 10, -3, dir * 4), T(dir * 12, -4, dir * 5), O],
+    bob: [O, T(0, -7, 1.5), O, T(0, -5, -1.5), O, T(0, -3, 1), O],
+    shake: [O, T(0, -3, -4), T(0, -2, 4), T(0, -3, -3.5), T(0, -1, 3), O],
+  }[kind];
+}
+let lastAct = 0;
+function perform(f, kind, toward, ms) {
+  if (f.busy) return;
+  f.busy = true;
+  const dir = toward ? Math.sign(toward.x - f.x) : 0;
+  f.el.animate(moves(kind, dir, Math.min(1, 250 / f.s)), { duration: ms, easing: "ease-in-out" }).finished.then(() => { f.busy = false; });
+}
+function act(f) {
+  const a = ACT[f.id], b = figs.find((g) => g.id === a.to);
+  if (f.busy || reduce) return;
+  lastAct = performance.now();
+  perform(f, a.move, b, 3000);
+  if (!b) return;
+  setTimeout(() => perform(b, a.reply, f, 2800), 500);
+  if (a.spill) setTimeout(() => spill(f, b), 1500);
+}
+// 碰杯 / 倒酒的地方溅开一团酒红，和你画的痕迹一样慢慢被色域吸收
+function spill(a, b) {
+  if (!bctx) return;
+  const t = a.rx / (a.rx + b.rx), x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t - a.s * .05, col = isDark() ? "#c8243e" : "#7a1028";
+  for (let i = 0; i < 9 && bleeds.length < 90; i++) bleeds.push({ x: x + (Math.random() - .5) * 40, y: y + (Math.random() - .5) * 26, r: 1, max: (14 + Math.random() * 26) * (1 + fx.verb), col });
+  tctx.fillStyle = col;
+  for (let i = 0; i < 22; i++) {
+    const ang = Math.random() * 6.28, r = 6 + Math.random() * 46;
+    tctx.globalAlpha = .6 + Math.random() * .4; tctx.beginPath(); tctx.arc(x + Math.cos(ang) * r, y + Math.sin(ang) * r * .7, .6 + Math.random() * 2.4, 0, 7); tctx.fill();
+  }
+  lastMove = performance.now();
+  if (!rafOn) { rafOn = true; requestAnimationFrame(loop); }
+}
+// 没人碰的时候，画里的人偶尔自己动一动；画不在视野里或页面隐藏时不动
+let heroSeen = true;
+new IntersectionObserver(([e]) => { heroSeen = e.isIntersecting; }).observe(hero);
+setInterval(() => {
+  if (heroSeen && !document.hidden && performance.now() - lastAct > 9000 && figs.length) act(figs[Math.random() * figs.length | 0]);
+}, 4000);
+
 // ---- 你在画上作画：鼠标滴出 Pollock 式的线；FUZZ 让线失真，VERB 决定痕迹停留多久、晕得多开 ----
 function drip(a, b, now) {
   const P = abex(), d = Math.hypot(b.x - a.x, b.y - a.y);
   if (d < 1) return;
-  const fig = figs.find((f) => ((b.x - f.x) / f.rx) ** 2 + ((b.y - f.y) / f.ry) ** 2 < 1) || null;
+  const fig = figAt(b);
   if (fig && fig !== lastFig) {
     // 你的笔碰到一个角色：它的颜色在那里晕开一圈，你的笔也蘸上了它的颜色
     pickup = fig.col;
@@ -892,13 +957,16 @@ hero.addEventListener("pointermove", (e) => {
   const r = hero.getBoundingClientRect(), now = performance.now(), p = { x: e.clientX - r.left, y: e.clientY - r.top, t: now };
   // 你在哪里，那一片色域就微微亮起
   presence.style.transform = `translate(${p.x}px, ${p.y}px)`; hero.classList.add("here");
+  const f = figAt(p);
+  if (f && f !== hoverFig) act(f);
+  hoverFig = f;
   if (reduce || !tctx || e.target.closest(".scrap")) { lastP = null; return; }
   if (lastP) drip(lastP, p, now);
   lastP = p; lastMove = now;
   if (!rafOn) { rafOn = true; requestAnimationFrame(loop); }
 });
 // 每次重新进入画面，换一种颜料
-hero.addEventListener("pointerleave", () => { lastP = null; gesture++; pickup = lastFig = null; hero.classList.remove("here"); });
+hero.addEventListener("pointerleave", () => { lastP = hoverFig = null; gesture++; pickup = lastFig = null; hero.classList.remove("here"); });
 build();
 </script>
 
