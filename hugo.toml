@@ -1,7 +1,7 @@
 baseURL = 'https://boozer.asia/'
 languageCode = 'zh-CN'
 hasCJKLanguage = true
-title = '亚洲豪饮者'
+title = 'Boozer Asia'
 theme = 'abex'
 
 [params]

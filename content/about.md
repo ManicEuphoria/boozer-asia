@@ -3,4 +3,4 @@ title = 'About'
 layout = 'about'
 +++
 
-A man who loves to drink and write code.
+白天写代码，夜里录噪音。
