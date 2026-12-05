@@ -661,8 +661,8 @@ document.querySelectorAll(".prose .onair .go, .prose .single[data-embed] .spin")
   if (box.classList.contains("single")) f.height = 86;
   box.replaceChildren(f);
 }));
-// 拍立得相纸：边是用旧了的毛边、四角磨得不一样，按图片生成，每张不同；图片再随手歪一点、贴段胶带
-document.querySelectorAll(".prose figure").forEach((f) => {
+// 拍立得相纸（正文配图、digs 封面）：边是用旧了的毛边、四角磨得不一样，按图片生成，每张不同；图片再随手歪一点、贴段胶带
+document.querySelectorAll(".prose figure, figure.polaroid").forEach((f) => {
   seed = hashSeed(f.querySelector("[src], canvas")?.getAttribute("src") || f.textContent);
   const paper = document.createElement("span");
   paper.className = "paper"; paper.append(...f.childNodes); f.append(paper);

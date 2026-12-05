@@ -258,61 +258,76 @@ footer .prism { width: 38px; height: 22px; }
 .lost .say { margin: 16px 0 26px; font-family: "Noto Serif SC", serif; font-size: 18px; line-height: 1.9; color: var(--muted); }
 .lost .sticker { display: inline-block; }
 
-/* ---- digs：挖到的唱片。单张页是一张唱片的内页，.dig-card 同时是飞书推送的截图范围 ---- */
-.dig { max-width: 980px; margin: 64px auto 110px; }
+/* ---- digs：挖到的唱片。单张页是一张唱片的内页，.dig-card 同时是飞书推送的截图范围
+   文字跟正文一样：英文走打字机体，中文落到宋体 ---- */
+.dig { --type: "Special Elite", "Noto Serif SC", "Songti SC", serif; max-width: 980px; margin: 64px auto 110px; }
 .dig-card { padding-bottom: 6px; }
 .dig-head { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 64px; align-items: center; }
-.dig-sleeve { position: relative; width: 76%; aspect-ratio: 1; }
-.dig-sleeve .vinyl { position: absolute; left: 40%; top: 3%; width: 94%; height: 94%; animation: spin 3.6s linear infinite paused; }
+/* 封面是一张拍立得，黑胶从相纸后面露出半张 */
+.dig-sleeve { position: relative; width: 78%; }
+.dig-sleeve .vinyl { position: absolute; left: 38%; top: 3%; width: 88%; height: auto; aspect-ratio: 1; animation: spin 3.6s linear infinite paused; }
 .dig-sleeve:hover .vinyl { animation-play-state: running; }
-.dig-cover { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; box-shadow: 0 18px 40px rgba(0, 0, 0, .35); }
+.polaroid { margin: 0; }
+/* 相纸底边留宽，像真的拍立得；写具体一点，压过后面正文配图的通用相纸规则 */
+:is(.dig-sleeve, .dig-wall) .polaroid { width: 100%; }
+:is(.dig-sleeve, .dig-wall) .polaroid > .paper { padding: 6% 6% 22%; }
+.polaroid :is(img, canvas) { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.dig-sleeve .polaroid { position: relative; z-index: 1; }
 .dig-title { font-family: "Londrina Solid", "Noto Sans SC", sans-serif; font-weight: 900; font-size: clamp(40px, 5.4vw, 70px); line-height: 1.02; text-shadow: 6px 4px 12px var(--ghost); overflow-wrap: anywhere; }
-.dig-by { margin-top: 14px; font-family: "Noto Serif SC", "Songti SC", serif; font-size: 18px; line-height: 1.6; }
+.dig-by { margin-top: 14px; font-family: var(--type); font-size: 18px; line-height: 1.6; }
 .dig-by span { color: var(--muted); }
-.dig-scores { display: flex; flex-wrap: wrap; gap: 14px 30px; margin-top: 24px; padding-top: 18px; border-top: 2px solid var(--ink); }
-.dig-scores dt { font-family: "Special Elite", monospace; font-size: 12px; letter-spacing: .14em; color: var(--muted); }
+.dig-notes .line { margin-top: 22px; }
+.dig-scores { display: flex; flex-wrap: wrap; gap: 14px 30px; margin-top: 14px; }
+/* 来源名里有中文也有英文，行高钉死，几列分数才落在同一条线上 */
+.dig-scores dt { height: 18px; font-family: "Special Elite", "Noto Sans SC", monospace; font-size: 12px; line-height: 18px; letter-spacing: .14em; white-space: nowrap; color: var(--muted); }
 .dig-scores dd { margin-top: 4px; font-family: "Space Mono", monospace; font-size: 14px; color: var(--muted); }
 .dig-scores dd b { font-size: 30px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
 .dig-scores a { color: inherit; text-decoration: none; }
 .dig-scores a:hover b { color: var(--ember); }
 .dig-grade dd { font-family: "Special Elite", "Noto Sans SC", monospace; letter-spacing: .1em; }
 .dig-grade dd b { font-family: "Space Mono", monospace; color: var(--ember); }
-.dig-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 28px; }
-.sticker.dig-play { padding: 9px 22px 10px; background: var(--ember); color: #160f0b; font-size: 17px; }
+.dig-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 30px; }
+/* 「放这张」是一张撕下来的橙色贴纸，字压上去的黑 */
+.sticker.dig-play { padding: 12px 30px 13px; background: var(--ember); color: #160f0b; font-family: "Special Elite", "Noto Sans SC", monospace; font-size: 18px; font-weight: 700; letter-spacing: .16em;
+  background-image: radial-gradient(ellipse at 80% 20%, rgba(255, 220, 160, .35), transparent 50%), radial-gradient(ellipse at 10% 90%, rgba(80, 20, 0, .25), transparent 45%); }
 .sticker.dig-play:hover { color: #160f0b; }
-.dig-hint { font-family: "Rock Salt", cursive; font-size: 11px; color: var(--muted); }
+.dig-hint { font-family: var(--type); font-size: 12px; letter-spacing: .04em; color: var(--muted); }
+.dig-hint.loud { color: var(--ember); }
 .dig-liner { max-width: 760px; margin-top: 50px; }
-.dig-why { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 18px; line-height: 2; }
-.dig-row { display: flex; gap: 18px; margin-top: 16px; font-family: "Noto Serif SC", "Songti SC", serif; font-size: 16px; line-height: 1.85; }
+.dig-why { font-family: var(--type); font-size: 18px; line-height: 2; text-align: justify; }
+.dig-row { display: flex; gap: 18px; margin-top: 16px; font-family: var(--type); font-size: 16px; line-height: 1.85; }
 .dig-row .k { flex: none; width: 6.4em; font-family: "Special Elite", "Noto Sans SC", sans-serif; font-size: 13px; line-height: 2.3; letter-spacing: .14em; color: var(--ember); }
 .dig-row.dim { color: var(--muted); }
-.dig-echo { max-width: 600px; margin: 50px 0 0 auto; padding: 18px 24px 20px; background: var(--scrap); color: var(--scrap-ink); font-family: "Noto Serif SC", "Songti SC", serif; font-size: 16px; line-height: 1.85; transform: rotate(-1.2deg); }
-.dig-echo small { display: block; margin-bottom: 4px; font-family: "Rock Salt", cursive; font-size: 12px; color: var(--crimson); }
-.dig-about { max-width: 760px; }
-.dig-about dd { font-family: "Noto Sans SC", "PingFang SC", sans-serif; font-size: 14px; line-height: 1.85; letter-spacing: 0; color: var(--muted); }
+.dig-echo { max-width: 600px; margin: 50px 0 0 auto; padding: 18px 24px 20px; background: var(--scrap); color: var(--scrap-ink); font-family: var(--type); font-size: 16px; line-height: 1.85; transform: rotate(-1.2deg); }
+.dig-echo small { display: block; margin-bottom: 4px; font-family: "Rock Salt", "Noto Sans SC", cursive; font-size: 12px; color: var(--crimson); }
+/* 专辑、艺人简介：夹在唱片里的一张内页纸，两栏，两端对齐 */
+.dig > .line { margin-top: 60px; }
+.dig-about { display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; margin-top: 22px; padding: 26px 32px 30px; background: var(--scrap); color: var(--scrap-ink); transform: rotate(.35deg); }
+.dig-about:has(> section:only-child) { grid-template-columns: minmax(0, 1fr); }
+.dig-about h2 { margin-bottom: 10px; font-family: "Special Elite", "Noto Sans SC", monospace; font-size: 13px; font-weight: 400; letter-spacing: .24em; color: var(--crimson); }
+.dig-about p { font-family: var(--type); font-size: 14.5px; line-height: 1.95; text-align: justify; opacity: .88; }
 .dig .fin a { color: inherit; text-decoration: none; }
-/* 唱片墙：沿用 tags 唱片架的封套，封面换成真的 */
-.dig-latest { display: block; margin: 18px 0 64px; color: var(--ink); text-decoration: none; }
-.dig-latest strong { display: block; font-family: "Londrina Solid", "Noto Sans SC", sans-serif; font-weight: 900; font-size: clamp(36px, 6vw, 68px); line-height: 1.05; text-shadow: 6px 4px 12px var(--ghost); transition: color .3s; }
-.dig-latest span { display: block; margin-top: 10px; font-family: "Special Elite", "Noto Sans SC", monospace; font-size: 13px; letter-spacing: .14em; color: var(--muted); }
-.dig-latest:hover strong { color: var(--ember); }
-.sleeve img.cover { object-fit: cover; box-shadow: 0 10px 24px rgba(0, 0, 0, .3); }
-.dig-wall .name { font-size: 18px; }
-.dig-cap { display: block; margin-top: 14px; font-family: "Noto Serif SC", "Songti SC", serif; font-size: 13px; line-height: 1.6; color: var(--muted); }
+/* 唱片墙：沿用 tags 唱片架，封套换成拍立得 */
+.dig-wall .sleeve { aspect-ratio: auto; }
+.dig-wall .disc { top: 3%; height: auto; aspect-ratio: 1; }
+.dig-wall .polaroid { position: relative; z-index: 1; }
+.dig-wall .polaroid .cover { position: static; }
+.dig-wall .name { bottom: 4%; font-size: 18px; }
+.dig-cap { display: block; margin-top: 16px; font-family: "Special Elite", "Noto Serif SC", serif; font-size: 12.5px; line-height: 1.6; letter-spacing: .04em; color: var(--muted); }
+.dig-cap b { display: block; margin-bottom: 2px; font-family: var(--type, "Special Elite", "Noto Serif SC", serif); font-size: 16px; font-weight: 400; letter-spacing: .02em; color: var(--ink); }
 .dig-cap em { display: block; margin-top: 2px; font-style: normal; font-family: "Special Elite", "Noto Sans SC", monospace; font-size: 11px; letter-spacing: .12em; color: var(--ember); }
-.dig-cap b { display: block; font-family: "Noto Sans SC", "PingFang SC", sans-serif; font-weight: 900; font-size: 15px; color: var(--ink); }
 @media (max-width: 860px) {
   .dig { margin: 28px auto 80px; }
   .dig-head { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .dig-sleeve { width: min(60vw, 280px); }
   .dig-scores { gap: 12px 24px; }
   .dig-scores dd b { font-size: 26px; }
-  .sticker.dig-play { padding: 12px 28px 13px; font-size: 18px; }
   .dig-liner { margin-top: 34px; }
   .dig-why { font-size: 17px; line-height: 1.9; }
   .dig-row { flex-direction: column; gap: 0; }
   .dig-row .k { line-height: 1.8; }
   .dig-echo { margin-left: 0; }
+  .dig-about { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 22px 20px 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .dig-sleeve .vinyl { animation: none; } }
 
@@ -379,27 +394,27 @@ footer .prism { width: 38px; height: 22px; }
 /* 拍立得：图片、视频、B 站都装进一张泛黄的旧相纸，边缘发旧、角上有水渍，底边留宽写图注（按 fig.01 编号）
    相纸的毛边、倾斜角、胶带位置由 abex.js 按图片生成，每张不一样；图片随手贴得歪一点、顶上贴段胶带，视频要一直看，摆正 */
 .prose { counter-reset: fig; }
-.prose figure { --paper: #efe5cf; position: relative; width: fit-content; max-width: 100%; margin: 2.4em auto; color: #4a3f36; transform: rotate(var(--tilt, 0deg));
+:is(.prose figure, .polaroid) { --paper: #efe5cf; position: relative; width: fit-content; max-width: 100%; margin: 2.4em auto; color: #4a3f36; transform: rotate(var(--tilt, 0deg));
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .3)) drop-shadow(0 9px 10px rgba(20, 12, 4, .36)); }
-[data-theme="dark"] .prose figure { --paper: #e2d5b8; }
-.prose figure > .paper { display: block; padding: 14px 14px 0;
+[data-theme="dark"] :is(.prose figure, .polaroid) { --paper: #e2d5b8; }
+:is(.prose figure, .polaroid) > .paper { display: block; padding: 14px 14px 0;
   background: radial-gradient(ellipse at 88% 94%, rgba(150, 104, 40, .22), transparent 32%), radial-gradient(ellipse at 6% 10%, rgba(150, 104, 40, .14), transparent 26%), var(--paper);
   box-shadow: inset 0 0 24px rgba(128, 90, 36, .3); }
 .prose :is(.reel, .onair) { width: 100%; }
 .prose figure:not(:has(figcaption)) > .paper { padding-bottom: 58px; }
 /* 胶带：半透明的一小段，两头是撕开的锯齿 */
-.prose figure:not(.reel, .onair)::before { content: ""; position: absolute; z-index: 1; top: -12px; left: var(--tape-x, 50%); width: 96px; height: 26px; background: rgba(206, 190, 152, .6); transform: translateX(-50%) rotate(var(--tape-r, -3deg));
+:is(.prose figure:not(.reel, .onair), .polaroid)::before { content: ""; position: absolute; z-index: 1; top: -12px; left: var(--tape-x, 50%); width: 96px; height: 26px; background: rgba(206, 190, 152, .6); transform: translateX(-50%) rotate(var(--tape-r, -3deg));
   clip-path: polygon(0 6%, 3% 0, 97% 0, 100% 10%, 97% 24%, 100% 40%, 96% 58%, 100% 76%, 97% 100%, 3% 100%, 0 84%, 4% 66%, 0 48%, 3% 30%); }
-[data-theme="dark"] .prose figure:not(.reel, .onair)::before { background: rgba(238, 229, 206, .6); }
+[data-theme="dark"] :is(.prose figure:not(.reel, .onair), .polaroid)::before { background: rgba(238, 229, 206, .6); }
 .prose figure img { max-height: 75svh; width: auto; margin: 0; }
 /* 照片褪了色：发黄、发灰、四角压暗，左上角一点漏光 */
-.prose figure:not(.reel, .onair) img { filter: sepia(.12) saturate(.92) contrast(.96) brightness(1.02); }
-.prose figure:not(.reel, .onair) .ph::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+:is(.prose figure:not(.reel, .onair), .polaroid) img { filter: sepia(.12) saturate(.92) contrast(.96) brightness(1.02); }
+:is(.prose figure:not(.reel, .onair), .polaroid) .ph::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 0% 0%, rgba(255, 176, 92, .12), transparent 45%);
   box-shadow: inset 0 0 0 1px rgba(40, 24, 8, .3), inset 0 0 60px rgba(40, 24, 8, .3); }
 .prose figcaption { min-height: 58px; padding: 14px 4px 12px; font-family: "Special Elite", "Noto Serif SC", serif; font-size: 13.5px; line-height: 1.6; letter-spacing: .04em; }
 .prose figcaption::before { counter-increment: fig; content: "fig." counter(fig, decimal-leading-zero) " — "; color: #b0412e; }
-.prose .ph { position: relative; display: block; }
+:is(.prose, .polaroid) .ph { position: relative; display: block; }
 .prose .ph :is(video, canvas, iframe) { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; background: #151117; }
 .prose .ph video { aspect-ratio: auto; }
 .prose .ph canvas { background: none; }

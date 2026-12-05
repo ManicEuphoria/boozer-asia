@@ -9,16 +9,16 @@
     <div class="dig-head">
       <div class="dig-sleeve">
         <canvas class="vinyl" data-seed="{{ $p.id }}"{{ with $cover }} data-img="{{ . }}"{{ end }} aria-hidden="true"></canvas>
-        {{- with $cover }}
-        <img class="dig-cover" src="{{ . }}" alt="《{{ $p.album }}》封面">
-        {{- else }}
-        <canvas class="cover dig-cover" data-seed="{{ add 1 $p.id }}" aria-hidden="true"></canvas>
-        {{- end }}
+        <figure class="polaroid"><span class="ph">
+          {{- with $cover }}<img class="dig-cover" src="{{ . }}" alt="《{{ $p.album }}》封面">
+          {{- else }}<canvas class="cover dig-cover" data-seed="{{ add 1 $p.id }}" aria-hidden="true"></canvas>{{ end -}}
+        </span></figure>
       </div>
       <div class="dig-notes">
         <div class="kicker">dig no.{{ $p.id }} · {{ $p.style }}</div>
         <h1 class="dig-title rough">{{ $p.album }}</h1>
         <p class="dig-by">{{ $p.artist }}<span> · {{ $p.year }}{{ with $p.label }} · {{ . }}{{ end }}</span></p>
+        <div class="line" data-line></div>
         <dl class="dig-scores">
           {{- range $p.scores }}
           <div><dt>{{ .source }}{{ with .count }} · {{ lang.FormatNumber 0 . }}{{ end }}</dt><dd><a href="{{ .url }}" target="_blank" rel="noopener"><b>{{ .score }}</b>/{{ .scale }}</a></dd></div>
@@ -27,10 +27,10 @@
         </dl>
         <div class="dig-actions">
           {{- with $p.ncm_id }}
-          <a class="sticker dig-play" data-play href="https://music.163.com/#/album?id={{ . }}">放这张 ▸</a>
+          <a class="sticker dig-play" data-scrap data-play href="https://music.163.com/#/album?id={{ . }}">放这张 ▸</a>
           <span class="dig-hint">网易云刚启动没响的话，再点一次</span>
           {{- else }}
-          <a class="sticker dig-play" href="https://music.163.com/#/search/m/?s={{ printf "%s %s" $p.artist $p.album | urlquery }}&type=10" target="_blank" rel="noopener">网易云里找找</a>
+          <a class="sticker dig-play" data-scrap href="https://music.163.com/#/search/m/?s={{ printf "%s %s" $p.artist $p.album | urlquery }}&type=10" target="_blank" rel="noopener">网易云里找找</a>
           {{- end }}
         </div>
       </div>
@@ -47,14 +47,15 @@
   </div>
 
   {{- with $p.feedback }}
-  <blockquote class="dig-echo"><small>听完以后</small>{{ . }}</blockquote>
+  <blockquote class="dig-echo" data-scrap><small>听完以后</small>{{ . }}</blockquote>
   {{- end }}
 
   {{- if or $p.album_intro $p.artist_intro }}
-  <dl class="personnel dig-about">
-    {{- with $p.album_intro }}<dt>album</dt><dd>{{ . }}</dd>{{ end }}
-    {{- with $p.artist_intro }}<dt>artist</dt><dd>{{ . }}</dd>{{ end }}
-  </dl>
+  <div class="line" data-line></div>
+  <div class="dig-about" data-scrap>
+    {{- with $p.album_intro }}<section><h2>关于专辑</h2><p>{{ . }}</p></section>{{ end }}
+    {{- with $p.artist_intro }}<section><h2>关于艺人</h2><p>{{ . }}</p></section>{{ end }}
+  </div>
   {{- end }}
 
   {{- /* 按推荐编号排，同一天的几张也分得清先后 */}}
@@ -73,8 +74,16 @@
   const btn = document.querySelector("[data-play]");
   if (!btn) return;
   const id = btn.closest(".dig").dataset.ncm;
-  const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
-  if (mobile) document.querySelector(".dig-hint")?.remove();
+  const ua = navigator.userAgent;
+  const mobile = /Android|iPhone|iPad/i.test(ua);
+  const hint = document.querySelector(".dig-hint");
+  // 微信、飞书、QQ 的内置浏览器拦掉所有 App 链接，只能请他换到系统浏览器
+  if (/MicroMessenger|Lark|Feishu|QQ\//i.test(ua)) {
+    hint.textContent = "这里拉不起网易云：点右上角 ··· 选「在浏览器打开」，再点放这张";
+    btn.addEventListener("click", (e) => { e.preventDefault(); hint.classList.add("loud"); });
+    return;
+  }
+  if (mobile) hint.remove();
   const url = mobile ? `orpheus://album/${id}` : "orpheus://" + btoa(JSON.stringify({ type: "album", id, cmd: "play", channel: "webset" }));
   const play = () => {
     location.href = url;

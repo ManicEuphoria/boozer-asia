@@ -1,19 +1,10 @@
 {{- define "main" }}
-{{- /* digs：挖到的唱片插成一面墙，最新的在最前；封套悬停时黑胶滑出来（沿用 tags 的唱片架） */}}
+{{- /* digs：挖到的唱片插成一面墙，最新的在最前；封面是拍立得，悬停时黑胶从后面滑出来（沿用 tags 的唱片架） */}}
 <canvas class="band" id="band" data-seed="{{ add 1 (mod (hash.FNV32a .Title) 9973) }}" aria-hidden="true"></canvas>
 <header class="page-head">
   <h1 class="page-title rough">digs</h1>
   <p class="meta">dug from the crates — {{ len .RegularPages }} record{{ if ne (len .RegularPages) 1 }}s{{ end }}, one at a time.</p>
 </header>
-{{- with sort .RegularPages "Params.id" "desc" }}
-{{- $latest := index . 0 }}
-<div class="side"><span>latest dig</span><span>no.{{ $latest.Params.id }} · {{ $latest.Date.Format "2006.01.02" }}</span></div>
-<div class="line" data-line></div>
-<a class="dig-latest" href="{{ $latest.RelPermalink }}">
-  <strong class="rough">{{ $latest.Params.album }}</strong>
-  <span>{{ $latest.Params.artist }} · {{ $latest.Params.year }} · {{ $latest.Params.style }}</span>
-</a>
-{{- end }}
 <div class="side"><span>the wall</span><span>newest first</span></div>
 <div class="line" data-line></div>
 <ul class="crate dig-wall">
@@ -24,11 +15,10 @@
       <canvas class="disc" data-seed="{{ $p.id }}" aria-hidden="true"></canvas>
       {{- $img := "" }}
       {{- with $p.cover }}{{ with resources.Get (printf "digs/covers/%s" .) }}{{ $img = (.Resize "400x webp q80").RelPermalink }}{{ end }}{{ end }}
-      {{- with $img }}
-      <img class="cover" src="{{ . }}" alt="《{{ $p.album }}》" loading="lazy">
-      {{- else }}
-      <canvas class="cover" data-seed="{{ add 1 $p.id }}" aria-hidden="true"></canvas>
-      {{- end }}
+      <figure class="polaroid"><span class="ph">
+        {{- with $img }}<img src="{{ . }}" alt="《{{ $p.album }}》" loading="lazy">
+        {{- else }}<canvas class="cover" data-seed="{{ add 1 $p.id }}" aria-hidden="true"></canvas>{{ end -}}
+      </span></figure>
       <span class="name" data-scrap>no.{{ $p.id }}</span>
     </a>
     <span class="dig-cap"><b>{{ $p.album }}</b>{{ $p.artist }} · {{ $p.year }}<em>{{ $p.style }}</em></span>
