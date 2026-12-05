@@ -258,6 +258,11 @@ footer .prism { width: 38px; height: 22px; }
 .lost .say { margin: 16px 0 26px; font-family: "Noto Serif SC", serif; font-size: 18px; line-height: 1.9; color: var(--muted); }
 .lost .sticker { display: inline-block; }
 
+/* ---- 网易云中转：以专辑 id 为种子画的唱片，贴标是封面；进来先转几秒 ---- */
+.ncm .record .vinyl { animation-play-state: running; }
+.ncm .record .vinyl.still { animation-play-state: paused; }
+.ncm .stickers { justify-content: flex-start; }
+
 /* ---- 文章页 ---- */
 /* 顶部：按标题生成的一条窄幅抽象画 */
 .band { display: block; position: relative; width: 100vw; left: 50%; margin: 10px 0 0 -50vw; height: clamp(170px, 26vh, 260px); }

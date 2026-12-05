@@ -4,6 +4,7 @@
 <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
 <link rel="icon" type="image/png" href="{{ "favicon.png" | relURL }}">
 <link rel="apple-touch-icon" href="{{ "favicon.png" | relURL }}">
+{{- with .Params.robots }}<meta name="robots" content="{{ . }}">{{ end }}
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ if .IsPage }}{{ .Summary | plainify | truncate 140 }}{{ else }}{{ site.Params.bio }}{{ end }}{{ end }}">
 <script>
   // 先于渲染确定主题，避免闪烁
