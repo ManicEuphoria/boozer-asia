@@ -1,0 +1,14 @@
+{{- /* 唱片推荐：album-recommend skill 从数据库全量导出到 assets/digs/digs.json，一条一页
+     list local：只在 digs 栏目里列出，不进首页、文章导航和 RSS */}}
+{{- with resources.Get "digs/digs.json" }}
+  {{- range . | transform.Unmarshal }}
+    {{- $.AddPage (dict
+      "kind" "page"
+      "path" (string .id)
+      "title" (printf "%s — %s" .album .artist)
+      "dates" (dict "date" (time.AsTime .date))
+      "params" .
+      "build" (dict "list" "local")
+    ) }}
+  {{- end }}
+{{- end }}

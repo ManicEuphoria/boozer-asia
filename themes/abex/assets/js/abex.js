@@ -155,6 +155,8 @@ function decorate() {
     vinyl: () => `<path d="${wobblyCircle(9, 9, 8, 1)}" fill="currentColor"/><path d="${wobblyCircle(9, 9, 5.5, .6, 16, .6)}" fill="none" stroke="var(--bg)" stroke-width=".8" opacity=".6"/><circle cx="9" cy="9" r="2.6" fill="var(--ember)"/><circle cx="9" cy="9" r=".8" fill="var(--bg)"/>`,
     prism: () => `<path d="${wobble([[9, 2], [16.5, 15.5], [1.5, 15.5]], true)}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11.5 9 L18 7.5" stroke="#e03a3a" stroke-width="1.6"/><path d="M11.8 10 L18 10.5" stroke="#f2d24a" stroke-width="1.6"/><path d="M12 11 L18 13.5" stroke="#3a7ad8" stroke-width="1.6"/>`,
     eye: () => `<path d="M1 9 Q9 1.5 17 9 Q9 16.5 1 9 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="${wobblyCircle(9, 9, 3.4, .8, 12)}" fill="currentColor"/><circle cx="10" cy="8" r="1" fill="var(--bg)"/>`,
+    // 一只板条箱，两张唱片从里面探出头
+    dig: () => `<path d="${wobblyCircle(6.5, 7.5, 4.6, .5, 14)}" fill="currentColor"/><path d="${wobblyCircle(11.5, 6, 4.6, .5, 14)}" fill="currentColor" opacity=".55"/><circle cx="11.5" cy="6" r="1.4" fill="var(--ember)"/><path d="${wobble([[1.5, 9.5], [16.5, 9.5], [16, 16.5], [2, 16.5]], true)}" fill="var(--bg)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 13 H13.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`,
     waves: () => `<circle cx="3" cy="15" r="1.8" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 9.5 Q8.5 9.2 8.5 15.5"/><path d="M2.5 4.5 Q13.5 4 13.5 15.5"/></g>`,
   };
   document.querySelectorAll("[data-icon]").forEach((el) => { el.innerHTML = ICON[el.dataset.icon](); });

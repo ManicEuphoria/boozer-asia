@@ -5,6 +5,9 @@ title = 'Boozer Asia'
 theme = 'abex'
 
 [params]
+  # 首页、文章导航只认 posts；不写的话 Hugo 会挑页面最多的栏目，digs 多起来会顶掉文章
+  mainSections = ['posts']
+
   # homepage profile
   avatar = 'https://gravatar.com/avatar/8fa10b04600be9bab86ec8a8fa60dd78bab9434f14264629f0b82b98f6755d13.jpg'
   name = 'Cory'

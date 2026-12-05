@@ -1,0 +1,91 @@
+{{- define "main" }}
+{{- /* digs 单张：唱片封套 + 滑出来的黑胶（以推荐编号为种子手绘，贴标是封面），右边是唱片内页的说明
+     .dig-card 是飞书推送截图的范围；「放这张」桌面拉起客户端播放，手机打开 App 的专辑页 */}}
+{{- $p := .Params }}
+{{- $cover := "" }}
+{{- with $p.cover }}{{ with resources.Get (printf "digs/covers/%s" .) }}{{ $cover = (.Resize "800x webp q82").RelPermalink }}{{ end }}{{ end }}
+<article class="dig"{{ with $p.ncm_id }} data-ncm="{{ . }}"{{ end }}>
+  <div class="dig-card">
+    <div class="dig-head">
+      <div class="dig-sleeve">
+        <canvas class="vinyl" data-seed="{{ $p.id }}"{{ with $cover }} data-img="{{ . }}"{{ end }} aria-hidden="true"></canvas>
+        {{- with $cover }}
+        <img class="dig-cover" src="{{ . }}" alt="《{{ $p.album }}》封面">
+        {{- else }}
+        <canvas class="cover dig-cover" data-seed="{{ add 1 $p.id }}" aria-hidden="true"></canvas>
+        {{- end }}
+      </div>
+      <div class="dig-notes">
+        <div class="kicker">dig no.{{ $p.id }} · {{ $p.style }}</div>
+        <h1 class="dig-title rough">{{ $p.album }}</h1>
+        <p class="dig-by">{{ $p.artist }}<span> · {{ $p.year }}{{ with $p.label }} · {{ . }}{{ end }}</span></p>
+        <dl class="dig-scores">
+          {{- range $p.scores }}
+          <div><dt>{{ .source }}{{ with .count }} · {{ lang.FormatNumber 0 . }}{{ end }}</dt><dd><a href="{{ .url }}" target="_blank" rel="noopener"><b>{{ .score }}</b>/{{ .scale }}</a></dd></div>
+          {{- end }}
+          <div class="dig-grade"><dt>grade</dt><dd><b>{{ $p.grade }}</b> {{ $p.tier }}</dd></div>
+        </dl>
+        <div class="dig-actions">
+          {{- with $p.ncm_id }}
+          <a class="sticker dig-play" data-play href="https://music.163.com/#/album?id={{ . }}">放这张 ▸</a>
+          <span class="dig-hint">网易云刚启动没响的话，再点一次</span>
+          {{- else }}
+          <a class="sticker dig-play" href="https://music.163.com/#/search/m/?s={{ printf "%s %s" $p.artist $p.album | urlquery }}&type=10" target="_blank" rel="noopener">网易云里找找</a>
+          {{- end }}
+        </div>
+      </div>
+    </div>
+    <div class="dig-liner">
+      <p class="dig-why">{{ $p.why }}</p>
+      {{- with $p.listen }}
+      <div class="dig-row"><span class="k">先听</span><span>{{ range . }}《{{ . }}》{{ end }}</span></div>
+      {{- end }}
+      {{- with $p.caveat }}
+      <div class="dig-row dim"><span class="k">可能不喜欢</span><span>{{ . }}</span></div>
+      {{- end }}
+    </div>
+  </div>
+
+  {{- with $p.feedback }}
+  <blockquote class="dig-echo"><small>听完以后</small>{{ . }}</blockquote>
+  {{- end }}
+
+  {{- if or $p.album_intro $p.artist_intro }}
+  <dl class="personnel dig-about">
+    {{- with $p.album_intro }}<dt>album</dt><dd>{{ . }}</dd>{{ end }}
+    {{- with $p.artist_intro }}<dt>artist</dt><dd>{{ . }}</dd>{{ end }}
+  </dl>
+  {{- end }}
+
+  {{- /* 按推荐编号排，同一天的几张也分得清先后 */}}
+  {{- $digs := sort .CurrentSection.RegularPages "Params.id" }}
+  {{- $older := "" }}{{ $newer := "" }}
+  {{- range $i, $d := $digs }}{{ if eq $d $ }}{{ if gt $i 0 }}{{ $older = index $digs (sub $i 1) }}{{ end }}{{ if lt (add $i 1) (len $digs) }}{{ $newer = index $digs (add $i 1) }}{{ end }}{{ end }}{{ end }}
+  <nav class="tracknav">
+    {{- with $older }}<a href="{{ .RelPermalink }}"><small>← dug earlier</small><strong>{{ .Params.album }}</strong></a>{{ end }}
+    {{- with $newer }}<a class="next" href="{{ .RelPermalink }}"><small>dug later →</small><strong>{{ .Params.album }}</strong></a>{{ end }}
+  </nav>
+  <p class="fin"><a href="{{ "digs/" | relURL }}">— back to the digs —</a></p>
+</article>
+<script>
+(() => {
+  // 桌面客户端只认 orpheus:// + base64(JSON)，专辑只能 play；手机 App 认 orpheus://album/<id>，打开专辑页
+  const btn = document.querySelector("[data-play]");
+  if (!btn) return;
+  const id = btn.closest(".dig").dataset.ncm;
+  const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+  if (mobile) document.querySelector(".dig-hint")?.remove();
+  const url = mobile ? `orpheus://album/${id}` : "orpheus://" + btoa(JSON.stringify({ type: "album", id, cmd: "play", channel: "webset" }));
+  const play = () => {
+    location.href = url;
+    if (!mobile) return;
+    // 没装 App 时页面还在前台，退回网易云手机网页
+    const timer = setTimeout(() => { if (!document.hidden) location.href = `https://y.music.163.com/m/album?id=${id}`; }, 2200);
+    document.addEventListener("visibilitychange", () => clearTimeout(timer), { once: true });
+  };
+  btn.addEventListener("click", (e) => { e.preventDefault(); play(); });
+  // 飞书卡片的按钮带 #play 进来，直接放；平时翻 digs 不会自己出声
+  if (location.hash === "#play") { history.replaceState(null, "", location.pathname); play(); }
+})();
+</script>
+{{- end }}
