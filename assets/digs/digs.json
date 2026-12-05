@@ -223,5 +223,38 @@
   "artist_intro": "声音越简约，越叫人拿捏不住，听的人只得跟着走。这位 1971 年生人，以钢琴与提琴揉合静谧的电子氛围，安放这般简约而几近无调的声音，十指落在黑白琴键上如何翻动，向来不肯交代清楚。急也没用。倘若肯把耳朵交出去，剩下的，他自会安排。愿你听得进去，也听得安稳。",
   "ncm_id": 1748528,
   "feedback": null
+ },
+ {
+  "id": 21,
+  "date": "2026-12-05T14:33:11+08:00",
+  "style_key": "art-psych",
+  "style": "艺术摇滚、实验与迷幻",
+  "grade": "B",
+  "tier": "口碑",
+  "artist": "Dengue Fever",
+  "album": "Dengue Fever Presents: Electric Cambodia",
+  "year": 2010,
+  "label": "Minky Records",
+  "cover": null,
+  "scores": [
+   {
+    "source": "豆瓣",
+    "score": "9.0",
+    "scale": 10,
+    "count": 657,
+    "url": "https://music.douban.com/subject/4295169/"
+   }
+  ],
+  "why": "你库里的 Dengue Fever 只躺着一首《Uku》，Kikagaku Moyo 那种亚洲迷幻才是你走顺的路，柬埔寨六十年代的原曲你一首没碰。这十四首是 Dengue Fever 从旧磁带里挑出来的，不是他们自己的翻唱：fuzztone 冲浪吉他、管风琴、放克贝斯（亚马逊商品页的描述），压在上面的是 Ros Sereysothea 的嗓子，PopMatters 形容成「又甜又利、高得离谱的女高音」。",
+  "listen": [
+   "Give Me One Kiss",
+   "Don't Speak",
+   "Flowers in the Pond"
+  ],
+  "caveat": "磁带和黑胶翻出来的底噪、声场都旧，十四首的编曲路数也近，一口气听下来容易糊成一片。",
+  "album_intro": null,
+  "artist_intro": null,
+  "ncm_id": null,
+  "feedback": null
  }
 ]
