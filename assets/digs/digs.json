@@ -256,5 +256,45 @@
   "artist_intro": null,
   "ncm_id": 133660001,
   "feedback": null
+ },
+ {
+  "id": 22,
+  "date": "2026-12-05T16:01:20+08:00",
+  "style_key": "post-punk",
+  "style": "后朋克、冷潮与新浪潮",
+  "grade": "A",
+  "tier": "口碑",
+  "artist": "Clan of Xymox",
+  "album": "Clan of Xymox",
+  "year": 1985,
+  "label": "4AD",
+  "cover": "22.jpg",
+  "scores": [
+   {
+    "source": "豆瓣",
+    "score": "8.6",
+    "scale": 10,
+    "count": 317,
+    "url": "https://music.douban.com/subject/1455305/"
+   },
+   {
+    "source": "RYM",
+    "score": "3.67",
+    "scale": 5,
+    "count": 2846,
+    "url": "https://rateyourmusic.com/release/album/clan-of-xymox/clan-of-xymox"
+   }
+  ],
+  "why": "你库里的 She Past Away 和红心过的 Lebanon Hanover 都在这条路上，而这张 4AD 时期的同名专辑是 darkwave 这个词真正扎根的源头。Ronny Moorings 的合成器和吉他写得又阴又甜：Stranger、A Day 是复评里说的『傲慢的电子舞曲圣歌』，AllMusic 说 A Day 和 Muscoviet Mosquito 神秘又上口，DeBaser 干脆叫它 darkwave 实验宝石。它比土耳其人的版本更潮湿、更八十年代，是同一条路上更靠近起点的风景。",
+  "listen": [
+   "A Day",
+   "Stranger",
+   "Muscoviet Mosquito"
+  ],
+  "caveat": "八十年代的鼓机和合成器音色很旧派，节奏也比 She Past Away 慢半拍——豆瓣短评里真有人说听着听着睡着了。",
+  "album_intro": null,
+  "artist_intro": "暗而能舞的电子哥特，是 Clan of Xymox 签名式的声音，他们也是 4AD 倚重的中坚。这支乐队上世纪八十年代成立于阿姆斯特丹，写歌的原是 Moorings、Wolbert、Nooten 三个人，头两张专辑交予 4AD，后两张转投 Wing，竟还在美国打中一回榜。而今写歌的只剩 Moorings 一人，好在世界各地都有听他们的人，巡演与唱片，一样也没停。",
+  "ncm_id": 1575853,
+  "feedback": null
  }
 ]
