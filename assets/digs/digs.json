@@ -296,5 +296,52 @@
   "artist_intro": "暗而能舞的电子哥特，是 Clan of Xymox 签名式的声音，他们也是 4AD 倚重的中坚。这支乐队上世纪八十年代成立于阿姆斯特丹，写歌的原是 Moorings、Wolbert、Nooten 三个人，头两张专辑交予 4AD，后两张转投 Wing，竟还在美国打中一回榜。而今写歌的只剩 Moorings 一人，好在世界各地都有听他们的人，巡演与唱片，一样也没停。",
   "ncm_id": 1575853,
   "feedback": null
+ },
+ {
+  "id": 23,
+  "date": "2026-12-05T18:05:06+08:00",
+  "style_key": "emo-math",
+  "style": "中西部 Emo 与数学摇滚",
+  "grade": "B",
+  "tier": "遗珠",
+  "artist": "Free Throw",
+  "album": "What's Past Is Prologue",
+  "year": 2019,
+  "label": "Triple Crown",
+  "cover": "23.jpg",
+  "scores": [
+   {
+    "source": "豆瓣",
+    "score": "7.8",
+    "scale": 10,
+    "count": 41,
+    "url": "https://music.douban.com/subject/34430340/"
+   },
+   {
+    "source": "RYM",
+    "score": "3.22",
+    "scale": 5,
+    "count": 293,
+    "url": "https://rateyourmusic.com/release/album/free-throw/whats-past-is-prologue/"
+   },
+   {
+    "source": "AOTY",
+    "score": "75",
+    "scale": 100,
+    "count": 62,
+    "url": "https://www.albumoftheyear.org/artist/32064-free-throw/"
+   }
+  ],
+  "why": "从《Those Days Are Gone》的毛糙走到这里，Free Throw 做出了录音最干净的一张（BrooklynVegan）。整张是写主唱心理健康的概念专辑，结尾是乐队头一回的 happy ending；Sputnikmusic 说它是中西部 emo 混着满是钩子的流行朋克，间或有后硬核嘶吼和数学摇滚的痕迹，和同年 Tiny Moving Parts《Breathe》是一条路上的两种走法。",
+  "listen": [
+   "Smokes, Let's Go",
+   "The Corner's Dilemma",
+   "What's Past Is Prologue"
+  ],
+  "caveat": "流行朋克的成分比典型中西部 emo 重，副歌直给，想听 twinkle 吉他慢慢绕的人可能嫌它太顺。",
+  "album_intro": null,
+  "artist_intro": "一支把上瘾、人际关系与外在形象写进歌里的乐队，主唱Cory Castro的手腕上，纹着的却是一枚精灵球。Free Throw，2012年4月成立于田纳西州纳什维尔，是五个高中毕业后来当地音乐现场认识的年轻人，做情绪摇滚，也沾朋克与后硬核，歌名干脆向《精灵宝可梦》借。沉重而天真，就这么长在同一支乐队身上，倒也相安无事。愿他们永远 Better Have Burn Heal。",
+  "ncm_id": 79724466,
+  "feedback": null
  }
 ]
