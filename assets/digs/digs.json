@@ -79,8 +79,8 @@
    "Hopeless"
   ],
   "caveat": "有乐评嫌它大半张都是同一种「sadboy 独立摇滚」，听完会累。",
-  "album_intro": "",
-  "artist_intro": "",
+  "album_intro": null,
+  "artist_intro": null,
   "ncm_id": 2011621,
   "feedback": "这张不错，有 pavement 的部分感觉，但吉他音色更暖一些，听感更少年心气一些"
  },
@@ -115,7 +115,7 @@
   "why": "你巴西那格的根是 Novos Baianos《Acabou Chorare》：桑巴加电吉他，一群人笑着唱。Di Melo 是同时代伸出的另一只手——桑巴骨架没动，主唱换成一个人懒懒地唱，贝斯压得很低，铜管和电钢在后面推。Juno 的再版评介写它「weighty bass、shuffling funk drums、jangling acoustic guitars」。1975 年在 Odeon 只发了这一张就消失，三十年后才被挖出来。",
   "listen": [],
   "caveat": null,
-  "album_intro": "",
+  "album_intro": null,
   "artist_intro": null,
   "ncm_id": 35357840,
   "feedback": null
@@ -187,8 +187,8 @@
    "We Could Walk Together"
   ],
   "caveat": "前半张单曲感强、拼贴感明显；也有人只记得「复古」而没别的印象。",
-  "album_intro": "Every once in a while one hears a rustling in the bushes. A buzz if you will. All your friends are talking about this 7 inch they found, and how this band is going to change the world, or at least has already changed theirs. Such is the nature of the organic groundswell surrounding London's The Clientele. These three British lads create an enchanting sound that is haunting, fragile, sublime and somehow strangely tragic. This version includes 3 tracks unavailable on the import only CD (these 3 tracks will replace tracks released in the U.S. on the A Fading Summer EP), 'What Goes Up', '6am Mornin gside' and 'From A Window'. 13 tracks.\n\n",
-  "artist_intro": " 来自于英国伦敦的一支Indie pop dream pop乐队\nThe Clientele is a London-based indie pop band, formed in 1991. The band is currently composed of lead singer/guitarist Alasdair MacLean, drummer Mark Keen and bassist James Hornsey. Since its inception, the Clientele has released eight full-length albums and five EPs.\n\nThe band have toured extensively in the United States, where they have experienced more success than in their native Britain. They are currently signed to Merge Records, an independent record label based out of North Carolina.",
+  "album_intro": "灌木丛里偶尔传出的窸窣，说的便是伦敦的 The Clientele。三个英国人，朋友们议论的莫过于那张淘来的七寸，说这支乐队要改变世界，抑或，至少已经改变了他们自己的世界。那声音迷人，萦绕，脆弱而崇高，又悲惨得有些奇怪。这一版比进口版CD多收三首，What Goes Up、6am Morningside、From A Window，共十三轨。愿它也悄悄改变你的世界。",
+  "artist_intro": "The Clientele，家乡与人气之间，隔着一整个大西洋。这支乐队一九九一年成军于伦敦，三个人，主唱兼吉他，鼓，贝斯，唱独立流行和梦幻流行。八张全长，五张迷你专辑，人少而作品多。巡演多在美国走，受欢迎的程度反倒高过本土英国。签的是北卡罗来纳的一家独立厂牌，Merge。愿哪一天，伦敦的耳朵也追上大西洋那头。",
   "ncm_id": 2013952,
   "feedback": null
  },
@@ -219,51 +219,9 @@
    "Ferme Les Yeux"
   ],
   "caveat": "22 首里有十几段一两分钟的短曲，整体像配乐而不是成套作品；没人声，也不给情绪出口。",
-  "album_intro": "Recorded for the movie by Thomas de Thier\n\"Des Plumes Dans La Tête\" - (Feathers In My Head)\n\n",
-  "artist_intro": "Sylvain Chauveau (生于1971年)， 他能透过钢琴与提琴，揉合静謐的电子氛围来营造出一种简约、几近无调性的音乐演出。你拿捏不住他的琴声、他的十指，如何在黑白琴键上翻云覆雨。",
+  "album_intro": "羽毛是世间最轻的东西，这部片名偏偏要它住进头颅里，轻而执拗，落定之后竟不打算再起飞。这张唱片为 Thomas de Thier 的电影 Des Plumes Dans La Tête 而录，直译过来，就是头上落了羽毛，一根，或者几根。它先属于一部电影，影像散场的时候，羽毛却不跟着散，哪一颗头收留了它，便归哪一颗头慢慢保管着。",
+  "artist_intro": "声音越简约，越叫人拿捏不住，听的人只得跟着走。这位 1971 年生人，以钢琴与提琴揉合静谧的电子氛围，安放这般简约而几近无调的声音，十指落在黑白琴键上如何翻动，向来不肯交代清楚。急也没用。倘若肯把耳朵交出去，剩下的，他自会安排。愿你听得进去，也听得安稳。",
   "ncm_id": 1748528,
-  "feedback": null
- },
- {
-  "id": 19,
-  "date": "2026-12-04T17:18:36+08:00",
-  "style_key": "post-punk",
-  "style": "后朋克、冷潮与新浪潮",
-  "grade": null,
-  "tier": null,
-  "artist": "Wire",
-  "album": "Chairs Missing",
-  "year": 1978,
-  "label": "The state51 Conspiracy",
-  "cover": "19.jpg",
-  "scores": [],
-  "why": "旧 daily-album skill 推荐，迁入时无推荐语",
-  "listen": [],
-  "caveat": null,
-  "album_intro": "",
-  "artist_intro": "Wire由科林·纽曼（吉他和主唱）、格雷厄姆·刘易斯（贝斯和主唱）、布鲁斯·吉尔伯特（吉他）和罗伯特·格雷（鼓）组成。乐队经历了长达 12 个小时的长时间紧张排练，磨练他们的（无可否认的基本）音乐技能，直至变得锋利。出现的是一种剥夺了所有装饰和演艺事业的摇滚版本。纽曼和吉尔伯特的和弦序列经常出现意想不到的转变，格雷厄姆·刘易斯独特的歌词生动但隐晦，格雷的鼓声简约而有节奏。他们可能与朋克同时期到来，并汲取了朋克最初爆发的能量，但 Wire 的前瞻性态度意味着他们始终与朋克区分开来。事实上，Wire 可以轻松地宣称自己是第一支后朋克乐队。然而，同样正确的是，他们可以被视为英国左翼艺术学校乐队传统的一部分，其中包括 Roxy Music 和 Pink Floyd。 1977 年 4 月 1 日，Wire 在伦敦的 Roxy 俱乐部首次亮相。该乐队立即被 EMI 的分支厂牌 Harvest 选中，并于同年 12 月发行了首张专辑《Pink Flag》。这张专辑收录了 21 首歌曲，其中许多歌曲尖锐、粗俗，而且非常短——其中有 6 首甚至没有达到一分钟的标准。然而，许多曲目，例如“12XU”和“Ex-Lion Tamer”，现在都被正确地视为经典。许多乐队都会认为他们的声音已经被创造出来了，但是到了 Wire 的第二张专辑《Chairs Missing》——其中收录了华丽的单曲“Outdoor Miner”——他们已经继续前进了。乐队现在在混音中加入了合成器和键盘，并开始进一步探索工作室的可能性。首张专辑发行后不到两年，Wire 的第三张专辑《154》进一步开拓了新天地，展示了乐队与迷幻吉他流行音乐《Map Ref》的结合。北纬 41 度，西经 93 度，就像《间接询问》的喜怒无常的音景一样。正如《NME》当时的评论所敏锐地观察到的那样，“相比之下，154 使得 99% 的反对者显得微弱”。继 154 之后，乐队与 EMI 分道扬镳。 Wire 计划举办一系列音乐会，以展示乐队第四张专辑中日益广泛的作品。然而这些都不是正统的摇滚表演。 Wire 在歌曲中加入了表演艺术干预，其中一些明显具有对抗性倾向。这些节目让观众产生了分歧，潜在的唱片公司也不确定他们可能会签什么。尽管没有正式决定分拆，但 Wire 于 1980 年底停止活动。当《Wire》作为一个实体回归时，它的目的并不是要利用以前的辉煌。事实上，他们决定只播放新材料并避开旧目录，这让很多人感到惊讶。但与以往一样，Wire 只对前进感兴趣。重新激活的单位在 Mute Records 找到了一个自然的归宿。这种关系的第一个成果就是 1985 年的 EP《Snkedrill》。这是为数字时代重新设计的 Wire，同样的强度和神秘感，但具有不同的光泽。乐队紧随 Snakedrill 推出了 The Ideal Copy。这张专辑是在柏林传奇的 Hansa Studios 录制的，并发现 Wire 通过音序器和新的作曲方法扩展了他们的实验；人们越来越重视工作室本身作为一种乐器。与此同时，在 Wire 的现场表演中，乐队将他们的声音重新回归到“节拍组”格式：吉他、贝斯和人声，而 Grey 的斯巴达鼓组只包括底鼓、踩镲和军鼓。随后又推出了 Mute 的更多专辑。 1988 年的《A Bell Is A Cup… Until It Is Struck》展现了夏季的摩托风格，并以令人难忘的流行单曲“Kidney Bingos”为傲。下一张专辑发生了一个奇怪的转变：《It‘s Beginning To And Back Again》收集了现场录音，并在录音室对它们进行了大量修改。 Manscape紧随其后，将乐队带入了电气和电子更加紧密交织的领域。接下来，The Drill 采取了不同寻常的举措，对一首歌提出了八种不同的诠释。格雷觉得这个新的电线已经没有他的位置了，他决定离开。纽曼、吉尔伯特和刘易斯将乐队名称缩写为 Wir，并发行了《The First Letter》，这是一组发展了 Manscape 作曲方法的歌曲。这次绕道之后，Wire再次停止活动。2000年，当 Wire 的四名成员重新聚集时，它最初是一个纯粹的现场实体。然而，作为逆向者，他们通过展示从乐队发展的每个时代精心挑选的作品来回避人们的期望。",
-  "ncm_id": 446649,
-  "feedback": null
- },
- {
-  "id": 20,
-  "date": "2026-12-04T17:18:36+08:00",
-  "style_key": "post-punk",
-  "style": "后朋克、冷潮与新浪潮",
-  "grade": null,
-  "tier": null,
-  "artist": "Siouxsie and the Banshees",
-  "album": "Juju",
-  "year": 1981,
-  "label": "UMC (Universal Music Catalogue)",
-  "cover": "20.jpg",
-  "scores": [],
-  "why": "旧 daily-album skill 推荐，迁入时无推荐语",
-  "listen": [],
-  "caveat": null,
-  "album_intro": null,
-  "artist_intro": "Siouxsie and the Banshees 是一支英国摇滚乐队，由主唱 Siouxsie Sioux 和贝斯手 Steven Severin 于 1976 年组建。该乐队最初与英国朋克摇滚场景相关，后来迅速发展，创造了“一种充满大胆的节奏和声音实验的后朋克不和谐形式”。《泰晤士报》将 Siouxsie 和 Banshees 称为“最大胆和最不妥协的音乐冒险家之一”后朋克时代的“后朋克”乐队也为哥特式摇滚的创作和发展提供了灵感，他们的音乐也结合了流行和前卫的元素。 Banshees 于 1996 年解散，Siouxsie 和鼓手 Budgie 继续以 The Creatures 名义录制音乐，这是他们在 20 世纪 80 年代初组建的第二支乐队。 2004年，Siouxsie开始了个人生涯。",
-  "ncm_id": 432701,
   "feedback": null
  }
 ]
