@@ -2,9 +2,10 @@
 {{- /* digs 单张：唱片封套 + 滑出来的黑胶（以推荐编号为种子手绘，贴标是封面），右边是唱片内页的说明
      .dig-card 是飞书推送截图的范围；「放这张」桌面拉起客户端播放，手机打开 App 的专辑页 */}}
 {{- $p := .Params }}
+{{- /* JSON 里的数字到模板里是浮点数，网易云 id 要 int 一下，否则七位数会印成 2.013952e+06 */}}
 {{- $cover := "" }}
 {{- with $p.cover }}{{ with resources.Get (printf "digs/covers/%s" .) }}{{ $cover = (.Resize "800x webp q82").RelPermalink }}{{ end }}{{ end }}
-<article class="dig"{{ with $p.ncm_id }} data-ncm="{{ . }}"{{ end }}>
+<article class="dig"{{ with $p.ncm_id }} data-ncm="{{ int . }}"{{ end }}>
   <div class="dig-card">
     <div class="dig-head">
       <div class="dig-sleeve">
@@ -27,7 +28,7 @@
         </dl>
         <div class="dig-actions">
           {{- with $p.ncm_id }}
-          <a class="sticker dig-play" data-scrap data-play href="https://music.163.com/#/album?id={{ . }}">放这张 ▸</a>
+          <a class="sticker dig-play" data-scrap data-play href="https://music.163.com/#/album?id={{ int . }}">放这张 ▸</a>
           <span class="dig-hint">网易云刚启动没响的话，再点一次</span>
           {{- else }}
           <a class="sticker dig-play" data-scrap href="https://music.163.com/#/search/m/?s={{ printf "%s %s" $p.artist $p.album | urlquery }}&type=10" target="_blank" rel="noopener">网易云里找找</a>
