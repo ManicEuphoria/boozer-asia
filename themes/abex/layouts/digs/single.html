@@ -78,10 +78,11 @@
   const ua = navigator.userAgent;
   const mobile = /Android|iPhone|iPad/i.test(ua);
   const hint = document.querySelector(".dig-hint");
-  // 微信、飞书、QQ 的内置浏览器拦掉所有 App 链接，只能请他换到系统浏览器
+  // 微信、飞书、QQ 的内置浏览器只放行 App 自家网页里的开放标签：先去网易云官方专辑页，在那儿点「打开 App」
+  const web = `https://y.music.163.com/m/album?id=${id}`;
   if (/MicroMessenger|Lark|Feishu|QQ\//i.test(ua)) {
-    hint.textContent = "这里拉不起网易云：点右上角 ··· 选「在浏览器打开」，再点放这张";
-    btn.addEventListener("click", (e) => { e.preventDefault(); hint.classList.add("loud"); });
+    hint.textContent = "微信里要借网易云自己的页面中转：打开后点页面上的「打开 App」";
+    btn.href = web;
     return;
   }
   if (mobile) hint.remove();
@@ -90,7 +91,7 @@
     location.href = url;
     if (!mobile) return;
     // 没装 App 时页面还在前台，退回网易云手机网页
-    const timer = setTimeout(() => { if (!document.hidden) location.href = `https://y.music.163.com/m/album?id=${id}`; }, 2200);
+    const timer = setTimeout(() => { if (!document.hidden) location.href = web; }, 2200);
     document.addEventListener("visibilitychange", () => clearTimeout(timer), { once: true });
   };
   btn.addEventListener("click", (e) => { e.preventDefault(); play(); });
