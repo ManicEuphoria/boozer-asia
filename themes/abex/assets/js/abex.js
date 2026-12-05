@@ -590,6 +590,33 @@ function applyFx() {
 }
 
 decorate();
+// ---- 唱片转速：逐帧调 CSS 旋转动画的 playbackRate，线性变到目标速率，停下时由快到慢、起转时由慢到快 ----
+function spinTo(el, to, ms) {
+  const a = el.getAnimations()[0];
+  if (!a) return; // 减弱动态效果时没有动画
+  if (a.playState === "paused") a.playbackRate = 0;
+  a.play();
+  cancelAnimationFrame(el.spinRaf);
+  const from = a.playbackRate, t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / ms);
+    a.playbackRate = from + (to - from) * k;
+    if (k < 1) el.spinRaf = requestAnimationFrame(step);
+  };
+  el.spinRaf = requestAnimationFrame(step);
+}
+// 首页贴标、唱片墙特推标：悬停转起来，移开后慢慢停下
+[[".bio", "svg"], [".dig-wall .sleeve", ".pick svg"]].forEach(([hover, sel]) => document.querySelectorAll(hover).forEach((h) => {
+  const el = h.querySelector(sel);
+  if (!el) return;
+  h.addEventListener("mouseenter", () => spinTo(el, 1, 300));
+  h.addEventListener("mouseleave", () => spinTo(el, 0, 1500));
+}));
+// 专辑页黑胶：进页面就在转，点一下慢慢停，再点慢慢转起来
+document.querySelectorAll(".dig-sleeve .vinyl").forEach((el) => {
+  let on = true;
+  el.addEventListener("click", () => { on = !on; spinTo(el, on ? 1 : 0, on ? 1200 : 1500); });
+});
 // ---- 窄屏：导航收进一张手写 setlist ----
 const topNav = document.querySelector(".top"), setBtn = document.querySelector(".setlist-btn");
 function setMenu(open) {

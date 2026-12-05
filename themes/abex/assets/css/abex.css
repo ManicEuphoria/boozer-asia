@@ -102,9 +102,8 @@ body:not(.clean) .scrawl:hover, body:not(.clean) .track:hover .scrawl { text-sha
 /* 唱片中心贴标 */
 .bio { left: 24px; top: 6px; z-index: 1; width: 128px; height: 128px; background: none; transform: rotate(-9deg); }
 .bio svg { width: 100%; height: 100%; overflow: visible; }
-/* 贴标悬停时匀速转，移开停在原处，像唱片停下 */
+/* 贴标悬停时匀速转，移开后慢慢停下；转速由 abex.js 的 spinTo 调 */
 :is(.bio, .pick) svg { animation: spin 3.6s linear infinite paused; }
-.bio:hover svg, .sleeve:hover .pick svg { animation-play-state: running; }
 @media (prefers-reduced-motion: reduce) { :is(.bio, .pick) svg { animation: none; } }
 :is(.bio, .pick) .ring { font-family: "Special Elite", monospace; font-size: 11.5px; letter-spacing: .14em; fill: var(--scrap-ink); }
 :is(.bio, .pick) .say { font-family: "Rock Salt", cursive; font-size: 11px; fill: var(--scrap-ink); text-anchor: middle; }
@@ -270,9 +269,8 @@ footer .prism { width: 38px; height: 22px; }
 .dig-head { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 64px; align-items: center; }
 /* 封面是一张拍立得，黑胶从相纸后面露出半张 */
 .dig-sleeve { position: relative; width: 78%; }
-/* 进页面唱机就在转，点黑胶停下，再点接着转 */
+/* 进页面唱机就在转，点黑胶慢慢停下，再点慢慢转起来（abex.js 的 spinTo） */
 .dig-sleeve .vinyl { position: absolute; left: 38%; top: 3%; width: 88%; height: auto; aspect-ratio: 1; animation: spin 3.6s linear infinite; cursor: pointer; }
-.dig-sleeve .vinyl.stopped { animation-play-state: paused; }
 .polaroid { margin: 0; }
 /* 相纸底边留宽，像真的拍立得；写具体一点，压过后面正文配图的通用相纸规则 */
 :is(.dig-sleeve, .dig-wall, .dig-share-art) .polaroid { width: 100%; }
