@@ -163,19 +163,21 @@ function decorate() {
   const sl = document.querySelector(".setlist-btn svg");
   if (sl) sl.innerHTML = `<g class="lines" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">${[5, 12, 19].map((y, i) => `<path d="${wobble([[2 + R() * 2, y + (R() - .5) * 1.5], [15, y + (R() - .5) * 2], [28 - i * 5 - R() * 2, y + (R() - .5) * 1.5]])}"/>`).join("")}</g>
     <g class="x" fill="none" stroke="var(--ember)" stroke-width="2.8" stroke-linecap="round"><path d="${wobble([[6, 3], [15, 12.5], [24, 21]])}"/><path d="${wobble([[24, 3], [14.5, 12], [6, 21]])}"/></g>`;
-  // 唱片中心贴标
-  const bio = document.querySelector(".bio svg");
-  if (bio) bio.innerHTML = `
-    <defs><path id="ring" d="M90 90 m-66 0 a66 66 0 1 1 132 0 a66 66 0 1 1 -132 0"/></defs>
+  // 唱片中心贴标：首页 bio，digs 的特推也贴这一张
+  const label = (svg, id) => { svg.innerHTML = `
+    <defs><path id="${id}" d="M90 90 m-66 0 a66 66 0 1 1 132 0 a66 66 0 1 1 -132 0"/></defs>
     <path d="${wobblyCircle(90, 90, 88, 2.4, 30)}" fill="#141016"/>
     <path d="${wobblyCircle(90, 90, 82, 1.4, 30, .9)}" fill="none" stroke="#3a3340" stroke-width=".8"/>
     <path d="${wobblyCircle(90, 90, 76, 1.4, 30)}" fill="var(--scrap)" stroke="var(--scrap-ink)" stroke-width="1.6"/>
     <path d="${wobblyCircle(90, 90, 58, 1.2, 26, .85)}" fill="none" stroke="var(--crimson)" stroke-width="1.2" opacity=".7"/>
-    <text class="ring"><textPath href="#ring">BOOZER RECORDS · SIDE A · 33⅓ RPM · VOL.00 ·</textPath></text>
+    <text class="ring"><textPath href="#${id}">BOOZER RECORDS · SIDE A · 33⅓ RPM · VOL.00 ·</textPath></text>
     <text class="vol" x="90" y="58">— ba-001 —</text>
     <text class="say" x="90" y="78">code by day,</text>
     <circle cx="90" cy="96" r="3.4" fill="#141016"/>
-    <text class="say" x="90" y="118">booze by night.</text>`;
+    <text class="say" x="90" y="118">booze by night.</text>`; };
+  const bio = document.querySelector(".bio svg");
+  if (bio) label(bio, "ring");
+  document.querySelectorAll(".pick svg").forEach((svg, i) => label(svg, `ring-pick-${i}`));
 }
 
 // ---- 页面底纹：很淡的油画棒笔触，按主题生成一次 ----

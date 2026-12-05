@@ -21,7 +21,7 @@
         {{- else }}<canvas class="cover" data-seed="{{ add 1 $p.id }}" aria-hidden="true"></canvas>{{ end -}}
       </span></figure>
       <span class="name" data-scrap>no.{{ $p.id }}</span>
-      {{- if $p.featured }}<span class="pick" data-scrap>特推</span>{{ end }}
+      {{- if $p.featured }}<span class="pick"><svg viewBox="0 0 180 180" role="img" aria-label="特推"></svg></span>{{ end }}
     </a>
     <span class="dig-cap"><b>{{ $p.album }}</b>{{ $p.artist }} · {{ $p.year }}<em>{{ if $p.featured }}特推 · {{ end }}{{ $p.style }}</em></span>
   </li>
