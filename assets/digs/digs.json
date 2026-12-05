@@ -35,7 +35,8 @@
   "album_intro": "迷幻是散场的东西，磁带偏要把它收住。一九九二年十一月二十一日，在日本一个名字里就带两万伏的地方，一场演出被录了下来，没有厂牌，索性自己发行，五十四分钟，五首歌，从过失、流星的下葬，一路唱到丈量孤独。孤独唱在现场里，热闹而孤独，竟比独处时量得更准。而今这盒磁带自己成了自己的出处，愿那两万伏，至今还亮着。",
   "artist_intro": "Shizuka，九十年代早中期东京地下迷幻场景里一支伟大而失踪的乐队。领队的人偶师与乐队同名，前 Fushitsusha 的 Maki Miura 与 Jun Kosugi 助阵，做的是当时最脆而烈的酸性摇滚之一。人声诡奇，拍子发颤，红糖一样淌过吉他与鼓的流体星云，在失重的光之细工、宇宙的冷与看不见的运动里翻涌。记录寥寥，听者亦寥寥。愿这场星云终被更多耳朵听见。",
   "ncm_id": 178665797,
-  "feedback": "这张的风格略显极端，太实验、太噪音了，鉴赏起来有门槛"
+  "feedback": "这张的风格略显极端，太实验、太噪音了，鉴赏起来有门槛",
+  "featured": false
  },
  {
   "id": 14,
@@ -82,7 +83,8 @@
   "album_intro": null,
   "artist_intro": null,
   "ncm_id": 2011621,
-  "feedback": "这张不错，有 pavement 的部分感觉，但吉他音色更暖一些，听感更少年心气一些"
+  "feedback": "这张不错，有 pavement 的部分感觉，但吉他音色更暖一些，听感更少年心气一些",
+  "featured": false
  },
  {
   "id": 15,
@@ -118,7 +120,8 @@
   "album_intro": null,
   "artist_intro": null,
   "ncm_id": 35357840,
-  "feedback": null
+  "feedback": null,
+  "featured": false
  },
  {
   "id": 16,
@@ -151,7 +154,8 @@
   "album_intro": "生命是个大题目，民谣诗人陈永淘把它唱成歌，一共十五首，唱得质朴而深刻。话不多，分量却在，像有人蹲在河滩上一点一点从沙里淘洗出来的东西。土地向来不说话，歌替它说。愿你听的时候，这些来自灵魂、土地与自然的诗，也在你心里落一次地，扎一回根。",
   "artist_intro": "阿淘站在镁光灯之外，歌声却越过年龄与国界。他摒除商业包装，把生态与生命的关怀同现代社会的批判一并唱进各族群的语言里，词曲皆自生命涌现。首张《头摆个事情》为台湾音乐史开了一扇窗，让草根的力量透进来。疫情风暴里，《极乐》是一帖解药，如今《传弦》以平易的现代语法叙事，知性而感性。歌声自由如风，吹送希望。",
   "ncm_id": 6557,
-  "feedback": null
+  "feedback": null,
+  "featured": false
  },
  {
   "id": 17,
@@ -190,7 +194,8 @@
   "album_intro": "灌木丛里偶尔传出的窸窣，说的便是伦敦的 The Clientele。三个英国人，朋友们议论的莫过于那张淘来的七寸，说这支乐队要改变世界，抑或，至少已经改变了他们自己的世界。那声音迷人，萦绕，脆弱而崇高，又悲惨得有些奇怪。这一版比进口版CD多收三首，What Goes Up、6am Morningside、From A Window，共十三轨。愿它也悄悄改变你的世界。",
   "artist_intro": "The Clientele，家乡与人气之间，隔着一整个大西洋。这支乐队一九九一年成军于伦敦，三个人，主唱兼吉他，鼓，贝斯，唱独立流行和梦幻流行。八张全长，五张迷你专辑，人少而作品多。巡演多在美国走，受欢迎的程度反倒高过本土英国。签的是北卡罗来纳的一家独立厂牌，Merge。愿哪一天，伦敦的耳朵也追上大西洋那头。",
   "ncm_id": 2013952,
-  "feedback": null
+  "feedback": null,
+  "featured": false
  },
  {
   "id": 18,
@@ -222,7 +227,8 @@
   "album_intro": "羽毛是世间最轻的东西，这部片名偏偏要它住进头颅里，轻而执拗，落定之后竟不打算再起飞。这张唱片为 Thomas de Thier 的电影 Des Plumes Dans La Tête 而录，直译过来，就是头上落了羽毛，一根，或者几根。它先属于一部电影，影像散场的时候，羽毛却不跟着散，哪一颗头收留了它，便归哪一颗头慢慢保管着。",
   "artist_intro": "声音越简约，越叫人拿捏不住，听的人只得跟着走。这位 1971 年生人，以钢琴与提琴揉合静谧的电子氛围，安放这般简约而几近无调的声音，十指落在黑白琴键上如何翻动，向来不肯交代清楚。急也没用。倘若肯把耳朵交出去，剩下的，他自会安排。愿你听得进去，也听得安稳。",
   "ncm_id": 1748528,
-  "feedback": null
+  "feedback": null,
+  "featured": false
  },
  {
   "id": 21,
@@ -255,7 +261,8 @@
   "album_intro": null,
   "artist_intro": null,
   "ncm_id": 133660001,
-  "feedback": null
+  "feedback": null,
+  "featured": false
  },
  {
   "id": 22,
@@ -295,7 +302,8 @@
   "album_intro": null,
   "artist_intro": "暗而能舞的电子哥特，是 Clan of Xymox 签名式的声音，他们也是 4AD 倚重的中坚。这支乐队上世纪八十年代成立于阿姆斯特丹，写歌的原是 Moorings、Wolbert、Nooten 三个人，头两张专辑交予 4AD，后两张转投 Wing，竟还在美国打中一回榜。而今写歌的只剩 Moorings 一人，好在世界各地都有听他们的人，巡演与唱片，一样也没停。",
   "ncm_id": 1575853,
-  "feedback": null
+  "feedback": null,
+  "featured": false
  },
  {
   "id": 23,
@@ -342,7 +350,8 @@
   "album_intro": null,
   "artist_intro": "一支把上瘾、人际关系与外在形象写进歌里的乐队，主唱Cory Castro的手腕上，纹着的却是一枚精灵球。Free Throw，2012年4月成立于田纳西州纳什维尔，是五个高中毕业后来当地音乐现场认识的年轻人，做情绪摇滚，也沾朋克与后硬核，歌名干脆向《精灵宝可梦》借。沉重而天真，就这么长在同一支乐队身上，倒也相安无事。愿他们永远 Better Have Burn Heal。",
   "ncm_id": 79724466,
-  "feedback": null
+  "feedback": null,
+  "featured": false
  },
  {
   "id": 24,
@@ -382,7 +391,8 @@
   "album_intro": null,
   "artist_intro": "Boogie Belgique，欧美地区的男歌手，介绍他的话不多，好在名字一说就是两遍。那首在网易云挂着热门的《Volta》，收进一张同样叫《Volta》的专辑，一个名字既作歌名又作专辑名，干脆而体面。是取名时偷了懒，抑或笃定到觉得一个名字就够用，无从查起，也不必查，点开听就是了。愿歌与专辑，各自都好。",
   "ncm_id": 35661405,
-  "feedback": null
+  "feedback": null,
+  "featured": false
  },
  {
   "id": 25,
@@ -415,6 +425,55 @@
   "album_intro": "新船，旧去处。梦飞船带着新专辑《梦飞船航行记录3》起航，船身是崭新的，船头却指向从前。他们要的也简单，请大家听复古音乐。这趟航行最重要的行李，莫过于复古两个字，它既是船票，也是航海图。新而复古，是这张唱片最短的注脚。倘若怀旧也算一种航行，愿这一程风顺，愿每个听的人都赶得上船。",
   "artist_intro": "梦飞船的声音，带着千禧年代的气息，也带着都市的质感。三个新加坡人，和声分得清层次，下笔真挚而细腻。一九九七年成军，林倛玉、苏梽诚、刘晋旭，三张录音室专辑，一首《不值得》，不同世代的人至今还在听，还在唱。而今三人重新并肩，各自带着人生的积累，新单曲叫《陪我勇敢》。愿这艘船的下一段航程，一路都有人同飞。",
   "ncm_id": 36267,
-  "feedback": null
+  "feedback": null,
+  "featured": false
+ },
+ {
+  "id": 26,
+  "date": "2026-12-06T02:47:24+08:00",
+  "style_key": "soul-rnb",
+  "style": "灵魂乐、R&B 与放克",
+  "grade": "A",
+  "tier": "口碑",
+  "artist": "Khruangbin",
+  "album": "The Universe Smiles Upon You",
+  "year": 2015,
+  "label": "Night Time Stories",
+  "cover": "26.jpg",
+  "scores": [
+   {
+    "source": "豆瓣",
+    "score": "8.6",
+    "scale": 10,
+    "count": 938,
+    "url": "https://music.douban.com/subject/26633195/"
+   },
+   {
+    "source": "RYM",
+    "score": "3.48",
+    "scale": 5,
+    "count": 2926,
+    "url": "https://rateyourmusic.com/artist/khruangbin"
+   },
+   {
+    "source": "AOTY",
+    "score": "76",
+    "scale": 100,
+    "count": 408,
+    "url": "https://www.albumoftheyear.org/album/44736-khruangbin-the-universe-smiles-upon-you.php"
+   }
+  ],
+  "why": "Khruangbin 在泰语里是「飞机」。这支休斯敦三人组的起点，是贝斯手 Laura Lee 和吉他手 Mark Speer 一起迷上的一批六七十年代泰国放克磁带。首张专辑录在 Speer 家位于得州小镇 Burton 的谷仓里，乐队对此只解释了一句：在谷仓里做音乐，对我们来说说得通。于是这四十分钟几乎不开口，泰国 luk thung 的旋律、冲浪吉他的混响和灵魂乐的律动，在一间谷仓里被慢慢晒暖。Paste 说它是「一场细微的舞，由许多小动作连成的星座」，Stereogum 说它律动扎实，又像在做梦。豆瓣有条短评只写了一句：这张比后来那张更飞。名叫飞机的乐队，起飞就是这一张。",
+  "listen": [
+   "People Everywhere (Still Alive)",
+   "White Gloves",
+   "Zionsville"
+  ],
+  "caveat": "它松弛到近乎不设防。RYM 上有人嫌它速度一成不变、吉他泡在混响里发淡，想听起伏和爆点的人，可能整张都在等。",
+  "album_intro": "2015 年 11 月 6 日发行，出自 Late Night Tales 旗下的 Night Time Stories。十首歌，三十九分四十秒，在谷仓里录完，再拿到一处叫 Tree House 的地方混音，制作是 Mark Speer 与 Steve Christensen。客座的 Will Van Horn 添了一把踏板钢棒吉他，铅笔素描出自 Laura Lee 之手。十首里只有《The Man Who Took My Sunglasses》不是他们自己写的，作者是 Andrew Wilkins。这张唱片在乐队手里也没就此封存，2025 年他们把它整张重录了一遍，叫《The Universe Smiles Upon You ii》。",
+  "artist_intro": "得克萨斯州休斯敦的三人乐队，贝斯 Laura Lee，吉他 Mark Speer，鼓 Donald “DJ” Johnson Jr.。Lee 和 Speer 因泰国放克磁带结识，那些磁带多半来自一个叫 Monrakplengthai 的博客，Johnson 带来的则是福音与嘻哈制作的底子。2013 年，Bonobo 把他们的《A Calf Born in Winter》收进自己编选的 Late Night Tales。此后的《Con Todo el Mundo》转向西班牙与中东，2022 年又与马里吉他手 Vieux Farka Touré 合作《Ali》，唱的是他父亲 Ali Farka Touré 的歌。录音始终回 Burton 那间谷仓，乐队说，它是乐队的一员。",
+  "ncm_id": 3394490,
+  "feedback": null,
+  "featured": true
  }
 ]
