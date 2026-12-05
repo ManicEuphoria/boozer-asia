@@ -270,8 +270,9 @@ footer .prism { width: 38px; height: 22px; }
 .dig-head { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 64px; align-items: center; }
 /* 封面是一张拍立得，黑胶从相纸后面露出半张 */
 .dig-sleeve { position: relative; width: 78%; }
-.dig-sleeve .vinyl { position: absolute; left: 38%; top: 3%; width: 88%; height: auto; aspect-ratio: 1; animation: spin 3.6s linear infinite paused; }
-.dig-sleeve:hover .vinyl { animation-play-state: running; }
+/* 进页面唱机就在转，点黑胶停下，再点接着转 */
+.dig-sleeve .vinyl { position: absolute; left: 38%; top: 3%; width: 88%; height: auto; aspect-ratio: 1; animation: spin 3.6s linear infinite; cursor: pointer; }
+.dig-sleeve .vinyl.stopped { animation-play-state: paused; }
 .polaroid { margin: 0; }
 /* 相纸底边留宽，像真的拍立得；写具体一点，压过后面正文配图的通用相纸规则 */
 :is(.dig-sleeve, .dig-wall, .dig-share-art) .polaroid { width: 100%; }
