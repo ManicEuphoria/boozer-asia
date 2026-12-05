@@ -343,5 +343,45 @@
   "artist_intro": "一支把上瘾、人际关系与外在形象写进歌里的乐队，主唱Cory Castro的手腕上，纹着的却是一枚精灵球。Free Throw，2012年4月成立于田纳西州纳什维尔，是五个高中毕业后来当地音乐现场认识的年轻人，做情绪摇滚，也沾朋克与后硬核，歌名干脆向《精灵宝可梦》借。沉重而天真，就这么长在同一支乐队身上，倒也相安无事。愿他们永远 Better Have Burn Heal。",
   "ncm_id": 79724466,
   "feedback": null
+ },
+ {
+  "id": 24,
+  "date": "2026-12-05T18:20:42+08:00",
+  "style_key": "electronic",
+  "style": "电子与氛围",
+  "grade": "B",
+  "tier": "遗珠",
+  "artist": "Boogie Belgique",
+  "album": "Volta",
+  "year": 2016,
+  "label": "Cold Busted",
+  "cover": "24.jpg",
+  "scores": [
+   {
+    "source": "豆瓣",
+    "score": "9.0",
+    "scale": 10,
+    "count": 338,
+    "url": "https://music.douban.com/subject/30158278/"
+   },
+   {
+    "source": "RYM",
+    "score": "3.45",
+    "scale": 5,
+    "count": 70,
+    "url": "https://rateyourmusic.com/release/album/boogie-belgique/volta/"
+   }
+  ],
+  "why": "豆瓣上听这张的人也常听 Polo & Pan《Caravelle》，两张都把旧唱片的质感做成了轻快的电子，Volta 挖得更老。RYM 把它归在 downtempo、lounge 和 electro swing，Ohmega Watts 说它抓住了 boogie 与 breakbeat funk 的精髓，又铺了一层氛围；soundgeek 的评价是轻快、阳光，录音非常好。",
+  "listen": [
+   "Every Time",
+   "Volta",
+   "Lights Out"
+  ],
+  "caveat": "录音室味很浓，soundgeek 嫌它精致到不够「真」；也有豆瓣短评觉得亮点集中在几首单曲上。",
+  "album_intro": null,
+  "artist_intro": "Boogie Belgique，欧美地区的男歌手，介绍他的话不多，好在名字一说就是两遍。那首在网易云挂着热门的《Volta》，收进一张同样叫《Volta》的专辑，一个名字既作歌名又作专辑名，干脆而体面。是取名时偷了懒，抑或笃定到觉得一个名字就够用，无从查起，也不必查，点开听就是了。愿歌与专辑，各自都好。",
+  "ncm_id": 35661405,
+  "feedback": null
  }
 ]
