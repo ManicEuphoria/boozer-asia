@@ -1,0 +1,36 @@
+{{- /* 分享卡片（微信、Telegram、X 读 og / twitter）。图按顺序找：
+     digs 用发布管道截的分享图（assets/digs/share/<id>.jpg）；文章用第一张配图；都没有用首页那幅画（assets/share.jpg） */}}
+{{- $p := .page }}
+{{- $img := "" }}
+{{- if and $p.IsPage (eq $p.Section "digs") }}
+  {{- with resources.Get (printf "digs/share/%d.jpg" (int $p.Params.id)) }}{{ $img = . }}{{ end }}
+{{- end }}
+{{- if not $img }}
+  {{- range $p.Resources.ByType "image" }}
+    {{- if and (not $img) (not (in (slice "svg" "gif") .MediaType.SubType)) }}{{ $img = . }}{{ end }}
+  {{- end }}
+{{- end }}
+{{- if not $img }}{{ $img = resources.Get "share.jpg" }}{{ end }}
+{{- /* 缩略图在微信里只有拇指大：统一压到 800×420、中等质量，十几到几十 KB */}}
+{{- $img = $img.Fill "800x420 Center q62 jpg" }}
+<meta property="og:url" content="{{ $p.Permalink }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ $p.Title }}">
+<meta property="og:description" content="{{ .desc }}">
+<meta property="og:locale" content="{{ replace site.Language.LanguageCode "-" "_" }}">
+<meta property="og:type" content="{{ if $p.IsPage }}article{{ else }}website{{ end }}">
+{{- if $p.IsPage }}
+<meta property="article:section" content="{{ $p.Section }}">
+<meta property="article:published_time" content="{{ $p.Date.Format "2006-01-02T15:04:05-07:00" }}">
+<meta property="article:modified_time" content="{{ $p.Lastmod.Format "2006-01-02T15:04:05-07:00" }}">
+{{- range $p.Params.tags }}
+<meta property="article:tag" content="{{ . }}">
+{{- end }}
+{{- end }}
+<meta property="og:image" content="{{ $img.Permalink }}">
+<meta property="og:image:width" content="{{ $img.Width }}">
+<meta property="og:image:height" content="{{ $img.Height }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ $p.Title }}">
+<meta name="twitter:description" content="{{ .desc }}">
+<meta name="twitter:image" content="{{ $img.Permalink }}">

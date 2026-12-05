@@ -269,8 +269,8 @@ footer .prism { width: 38px; height: 22px; }
 .dig-sleeve:hover .vinyl { animation-play-state: running; }
 .polaroid { margin: 0; }
 /* 相纸底边留宽，像真的拍立得；写具体一点，压过后面正文配图的通用相纸规则 */
-:is(.dig-sleeve, .dig-wall) .polaroid { width: 100%; }
-:is(.dig-sleeve, .dig-wall) .polaroid > .paper { padding: 6% 6% 22%; }
+:is(.dig-sleeve, .dig-wall, .dig-share-art) .polaroid { width: 100%; }
+:is(.dig-sleeve, .dig-wall, .dig-share-art) .polaroid > .paper { padding: 6% 6% 22%; }
 .polaroid :is(img, canvas) { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
 .dig-sleeve .polaroid { position: relative; z-index: 1; }
 .dig-title { font-family: "Londrina Solid", "Noto Sans SC", sans-serif; font-weight: 900; font-size: clamp(40px, 5.4vw, 70px); line-height: 1.02; text-shadow: 6px 4px 12px var(--ghost); overflow-wrap: anywhere; }
@@ -316,6 +316,23 @@ footer .prism { width: 38px; height: 22px; }
 .dig-cap { display: block; margin-top: 16px; font-family: "Special Elite", "Noto Serif SC", serif; font-size: 12.5px; line-height: 1.6; letter-spacing: .04em; color: var(--muted); }
 .dig-cap b { display: block; margin-bottom: 2px; font-family: var(--type, "Special Elite", "Noto Serif SC", serif); font-size: 16px; font-weight: 400; letter-spacing: .02em; color: var(--ink); }
 .dig-cap em { display: block; margin-top: 2px; font-style: normal; font-family: "Special Elite", "Noto Sans SC", monospace; font-size: 11px; letter-spacing: .12em; color: var(--ember); }
+/* 分享图画面：只在 ?share 时铺满左上角 1200×630，供发布管道截图 */
+.dig-share { display: none; }
+.sharing .dig-share { position: fixed; z-index: 100; left: 0; top: 0; display: grid; grid-template-columns: 1fr 630px 1fr; width: 1200px; height: 630px; overflow: hidden; background: var(--bg) var(--tile, none); }
+.dig-share-text { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 4px 0 36px; }
+.dig-share-text strong { font-family: "Londrina Solid", "Noto Sans SC", sans-serif; font-weight: 900; font-size: 38px; line-height: 1.04; text-shadow: 5px 3px 10px var(--ghost); overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.dig-share-text span { font-family: "Special Elite", "Noto Serif SC", serif; font-size: 17px; line-height: 1.5; }
+.dig-share-text em { font-style: normal; font-family: "Special Elite", "Noto Sans SC", monospace; font-size: 13px; letter-spacing: .14em; color: var(--ember); }
+.dig-share-art { position: relative; }
+.dig-share-art .vinyl { position: absolute; left: 236px; top: 112px; width: 330px; height: 330px; }
+.dig-share-art .polaroid { position: absolute; z-index: 1; left: 92px; top: 92px; width: 340px; }
+.dig-share-no { position: absolute; z-index: 2; left: 70px; top: 448px; padding: 3px 16px 4px; background: var(--scrap); color: var(--scrap-ink); font-family: "Londrina Solid", "Anton", sans-serif; font-weight: 900; font-size: 30px; transform: rotate(-4deg); }
+.dig-share-side { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 0 44px 0 20px; }
+.dig-share-side dt { font-family: "Special Elite", "Noto Sans SC", monospace; font-size: 13px; letter-spacing: .14em; color: var(--muted); }
+.dig-share-side dd { font-family: "Space Mono", monospace; font-size: 15px; color: var(--muted); }
+.dig-share-side dd b { font-size: 40px; font-weight: 700; color: var(--ink); }
+.dig-share-side .dig-grade dd b { color: var(--ember); }
+.dig-share-side p { margin-top: 10px; font-family: "Special Elite", monospace; font-size: 13px; letter-spacing: .16em; color: var(--muted); }
 @media (max-width: 860px) {
   .dig { margin: 28px auto 80px; }
   .dig-head { grid-template-columns: minmax(0, 1fr); gap: 30px; }

@@ -5,7 +5,8 @@
 <link rel="icon" type="image/png" href="{{ "favicon.png" | relURL }}">
 <link rel="apple-touch-icon" href="{{ "favicon.png" | relURL }}">
 {{- with .Params.robots }}<meta name="robots" content="{{ . }}">{{ end }}
-<meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ if .IsPage }}{{ .Summary | plainify | truncate 140 }}{{ else }}{{ site.Params.bio }}{{ end }}{{ end }}">
+{{- $desc := site.Params.bio }}{{ with or .Description .Params.description }}{{ $desc = . }}{{ else }}{{ if .IsPage }}{{ $desc = .Summary | plainify | truncate 140 }}{{ end }}{{ end }}
+<meta name="description" content="{{ $desc }}">
 <script>
   // 先于渲染确定主题，避免闪烁
   document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -17,7 +18,6 @@
 <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ site.Title }}">
 {{- end }}
 {{- if or .Params.math site.Params.math }}{{ partial "math.html" . }}{{ end }}
-{{- template "_internal/opengraph.html" . }}
-{{- template "_internal/twitter_cards.html" . }}
+{{- partial "share.html" (dict "page" . "desc" $desc) }}
 <link rel="canonical" href="{{ .Permalink }}">
 </head>

@@ -1,13 +1,17 @@
 {{- /* 唱片推荐：album-recommend skill 从数据库全量导出到 assets/digs/digs.json，一条一页
-     list local：只在 digs 栏目里列出，不进首页、文章导航和 RSS */}}
+     list local：只在 digs 栏目里列出，不进首页、文章导航和 RSS
+     标题和描述按分享卡片写：微信里标题占两行，描述放编号、风格、评分和推荐理由的开头 */}}
 {{- with resources.Get "digs/digs.json" }}
   {{- range . | transform.Unmarshal }}
+    {{- $bits := slice (printf "dig no.%v" .id) .style (string .year) }}
+    {{- range .scores }}{{ $bits = $bits | append (printf "%s %s" .source .score) }}{{ end }}
+    {{- $bits = $bits | append (printf "%s %s" .grade .tier) }}
     {{- $.AddPage (dict
       "kind" "page"
       "path" (string .id)
-      "title" (printf "%s — %s" .album .artist)
+      "title" (printf "《%s》%s" .album .artist)
       "dates" (dict "date" (time.AsTime .date))
-      "params" .
+      "params" (merge . (dict "description" (printf "%s。%s" (delimit $bits " · ") (.why | truncate 90 | htmlUnescape))))
       "build" (dict "list" "local")
     ) }}
   {{- end }}

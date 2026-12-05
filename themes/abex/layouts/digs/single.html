@@ -68,6 +68,31 @@
     {{- with $newer }}<a class="next" href="{{ .RelPermalink }}"><small>dug later →</small><strong>{{ .Params.album }}</strong></a>{{ end }}
   </nav>
   <p class="fin"><a href="{{ "digs/" | relURL }}">— back to the digs —</a></p>
+
+  {{- /* 分享图（og:image）的画面：平时不显示，发布管道带 ?share 打开，截成 1200×630。
+       拍立得放在正中 630 见方里，微信裁成方形缩略图时主体完整；两侧文字只在大卡片里看得到 */}}
+  <script>if (new URLSearchParams(location.search).has("share")) document.documentElement.classList.add("sharing");</script>
+  <div class="dig-share" aria-hidden="true">
+    <div class="dig-share-text">
+      <div class="kicker">dig no.{{ $p.id }}</div>
+      <strong class="rough">{{ $p.album }}</strong>
+      <span>{{ $p.artist }} · {{ $p.year }}</span>
+      <em>{{ $p.style }}</em>
+    </div>
+    <div class="dig-share-art">
+      <canvas class="vinyl" data-seed="{{ $p.id }}"{{ with $cover }} data-img="{{ . }}"{{ end }}></canvas>
+      <figure class="polaroid"><span class="ph">
+        {{- with $cover }}<img src="{{ . }}" alt="">
+        {{- else }}<canvas class="cover" data-seed="{{ add 1 $p.id }}"></canvas>{{ end -}}
+      </span></figure>
+      <span class="dig-share-no" data-scrap>no.{{ $p.id }}</span>
+    </div>
+    <dl class="dig-share-side">
+      {{- range first 2 $p.scores }}<div><dt>{{ .source }}</dt><dd><b>{{ .score }}</b>/{{ .scale }}</dd></div>{{ end }}
+      <div class="dig-grade"><dt>grade</dt><dd><b>{{ $p.grade }}</b> {{ $p.tier }}</dd></div>
+      <p>boozer.asia/digs</p>
+    </dl>
+  </div>
 </article>
 <script>
 (() => {
