@@ -235,7 +235,7 @@
   "album": "Dengue Fever Presents: Electric Cambodia",
   "year": 2010,
   "label": "Minky Records",
-  "cover": null,
+  "cover": "21.jpg",
   "scores": [
    {
     "source": "豆瓣",
@@ -254,7 +254,7 @@
   "caveat": "磁带和黑胶翻出来的底噪、声场都旧，十四首的编曲路数也近，一口气听下来容易糊成一片。",
   "album_intro": null,
   "artist_intro": null,
-  "ncm_id": null,
+  "ncm_id": 133660001,
   "feedback": null
  }
 ]
