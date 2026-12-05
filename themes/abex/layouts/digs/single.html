@@ -16,7 +16,7 @@
         </span></figure>
       </div>
       <div class="dig-notes">
-        <div class="kicker">dig no.{{ $p.id }} · {{ $p.style }}</div>
+        <div class="kicker">dig no.{{ $p.id }}{{ if $p.featured }} · 特推{{ end }} · {{ $p.style }}</div>
         <h1 class="dig-title rough">{{ $p.album }}</h1>
         <p class="dig-by">{{ $p.artist }}<span> · {{ $p.year }}{{ with $p.label }} · {{ . }}{{ end }}</span></p>
         <div class="line" data-line></div>
@@ -74,7 +74,7 @@
   <script>if (new URLSearchParams(location.search).has("share")) document.documentElement.classList.add("sharing");</script>
   <div class="dig-share" aria-hidden="true">
     <div class="dig-share-text">
-      <div class="kicker">dig no.{{ $p.id }}</div>
+      <div class="kicker">dig no.{{ $p.id }}{{ if $p.featured }} · 特推{{ end }}</div>
       <strong class="rough">{{ $p.album }}</strong>
       <span>{{ $p.artist }} · {{ $p.year }}</span>
       <em>{{ $p.style }}</em>

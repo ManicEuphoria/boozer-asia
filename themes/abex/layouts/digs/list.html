@@ -1,5 +1,5 @@
 {{- define "main" }}
-{{- /* digs：挖到的唱片插成一面墙，最新的在最前；封面是拍立得，悬停时黑胶从后面滑出来（沿用 tags 的唱片架） */}}
+{{- /* digs：挖到的唱片插成一面墙，特推钉在最前，其余最新的在前；封面是拍立得，悬停时黑胶从后面滑出来（沿用 tags 的唱片架） */}}
 <canvas class="band" id="band" data-seed="{{ add 1 (mod (hash.FNV32a .Title) 9973) }}" aria-hidden="true"></canvas>
 <header class="page-head">
   <h1 class="page-title rough">digs</h1>
@@ -8,7 +8,8 @@
 <div class="side"><span>the wall</span><span>newest first</span></div>
 <div class="line" data-line></div>
 <ul class="crate dig-wall">
-  {{- range sort .RegularPages "Params.id" "desc" }}
+  {{- $digs := sort .RegularPages "Params.id" "desc" }}
+  {{- range union (where $digs "Params.featured" true) $digs }}
   {{- $p := .Params }}
   <li>
     <a class="sleeve" href="{{ .RelPermalink }}">
@@ -20,8 +21,9 @@
         {{- else }}<canvas class="cover" data-seed="{{ add 1 $p.id }}" aria-hidden="true"></canvas>{{ end -}}
       </span></figure>
       <span class="name" data-scrap>no.{{ $p.id }}</span>
+      {{- if $p.featured }}<span class="pick" data-scrap>特推</span>{{ end }}
     </a>
-    <span class="dig-cap"><b>{{ $p.album }}</b>{{ $p.artist }} · {{ $p.year }}<em>{{ $p.style }}</em></span>
+    <span class="dig-cap"><b>{{ $p.album }}</b>{{ $p.artist }} · {{ $p.year }}<em>{{ if $p.featured }}特推 · {{ end }}{{ $p.style }}</em></span>
   </li>
   {{- end }}
 </ul>

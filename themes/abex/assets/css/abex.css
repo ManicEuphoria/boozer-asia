@@ -313,6 +313,9 @@ footer .prism { width: 38px; height: 22px; }
 .dig-wall .polaroid { position: relative; z-index: 1; }
 .dig-wall .polaroid .cover { position: static; }
 .dig-wall .name { bottom: 4%; font-size: 18px; }
+/* 特推：钉在墙最前，拍立得右上角贴一张火漆色纸片 */
+.dig-wall .pick { position: absolute; z-index: 2; right: -12px; top: -10px; padding: 4px 12px 5px 14px; background: var(--ember); color: #160f0b;
+  font-family: "Noto Sans SC", sans-serif; font-weight: 900; font-size: 17px; letter-spacing: .22em; transform: rotate(5deg); }
 .dig-cap { display: block; margin-top: 16px; font-family: "Special Elite", "Noto Serif SC", serif; font-size: 12.5px; line-height: 1.6; letter-spacing: .04em; color: var(--muted); }
 .dig-cap b { display: block; margin-bottom: 2px; font-family: var(--type, "Special Elite", "Noto Serif SC", serif); font-size: 16px; font-weight: 400; letter-spacing: .02em; color: var(--ink); }
 .dig-cap em { display: block; margin-top: 2px; font-style: normal; font-family: "Special Elite", "Noto Sans SC", monospace; font-size: 11px; letter-spacing: .12em; color: var(--ember); }
