@@ -475,5 +475,45 @@
   "ncm_id": 3394490,
   "feedback": null,
   "featured": true
+ },
+ {
+  "id": 27,
+  "date": "2026-12-07T09:24:58+08:00",
+  "style_key": "folk",
+  "style": "民谣与唱作",
+  "grade": "B",
+  "tier": "遗珠",
+  "artist": "Julie Fowlis",
+  "album": "Cuilidh",
+  "year": 2007,
+  "label": "Machair Records",
+  "cover": "27.jpg",
+  "scores": [
+   {
+    "source": "豆瓣",
+    "score": "8.2",
+    "scale": 10,
+    "count": 104,
+    "url": "https://music.douban.com/subject/2118555/"
+   },
+   {
+    "source": "AOTY",
+    "score": "79",
+    "scale": 100,
+    "count": 6,
+    "url": "https://www.albumoftheyear.org/ratings/6-highest-rated/2000s/37"
+   }
+  ],
+  "why": "从你收藏的 Vashti Bunyan《Just Another Diamond Day》出发，这张可以接着听到苏格兰外赫布里底群岛的传统民谣。Julie Fowlis 的嗓音清亮，开场就有小提琴和吉他托着轻快的旋律。到了当地的 puirt-à-beul 快唱，盖尔语的字句唱得又快又清楚，人声本身就带着舞曲的节拍。",
+  "listen": [
+   "Hùg Air A' Bhonaid Mhòir",
+   "Puirt-a-beul Set"
+  ],
+  "caveat": "唱词都是苏格兰盖尔语，舞曲之间也穿插了几首慢板叙事歌。",
+  "album_intro": null,
+  "artist_intro": "这位生于一九七九年、能唱而能奏的苏格兰民谣歌手，把大半的歌，都交给了一门盖尔语。听的人不必先懂这门语言，也不必急着去查字典，倘若一时听不懂，由它去便是，歌自己会想办法。愿你先听见它，再听懂它。听懂的事，交给往后的日子，日子长得很，不急。Julie Fowlis。",
+  "ncm_id": 1724517,
+  "feedback": null,
+  "featured": false
  }
 ]
