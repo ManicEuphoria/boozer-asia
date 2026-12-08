@@ -515,5 +515,45 @@
   "ncm_id": 1724517,
   "feedback": null,
   "featured": false
+ },
+ {
+  "id": 28,
+  "date": "2026-12-08T10:04:24+08:00",
+  "style_key": "soul-rnb",
+  "style": "灵魂乐、R&B 与放克",
+  "grade": "A",
+  "tier": "经典",
+  "artist": "Frank Ocean",
+  "album": "channel ORANGE",
+  "year": 2012,
+  "label": "Def Jam",
+  "cover": "28.jpg",
+  "scores": [
+   {
+    "source": "豆瓣",
+    "score": "9.2",
+    "scale": 10,
+    "count": 12763,
+    "url": "https://music.douban.com/subject/10810770/"
+   },
+   {
+    "source": "RYM",
+    "score": "3.88",
+    "scale": 5,
+    "count": 52226,
+    "url": "https://rateyourmusic.com/release/album/frank-ocean/channel-orange"
+   }
+  ],
+  "why": "他库里的 Daniel Caesar《NEVER ENOUGH》和 JMSN《Velvet》走的 alternative R&B 路线，公认的源头经典就是这张 2012 年的 channel ORANGE。RYM 给它的气质标签是 warm、lush、mellow、summer，豆瓣短评说它「没有一首烂歌，如此多变又如此协调」，近 1.3 万评分人里 67% 打了五星。Frank Ocean 他红心过一首歌，但这张整张没听过。",
+  "listen": [
+   "Thinkin Bout You",
+   "Pyramids"
+  ],
+  "caveat": "开场和曲间夹着对话式 skit，初听会觉得怪异、慢热——豆瓣短评的原话是「怪异之下又暗藏惊喜」，想直奔旋律就从 Thinkin Bout You 开始。",
+  "album_intro": "尚未发片，名声先至。生于加州，长在纽奥良，泡进爵士海洋，靠打杂换录音室的租金，飓风毁了家，遂迁洛杉矶替碧昂丝们写歌。二〇一二年入选BBC英国新声音，channel ORANGE登基十国iTunes。R&B舒缓，Jazz温润，Funky律动明亮，整张唱片是一场精彩而私密的对话。热闹是榜单的，愿这场对话，一直有人听。",
+  "artist_intro": "歌先从他手里过，再从别人嘴里出。新奥尔良人，替比伯、约翰传奇捉刀，二〇一一年《Nostalgia, Ultra》问世，坎耶、碧昂丝与Jay-Z听见了这个人，他算是为自己开了腔。次年七月，《Channel Orange》里写有一封公开信，媒体试听先漏了消息，遂提前把全文放上Tumblr，仓促而郑重，成了首个公开承认曾爱上同性的主流非裔音乐人。再往后，跳票一年，视觉专辑《Endless》与录音棚专辑《Blonde》一同交付。而今的歌多是一首一首地来，那就一首一首地听吧。",
+  "ncm_id": 1631862,
+  "feedback": null,
+  "featured": false
  }
 ]
