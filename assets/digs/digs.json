@@ -555,5 +555,46 @@
   "ncm_id": 1631862,
   "feedback": null,
   "featured": false
+ },
+ {
+  "id": 29,
+  "date": "2026-12-09T13:05:56+08:00",
+  "style_key": "hiphop",
+  "style": "嘻哈与 Jazz Rap",
+  "grade": "A",
+  "tier": "经典",
+  "artist": "Avantdale Bowling Club",
+  "album": "Avantdale Bowling Club",
+  "year": 2018,
+  "label": "Years Gone By",
+  "cover": "29.jpg",
+  "scores": [
+   {
+    "source": "豆瓣",
+    "score": "9.0",
+    "scale": 10,
+    "count": 250,
+    "url": "https://music.douban.com/subject/30330558/"
+   },
+   {
+    "source": "RYM",
+    "score": "3.62",
+    "scale": 5,
+    "count": 5000,
+    "url": "https://rateyourmusic.com/release/album/avantdale-bowling-club/avantdale-bowling-club/"
+   }
+  ],
+  "why": "Loyle Carner 两张都在你库里，Kevin Abstract 红心九首，你吃的是把私事写在松弛鼓点上的那种说唱。这张走的是同一条路，只是往爵士那头走到底：新西兰人 Tom Scott 干脆请父亲 Peter Scott 来弹贝斯（豆瓣短评），八首歌五到九分钟，器乐自己走完一圈再回到词，豆瓣短评说它「顺滑如水」「好浓的爵士味」。",
+  "listen": [
+   "Years Gone By",
+   "Pocket Lint",
+   "Water Medley"
+  ],
+  "caveat": "八首都五六分钟往上，钩子少，RYM 上就有人嫌它全在铺陈、没有副歌；想要短促 hook 的人会走神。",
+  "album_intro": null,
+  "artist_intro": null,
+  "ncm_id": 71816200,
+  "feedback": null,
+  "featured": false
  }
 ]
