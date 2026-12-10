@@ -596,45 +596,5 @@
   "ncm_id": 71816200,
   "feedback": null,
   "featured": false
- },
- {
-  "id": 31,
-  "date": "2026-12-10T14:13:15+08:00",
-  "style_key": "classical",
-  "style": "古典与现代古典",
-  "grade": "A",
-  "tier": "口碑",
-  "artist": "Arvo Pärt",
-  "album": "Arvo Pärt: Tabula Rasa",
-  "year": 1984,
-  "label": "ECM New Series",
-  "cover": "31.jpg",
-  "scores": [
-   {
-    "source": "豆瓣",
-    "score": "9.1",
-    "scale": 10,
-    "count": 299,
-    "url": "https://music.douban.com/subject/24738000/"
-   },
-   {
-    "source": "AOTY",
-    "score": "84",
-    "scale": 100,
-    "count": 683,
-    "url": "https://www.albumoftheyear.org/album/51487-gidon-kremer-arvo-part-tabula-rasa.php"
-   }
-  ],
-  "why": "如果你喜欢 Cicada《走入有雾的森林》里器乐慢慢展开的感觉，可以从帕特的《Fratres》听进去。吉顿·克莱默的小提琴和基思·贾勒特的钢琴先把节奏立起来，后面同一首曲子换成十二把大提琴。到末尾的《Silentium》，预置钢琴在持续的低音上缓缓上行。这张也是 ECM New Series 的开篇唱片。",
-  "listen": [
-   "Fratres (for violin and piano)",
-   "Tabula Rasa: II. Silentium"
-  ],
-  "caveat": "《Silentium》接近 17 分钟，速度很慢，适合留一段安静的时间听。",
-  "album_intro": null,
-  "artist_intro": "来处只有一行，承认却来自两洲。这位一九三五年九月十一日生于派德、在塔林长大的爱沙尼亚作曲家，而今是美国文学艺术学会的荣誉会员，也是瑞典皇家音乐学会的会员，两本名册都远，而具体。其间的事，就交给唱片了，一张接一张，慢慢听。",
-  "ncm_id": 104813,
-  "feedback": null,
-  "featured": false
  }
 ]
