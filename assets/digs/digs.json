@@ -596,5 +596,38 @@
   "ncm_id": 71816200,
   "feedback": null,
   "featured": false
+ },
+ {
+  "id": 30,
+  "date": "2026-12-10T14:06:31+08:00",
+  "style_key": "folk",
+  "style": "民谣与唱作",
+  "grade": "B",
+  "tier": "遗珠",
+  "artist": "U Ba Than",
+  "album": "Basic Method in Music Volume 1",
+  "year": 1970,
+  "label": null,
+  "cover": null,
+  "scores": [
+   {
+    "source": "AOTY",
+    "score": "75",
+    "scale": 100,
+    "count": 26,
+    "url": "https://www.albumoftheyear.org/album/254607--u-ba-than-basic-method-in-music-volume-1.php"
+   }
+  ],
+  "why": "从你收藏的瓦依那《西部老爸》出发，这次想把你带到缅甸，听当地的传统旋律怎样落在一件乐器上。U Ba Than 用缅甸弓形竖琴记录和传授传统曲目。这张是他的竖琴入门曲集，可以从开头两首入手，听他怎样用拨弦把旋律一句句弹出来。",
+  "listen": [
+   "ဘောလယ်",
+   "မန်းတောင်လင်္ကျ"
+  ],
+  "caveat": "网上有同名录音，曲目不同。这次选的是 AOTY 收录的七曲版本。",
+  "album_intro": null,
+  "artist_intro": null,
+  "ncm_id": null,
+  "feedback": null,
+  "featured": false
  }
 ]
