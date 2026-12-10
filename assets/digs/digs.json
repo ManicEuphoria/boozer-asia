@@ -596,5 +596,38 @@
   "ncm_id": 71816200,
   "feedback": null,
   "featured": false
+ },
+ {
+  "id": 33,
+  "date": "2026-12-10T15:13:08+08:00",
+  "style_key": "world",
+  "style": "民族融合与世界音乐",
+  "grade": "B",
+  "tier": "遗珠",
+  "artist": "Camarón de la Isla",
+  "album": "Como El Agua",
+  "year": 1981,
+  "label": "Philips",
+  "cover": "33.jpg",
+  "scores": [
+   {
+    "source": "AOTY",
+    "score": "80",
+    "scale": 100,
+    "count": 45,
+    "url": "https://www.albumoftheyear.org/artist/28170-camaron-de-la-isla/?type=lp"
+   }
+  ],
+  "why": "顺着《Movi Shei, Sabina》里人声和节奏彼此应答的感觉，这次选了安达卢西亚的弗拉门戈。Camarón 的唱腔在拍手声和 Paco de Lucía、Tomatito 的吉他之间伸缩。同名曲很适合听几个人怎样合上拍子，《Quiero Quitarme Esta Pena》则可以跟着他的嗓音走。",
+  "listen": [
+   "Como El Agua",
+   "Quiero Quitarme Esta Pena"
+  ],
+  "caveat": "这张是安达卢西亚弗拉门戈，节奏和唱腔都带着鲜明的地方口音。",
+  "album_intro": null,
+  "artist_intro": null,
+  "ncm_id": 1552167,
+  "feedback": null,
+  "featured": false
  }
 ]
