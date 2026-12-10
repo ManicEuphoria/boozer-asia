@@ -596,5 +596,45 @@
   "ncm_id": 71816200,
   "feedback": null,
   "featured": false
+ },
+ {
+  "id": 34,
+  "date": "2026-12-10T15:27:35+08:00",
+  "style_key": "world",
+  "style": "民族融合与世界音乐",
+  "grade": "A",
+  "tier": "遗珠",
+  "artist": "Bulgarian State Radio & Television Female Vocal Choir",
+  "album": "Le Mystere Des Voix Bulgares",
+  "year": 1975,
+  "label": "Disques Cellier",
+  "cover": "34.jpg",
+  "scores": [
+   {
+    "source": "豆瓣",
+    "score": "9.3",
+    "scale": 10,
+    "count": 216,
+    "url": "https://music.douban.com/subject/1432399/"
+   },
+   {
+    "source": "AOTY",
+    "score": "81",
+    "scale": 100,
+    "count": 163,
+    "url": "https://www.albumoftheyear.org/album/78869-le-mystere-des-voix-bulgares-le-mystere-des-voix-bulgares.php"
+   }
+  ],
+  "why": "从《Movi Shei, Sabina》听到这里，我想保留的是人声的力道和地方唱法。《Schopska Pesen》来自保加利亚绍普地区，两条声部贴得很紧，合起来有近似簧管的声音。再听色雷斯的收割歌《Mir Stanke le》，同一张唱片里就能遇到两地的民歌。",
+  "listen": [
+   "Schopska Pesen",
+   "Mir Stanke le"
+  ],
+  "caveat": "这是保加利亚广播电视女声合唱团的改编演唱，保留了地方民歌的发声和曲调，也加入了多声部编排。",
+  "album_intro": "瑞士音乐学者 Marcel Cellier 于 1975 年发行了这套保加利亚民歌录音。曲目包括色雷斯的收割歌、绍普地区的双声部歌，以及婚礼和舞蹈歌曲。",
+  "artist_intro": "保加利亚广播电视女声合唱团演唱保加利亚各地的传统曲目。合唱编排保留了当地民歌的发声方式，也将部分曲调扩展为多声部演唱。",
+  "ncm_id": 230980,
+  "feedback": null,
+  "featured": false
  }
 ]
