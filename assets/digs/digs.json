@@ -629,5 +629,52 @@
   "ncm_id": 121605400,
   "feedback": null,
   "featured": false
+ },
+ {
+  "id": 36,
+  "date": "2026-12-10T16:04:38+08:00",
+  "style_key": "dark-metal",
+  "style": "暗黑：金属与暗潮民谣",
+  "grade": "A",
+  "tier": "经典",
+  "artist": "Comus",
+  "album": "First Utterance",
+  "year": 1971,
+  "label": "Dawn Records",
+  "cover": "36.jpg",
+  "scores": [
+   {
+    "source": "RYM",
+    "score": "4.03",
+    "scale": 5,
+    "count": 19876,
+    "url": "https://rateyourmusic.com/release/album/comus/first-utterance/"
+   },
+   {
+    "source": "豆瓣",
+    "score": "9.2",
+    "scale": 10,
+    "count": 1080,
+    "url": "https://music.douban.com/subject/1757337/"
+   },
+   {
+    "source": "AOTY",
+    "score": "84",
+    "scale": 100,
+    "count": 1754,
+    "url": "https://www.albumoftheyear.org/album/34395-comus-first-utterance.php"
+   }
+  ],
+  "why": "从你收藏的 Empyrium《Where at Night the Wood Grouse Plays》往前追，可以听到 Comus 怎样用木吉他、提琴、木管和手鼓把英式民谣唱出阴森感。《The Herald》让 Bobbie Watson 的歌声在原声拨弦上慢慢展开，《Diana》则靠手打节奏和紧绷的唱腔把故事往前推。",
+  "listen": [
+   "The Herald",
+   "Diana"
+  ],
+  "caveat": "有些唱段刻意尖厉，歌词也有暴力意象。",
+  "album_intro": "编制简而声部繁。六个人，手里拢着木吉他、小提琴与中提琴、长笛与双簧管、手鼓与贝斯，其间竟还插得进一把电吉他。四十九分钟切成七支曲子，长则十二分钟有余，短则两分十五秒。唱片问世于一九七一年，二〇〇一年再版时补入三首旧作，上一回露面还是一九七一年的EP。至于冬天是不是一种有颜色的鸟，唱针落下去自然会知道。",
+  "artist_intro": "短暂而绵长，是英国前卫民谣乐队Comus的注脚。七十年代里活跃过一小阵，一张《First Utterance》换来一批狂热追随者，余响竟一路延续至今。原声吉他与贝斯之间，还立着小提琴、中提琴、长笛和双簧管。此后安静了许久，直到2009年重组，上音乐节，发新专辑。但愿往后音乐节的名单里，一直有他们。",
+  "ncm_id": 2554765,
+  "feedback": null,
+  "featured": false
  }
 ]
