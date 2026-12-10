@@ -596,45 +596,5 @@
   "ncm_id": 71816200,
   "feedback": null,
   "featured": false
- },
- {
-  "id": 32,
-  "date": "2026-12-10T14:37:40+08:00",
-  "style_key": "world",
-  "style": "民族融合与世界音乐",
-  "grade": "A",
-  "tier": "遗珠",
-  "artist": "Fabrizio De André",
-  "album": "Creuza de ma",
-  "year": 1984,
-  "label": "Dischi Ricordi",
-  "cover": "32.jpg",
-  "scores": [
-   {
-    "source": "豆瓣",
-    "score": "8.8",
-    "scale": 10,
-    "count": 125,
-    "url": "https://music.douban.com/subject/1945730/"
-   },
-   {
-    "source": "AOTY",
-    "score": "83",
-    "scale": 100,
-    "count": 96,
-    "url": "https://www.albumoftheyear.org/album/82848-fabrizio-de-andre-cruza-de-m/user-reviews/"
-   }
-  ],
-  "why": "你收藏的瓦依那《西部老爸》里，地方语言本身就是音乐的一部分。De André 这张也有这种味道，整张用热那亚方言唱。Mauro Pagani 把乌德琴、布祖基琴和曼陀林带进编曲。同名曲末尾还能听到热那亚鱼市里的叫卖声，跟着歌声一下就到了港口。",
-  "listen": [
-   "Crêuza de mä",
-   "Sinàn Capudàn Pascià"
-  ],
-  "caveat": "网易云和 Apple Music 的扩展版先放 7 首原专辑曲目，后面还有不同混音和现场录音。",
-  "album_intro": null,
-  "artist_intro": null,
-  "ncm_id": 72183433,
-  "feedback": null,
-  "featured": false
  }
 ]
