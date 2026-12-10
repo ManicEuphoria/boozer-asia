@@ -596,5 +596,38 @@
   "ncm_id": 71816200,
   "feedback": null,
   "featured": false
+ },
+ {
+  "id": 35,
+  "date": "2026-12-10T15:53:40+08:00",
+  "style_key": "dark-metal",
+  "style": "暗黑：金属与暗潮民谣",
+  "grade": "B",
+  "tier": "遗珠",
+  "artist": "In Gowan Ring",
+  "album": "The Glinting Spade",
+  "year": 1999,
+  "label": "Bluesanct",
+  "cover": "35.jpg",
+  "scores": [
+   {
+    "source": "豆瓣",
+    "score": "8.4",
+    "scale": 10,
+    "count": 102,
+    "url": "https://music.douban.com/subject/1424587/"
+   }
+  ],
+  "why": "你收藏的 Empyrium《Where at Night the Wood Grouse Plays》里，那种由原声乐器撑起来的阴郁感，在这张也能听到。拨弦和持续低音给旋律留了很大空间，B’eirth 的独唱轻得接近耳语。册页里还能找到cittern、psaltery 等古式拨弦乐器，以及文艺复兴时期常用的弯号 cornetto。",
+  "listen": [
+   "Two Wax Dolls",
+   "A Bee at the Dolmen’s Dell"
+  ],
+  "caveat": "持续音占了相当多篇幅，有些段落会在同一句旋律上停留很久。",
+  "album_intro": null,
+  "artist_intro": null,
+  "ncm_id": 121605400,
+  "feedback": null,
+  "featured": false
  }
 ]
