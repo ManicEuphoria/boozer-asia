@@ -772,5 +772,53 @@
   "ncm_id": 1706942,
   "feedback": "这张专辑相比乐队形式的粗粝感，多了不少唱作人的精致，听起来不太是我的菜",
   "featured": false
+ },
+ {
+  "id": 39,
+  "date": "2026-12-15T10:52:10+08:00",
+  "style_key": "alt-indie",
+  "style": "另类与独立摇滚",
+  "grade": "A",
+  "tier": "经典",
+  "artist": "Hum",
+  "album": "You'd Prefer an Astronaut",
+  "year": 1995,
+  "label": "RCA",
+  "cover": "39.jpg",
+  "scores": [
+   {
+    "source": "豆瓣",
+    "score": "8.2",
+    "scale": 10,
+    "count": 277,
+    "url": "https://music.douban.com/subject/1780714/"
+   },
+   {
+    "source": "RYM",
+    "score": "3.87",
+    "scale": 5,
+    "count": 12000,
+    "url": "https://rateyourmusic.com/release/album/hum/youd-prefer-an-astronaut/"
+   },
+   {
+    "source": "AOTY",
+    "score": "85",
+    "scale": 100,
+    "count": 3790,
+    "url": "https://www.albumoftheyear.org/album/8838-hum-youd-prefer-an-astronaut/"
+   }
+  ],
+  "why": "你的根是碎南瓜、Pavement 和 Weezer，Hum 这张正好卡在碎南瓜的失真吉他墙和 Pavement 的松散旋律之间：豆瓣短评直接说它像「stephen malkmus 唱碎瓜」，也像「碎瓜 emo 版」。1995 年他们用碾磨般的吉他配克制的男声，把另类摇滚的轰鸣压成一场低空飞行。",
+  "listen": [
+   "Stars",
+   "Little Dipper",
+   "Songs of Farewell and Departure"
+  ],
+  "caveat": "主唱嗓音比 Billy Corgan 收敛得多，情绪压着走；有短评觉得它「总体干涩」，想要更外放更抓耳的旋律可能会觉得不够过瘾。",
+  "album_intro": null,
+  "artist_intro": "一首歌能让人记住一支乐队，也能让人放心地忘了其余。Hum 来自伊利诺伊尚佩恩，玩另类摇滚，最出名的，是1995年的电台热单《Stars》。2000年解散，其间只有零星而固执的登台，2015年重聚，走了几轮短途巡演，而后又静下来。2020年6月23日。宣布即发行。《Inlet》。二十二年来头一张新专辑。回来就好，Hum。",
+  "ncm_id": 1677609,
+  "feedback": null,
+  "featured": false
  }
 ]
