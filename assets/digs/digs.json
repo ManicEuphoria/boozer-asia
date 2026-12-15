@@ -676,5 +676,53 @@
   "ncm_id": 2554765,
   "feedback": null,
   "featured": false
+ },
+ {
+  "id": 37,
+  "date": "2026-12-15T09:53:50+08:00",
+  "style_key": "alt-indie",
+  "style": "另类与独立摇滚",
+  "grade": "A",
+  "tier": "经典",
+  "artist": "The Replacements",
+  "album": "Tim",
+  "year": 1985,
+  "label": "Sire",
+  "cover": "37.jpg",
+  "scores": [
+   {
+    "source": "豆瓣",
+    "score": "8.5",
+    "scale": 10,
+    "count": 880,
+    "url": "https://music.douban.com/subject/1417477/"
+   },
+   {
+    "source": "RYM",
+    "score": "3.91",
+    "scale": 5,
+    "count": 11000,
+    "url": "https://rateyourmusic.com/release/album/the-replacements/tim/"
+   },
+   {
+    "source": "AOTY",
+    "score": "83",
+    "scale": 100,
+    "count": 1047,
+    "url": "https://www.albumoftheyear.org/album/5370-tim/"
+   }
+  ],
+  "why": "你收着 Pavement 和 Weezer 的 Blue Album，The Replacements 是它们更早的源头。《Tim》用 jangle 吉他和 power pop 副歌把青春劲唱得更直白。你说 The Wrens 更暖更少年心气，这张正是同一条路上更早的一站。",
+  "listen": [
+   "Bastards of Young",
+   "Left of the Dial",
+   "Here Comes a Regular"
+  ],
+  "caveat": "原版 1985 混音偏雾、声场有点散（有听者更推荐 2023 年 Let It Bleed 重混版），嫌录音闷的话可以两版对照听。",
+  "album_intro": null,
+  "artist_intro": null,
+  "ncm_id": 175113294,
+  "feedback": null,
+  "featured": false
  }
 ]
