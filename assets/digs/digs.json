@@ -820,5 +820,53 @@
   "ncm_id": 1677609,
   "feedback": "这张专辑，噪翻了。",
   "featured": false
+ },
+ {
+  "id": 40,
+  "date": "2026-12-17T13:22:12+08:00",
+  "style_key": "soul-rnb",
+  "style": "灵魂乐、R&B 与放克",
+  "grade": "A",
+  "tier": "经典",
+  "artist": "Sade",
+  "album": "Love Deluxe",
+  "year": 1992,
+  "label": "Epic",
+  "cover": "40.jpg",
+  "scores": [
+   {
+    "source": "豆瓣",
+    "score": "9.2",
+    "scale": 10,
+    "count": 4029,
+    "url": "https://music.douban.com/subject/1413250/"
+   },
+   {
+    "source": "RYM",
+    "score": "4.13",
+    "scale": 5,
+    "count": null,
+    "url": "https://rateyourmusic.com/release/album/sade/love-deluxe/"
+   },
+   {
+    "source": "AOTY",
+    "score": "91",
+    "scale": 100,
+    "count": 11351,
+    "url": "https://www.albumoftheyear.org/album/29856-sade-love-deluxe/"
+   }
+  ],
+  "why": "你收着 Cleo Sol 和 D'Angelo《Voodoo》，Sade 的《Love Deluxe》是这类暖 soul 更早源头：低频贝斯推着走，丝滑的 smooth soul 里混进爵士、Trip-Hop 和佛朗明哥的回声。豆瓣短评说它「极致慵懒性感，非常丝滑」，九首歌把夜色和欲望录得很高级。",
+  "listen": [
+   "No Ordinary Love",
+   "Kiss of Life",
+   "Cherish the Day"
+  ],
+  "caveat": "它走的是慢热、偏氛围的 smooth soul，不是靠密集鼓点和高音取胜；有听者就嫌它太慢、太平。想听更外放、更律动的 R&B，这张可能会显得太温柔。",
+  "album_intro": "大数字与小心愿，在1992年的第四张录音室专辑里碰了个头。全球唱片卖出五千万张的葛莱美天后，把No Ordinary Love、Feel No Pain、Kiss Of Life等收进曲目，歌名连起来竟像一口气许下的愿，朴素而贪心。而今大数字归了档，愿望还摊在纸面上，等听的人接住。愿你被生活吻过，吻过的地方都不疼。",
+  "artist_intro": "少，是这位 1959 年生于尼日利亚伊巴丹的英国主唱 Sade 的路数。唱简洁而克制的灵魂乐，嗓音如钻石。1984 年《Diamond Life》问世，她是首位拿下格莱美最佳新人的尼日利亚出生艺人。录音室专辑六张，销量却过五千万，新灵魂乐视她为源头之一，Drake 干脆把她纹在身上。而今两座名人堂有她，安静的人，回响却最长。",
+  "ncm_id": 1757831,
+  "feedback": null,
+  "featured": false
  }
 ]
